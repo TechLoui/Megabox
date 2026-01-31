@@ -1,0 +1,126 @@
+@import "tailwindcss";
+
+:root {
+  --background: #f7f6fb;
+  --foreground: #191820;
+  --megabox-purple: #730790;
+  --megabox-purple-dark: #4b045f;
+  --megabox-purple-soft: #8c1aa6;
+  --megabox-gray: #f1f0f5;
+  --megabox-gray-dark: #252430;
+  --megabox-muted: #6f6c7a;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-mono: var(--font-display);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body), sans-serif;
+  min-height: 100vh;
+}
+
+.font-display {
+  font-family: var(--font-display), serif;
+}
+
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+.reveal-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.floating {
+  animation: megabox-float 6s ease-in-out infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .megabox-marquee-track {
+    animation: none;
+    transform: none;
+  }
+
+  .floating {
+    animation: none;
+    transform: none;
+  }
+}
+
+.mesh-bg {
+  background: radial-gradient(circle at 50% 35%, rgba(115, 7, 144, 0.12), transparent 55%),
+    radial-gradient(circle at 80% 65%, rgba(115, 7, 144, 0.08), transparent 45%),
+    linear-gradient(180deg, #ffffff 0%, #f3f1f7 100%);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.8);
+  border: 1px solid rgba(115, 7, 144, 0.1);
+  box-shadow: 0 32px 60px -40px rgba(43, 17, 58, 0.6);
+}
+
+.hero-full {
+  min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+
+.megabox-marquee {
+  position: relative;
+  overflow: hidden;
+}
+
+.megabox-marquee-track {
+  display: flex;
+  gap: 1.5rem;
+  width: max-content;
+  animation: megabox-marquee 45s linear infinite;
+  will-change: transform;
+}
+
+.megabox-marquee-card {
+  box-shadow: none;
+}
+
+@keyframes megabox-marquee {
+  0% {
+    transform: translateX(0);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes megabox-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}

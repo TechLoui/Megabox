@@ -1,0 +1,19 @@
+﻿# Node
+node_modules/
+
+# Next
+.next/
+out/
+
+# Backend build
+megabox-backend/dist/
+
+# Env
+.env
+
+# Media
+0130.mp4
+
+# OS
+.DS_Store
+Thumbs.db
