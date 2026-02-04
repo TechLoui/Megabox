@@ -1,4 +1,4 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 import { firestore, storage } from "../config/firebase";
 import { requireAuth, requireRole } from "../middleware/auth";
 
@@ -65,6 +65,33 @@ const normalizeMaterials = (value: unknown) => {
   return [] as string[];
 };
 
+const buildSearchHaystack = (data: Record<string, any>) => {
+  const materials = Array.isArray(data.materials) ? data.materials.join(" ") : "";
+  const keywords = Array.isArray(data.keywords) ? data.keywords.join(" ") : "";
+  return [
+    data.name,
+    data.description,
+    data.category,
+    data.type,
+    materials,
+    keywords,
+  ]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+};
+
+const docSortValue = (
+  doc: FirebaseFirestore.QueryDocumentSnapshot,
+  key: "name" | "createdAt"
+) => {
+  const data = doc.data() as any;
+  if (key === "name") {
+    return String(data?.nameLower ?? data?.name ?? "").toLowerCase();
+  }
+  return Date.parse(String(data?.createdAt ?? "")) || 0;
+};
+
 const applyFilters = (
   query: FirebaseFirestore.Query,
   filters: {
@@ -98,18 +125,64 @@ router.get("/catalog", async (req, res) => {
     limit?: string;
   };
 
-  let query = collection as FirebaseFirestore.Query;
-  query = applyFilters(query, { type, category, status, search });
-
   const safeLimit = Math.min(Number(limit ?? 100), 200);
+  const queryFilters = { type, category, status, search };
 
-  if (!search) {
-    query = query.orderBy(sort === "name" ? "nameLower" : "createdAt", "desc");
+  try {
+    let query = collection as FirebaseFirestore.Query;
+    query = applyFilters(query, queryFilters);
+
+    if (!search) {
+      query = query.orderBy(
+        sort === "name" ? "nameLower" : "createdAt",
+        sort === "name" ? "asc" : "desc"
+      );
+    }
+
+    const snapshot = await query.limit(safeLimit).get();
+    const items = await Promise.all(snapshot.docs.map(mapCatalogItem));
+    return res.json({ items });
+  } catch (error: any) {
+    const message = typeof error?.message === "string" ? error.message : "";
+    console.warn("[catalog] query failed, using fallback:", message || error);
+
+    try {
+      // Fallback to a simple query to avoid hard failures when composite indexes are missing.
+      const snapshot = await collection.orderBy("createdAt", "desc").limit(200).get();
+      const docs = snapshot.docs
+        .filter((doc) => {
+          const data = doc.data() as any;
+          if (type && data?.type !== type) return false;
+          if (category && data?.category !== category) return false;
+          if (status && data?.status !== status) return false;
+          if (search) {
+            const haystack = buildSearchHaystack(data);
+            const needle = String(search).toLowerCase();
+            return haystack.includes(needle);
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const key: "name" | "createdAt" = search || sort === "name" ? "name" : "createdAt";
+          const av = docSortValue(a, key);
+          const bv = docSortValue(b, key);
+          if (key === "name") return String(av).localeCompare(String(bv));
+          return Number(bv) - Number(av);
+        })
+        .slice(0, safeLimit);
+
+      const items = await Promise.all(docs.map(mapCatalogItem));
+      return res.json({ items });
+    } catch (fallbackError: any) {
+      const fallbackMessage =
+        typeof fallbackError?.message === "string" ? fallbackError.message : "";
+      console.error("[catalog] fallback failed:", fallbackError);
+      return res.status(500).json({
+        message: "Failed to load catalog",
+        ...(fallbackMessage ? { details: fallbackMessage } : {}),
+      });
+    }
   }
-
-  const snapshot = await query.limit(safeLimit).get();
-  const items = await Promise.all(snapshot.docs.map(mapCatalogItem));
-  res.json({ items });
 });
 
 router.post("/catalog/search", async (req, res) => {
@@ -121,18 +194,63 @@ router.post("/catalog/search", async (req, res) => {
     search: filters?.search,
   };
 
-  let query = collection as FirebaseFirestore.Query;
-  query = applyFilters(query, queryFilters);
-
   const safeLimit = Math.min(Number(limit ?? 100), 200);
 
-  if (!queryFilters.search) {
-    query = query.orderBy(sort === "name" ? "nameLower" : "createdAt", "desc");
-  }
+  try {
+    let query = collection as FirebaseFirestore.Query;
+    query = applyFilters(query, queryFilters);
 
-  const snapshot = await query.limit(safeLimit).get();
-  const items = await Promise.all(snapshot.docs.map(mapCatalogItem));
-  res.json({ items });
+    if (!queryFilters.search) {
+      query = query.orderBy(
+        sort === "name" ? "nameLower" : "createdAt",
+        sort === "name" ? "asc" : "desc"
+      );
+    }
+
+    const snapshot = await query.limit(safeLimit).get();
+    const items = await Promise.all(snapshot.docs.map(mapCatalogItem));
+    return res.json({ items });
+  } catch (error: any) {
+    const message = typeof error?.message === "string" ? error.message : "";
+    console.warn("[catalog/search] query failed, using fallback:", message || error);
+
+    try {
+      const snapshot = await collection.orderBy("createdAt", "desc").limit(200).get();
+      const docs = snapshot.docs
+        .filter((doc) => {
+          const data = doc.data() as any;
+          if (queryFilters.type && data?.type !== queryFilters.type) return false;
+          if (queryFilters.category && data?.category !== queryFilters.category) return false;
+          if (queryFilters.status && data?.status !== queryFilters.status) return false;
+          if (queryFilters.search) {
+            const haystack = buildSearchHaystack(data);
+            const needle = String(queryFilters.search).toLowerCase();
+            return haystack.includes(needle);
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const key: "name" | "createdAt" =
+            queryFilters.search || sort === "name" ? "name" : "createdAt";
+          const av = docSortValue(a, key);
+          const bv = docSortValue(b, key);
+          if (key === "name") return String(av).localeCompare(String(bv));
+          return Number(bv) - Number(av);
+        })
+        .slice(0, safeLimit);
+
+      const items = await Promise.all(docs.map(mapCatalogItem));
+      return res.json({ items });
+    } catch (fallbackError: any) {
+      const fallbackMessage =
+        typeof fallbackError?.message === "string" ? fallbackError.message : "";
+      console.error("[catalog/search] fallback failed:", fallbackError);
+      return res.status(500).json({
+        message: "Failed to load catalog",
+        ...(fallbackMessage ? { details: fallbackMessage } : {}),
+      });
+    }
+  }
 });
 
 router.post("/catalog", requireAuth, requireRole(["admin"]), async (req, res) => {

@@ -1,4 +1,4 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 import { firestore, firebaseAuth } from "../config/firebase";
 import { requireAuth } from "../middleware/auth";
 

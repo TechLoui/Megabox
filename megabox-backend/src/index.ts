@@ -1,4 +1,5 @@
-﻿import express from "express";
+import "express-async-errors";
+import express from "express";
 import cors from "cors";
 import { env } from "./config/env";
 import healthRoutes from "./routes/health";
@@ -24,7 +25,7 @@ const allowedOrigins = env.corsOrigin === "*"
 app.use(
   cors({
     origin: allowedOrigins,
-    credentials: true,
+    credentials: false,
   })
 );
 app.use(express.json({ limit: "10mb" }));
@@ -45,6 +46,17 @@ app.use("/api", inviteRoutes);
 app.use("/api", adminRoutes);
 app.use("/api", authRoutes);
 app.use("/api", analyticsRoutes);
+
+// Central error handler (prevents async route rejections from crashing the process).
+// `express-async-errors` wires async handler rejections into this middleware.
+app.use((err: any, _req: express.Request, res: express.Response, _next: express.NextFunction) => {
+  const message = typeof err?.message === "string" ? err.message : "Internal error";
+  console.error("[api] unhandled error:", err);
+  res.status(500).json({
+    message: "Internal server error",
+    ...(env.nodeEnv !== "production" && message ? { details: message } : {}),
+  });
+});
 
 app.listen(env.port, () => {
   console.log(`API listening on port ${env.port}`);

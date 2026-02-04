@@ -1,4 +1,4 @@
-﻿import { Router } from "express";
+import { Router } from "express";
 import { firestore } from "../config/firebase";
 import { requireAuth, requireRole } from "../middleware/auth";
 
@@ -9,14 +9,41 @@ router.get("/documents", requireAuth, async (req, res) => {
   const clientId =
     req.user?.role === "client" ? req.user.uid : (req.query.clientId as string | undefined);
 
-  let query = collection.orderBy("createdAt", "desc");
-  if (clientId) {
-    query = query.where("clientId", "==", clientId);
-  }
+  try {
+    let query = collection.orderBy("createdAt", "desc");
+    if (clientId) {
+      query = query.where("clientId", "==", clientId);
+    }
 
-  const snapshot = await query.limit(100).get();
-  const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
-  res.json({ items });
+    const snapshot = await query.limit(100).get();
+    const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    return res.json({ items });
+  } catch (error: any) {
+    const message = typeof error?.message === "string" ? error.message : "";
+
+    // Avoid crashing when composite index is missing (clientId + createdAt).
+    if (clientId && (error?.code === 9 || message.includes("requires an index"))) {
+      try {
+        const snapshot = await collection.where("clientId", "==", clientId).limit(100).get();
+        const items = snapshot.docs
+          .map((doc) => ({ id: doc.id, ...doc.data() } as any))
+          .sort((a, b) => {
+            const aTime = Date.parse(a.createdAt ?? "") || 0;
+            const bTime = Date.parse(b.createdAt ?? "") || 0;
+            return bTime - aTime;
+          });
+        return res.json({ items });
+      } catch (fallbackError) {
+        console.error("Failed to load documents (fallback):", fallbackError);
+      }
+    }
+
+    console.error("Failed to load documents:", error);
+    return res.status(500).json({
+      message: "Failed to load documents",
+      ...(message ? { details: message } : {}),
+    });
+  }
 });
 
 router.post("/documents", requireAuth, requireRole(["admin"]), async (req, res) => {
