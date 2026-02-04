@@ -12,11 +12,8 @@ router.post("/auth/register", requireAuth, async (req, res) => {
     return res.status(400).json({ message: "token is required" });
   }
 
-  const snapshot = await invitesCollection
-    .where("token", "==", token)
-    .where("status", "==", "active")
-    .limit(1)
-    .get();
+  // Avoid composite indexes in production by querying by token only and validating status in code.
+  const snapshot = await invitesCollection.where("token", "==", token).limit(1).get();
 
   if (snapshot.empty) {
     return res.status(404).json({ message: "Invite not found" });
@@ -26,6 +23,7 @@ router.post("/auth/register", requireAuth, async (req, res) => {
   const invite = inviteDoc.data() as {
     email: string;
     expiresAt: string;
+    status?: string;
     responsavel?: string;
     razaoSocial?: string;
     cnpj?: string;
@@ -36,6 +34,10 @@ router.post("/auth/register", requireAuth, async (req, res) => {
     phone?: string;
     notes?: string;
   };
+
+  if (invite.status && invite.status !== "active") {
+    return res.status(410).json({ message: "Invite not active" });
+  }
 
   const responsavelValue = responsavel ?? invite.responsavel ?? inviteDoc.get("name") ?? "";
   const razaoSocialValue = razaoSocial ?? invite.razaoSocial ?? invite.company ?? "";
@@ -94,6 +96,7 @@ router.post("/auth/register", requireAuth, async (req, res) => {
   await inviteDoc.ref.update({
     status: "used",
     usedAt: new Date().toISOString(),
+    purgeAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     usedBy: req.user!.uid,
     openedAt: inviteDoc.get("openedAt") ?? new Date().toISOString(),
   });
