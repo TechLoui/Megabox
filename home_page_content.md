@@ -1,10 +1,10 @@
-# Conteúdo da Página Inicial (Home) - Grupo Megabox
+﻿# Conteúdo da Página Inicial (Home) - Grupo Megabox
 
 ## 1. Hero Section (Banner Principal)
 
-**Título Principal (Headline):** Soluções Logísticas Estratégicas. Paletes e Embalagens para Todo o Brasil.
+**Título Principal (Headline):** Soluções logísticas em paletes e embalagens para todo o Brasil.
 
-**Subtítulo (Slogan):** Somos uma empresa que oferta solução comercial, atendendo as necessidades industriais, através de produtos de qualidade, preço justo e logística eficaz.
+**Subtítulo (Slogan):** Atendemos indústria e comércio com produtos de qualidade, preço justo e logística eficiente.
 
 **Call to Action (CTA):** COTAÇÃO RÁPIDA | CONHEÇA NOSSOS PRODUTOS
 
@@ -18,7 +18,7 @@
 | **2** | **+8 Milhões** | **De Produtos Logísticos Vendidos** |
 | **3** | **+400** | **Clientes Ativos e Recorrentes** |
 
-**Texto de Apoio:** "A confiança de nossos clientes e a excelência operacional nos permitiram alcançar marcos significativos. Estes números refletem nosso compromisso inabalável com a qualidade, a agilidade e a parceria de longo prazo."
+**Texto de Apoio:** "A confiança de nossos clientes e a excelência operacional nos permitiram alcançar marcos significativos. Estes números refletem nosso compromisso inabalável com a qualidade, a agilidade e a relacionamento de longo prazo."
 
 ## 3. Seção "Quem Somos" (Resumo)
 
@@ -59,3 +59,4 @@ O Palete de Madeira é a escolha preferida do mercado por sua **resistência, ve
 **Texto:** Reduza o tempo de cotação e encontre o produto logístico ideal para sua empresa.
 
 **Call to Action (CTA):** SOLICITAR COTAÇÃO AGORA
+

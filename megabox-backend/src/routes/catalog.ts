@@ -1,9 +1,37 @@
 ﻿import { Router } from "express";
-import { firestore } from "../config/firebase";
+import { firestore, storage } from "../config/firebase";
 import { requireAuth, requireRole } from "../middleware/auth";
 
 const router = Router();
 const collection = firestore.collection("catalog");
+const resolveImageUrls = async (images: unknown) => {
+  if (!Array.isArray(images)) return [] as string[];
+  const paths = images.filter((item): item is string => typeof item === "string").slice(0, 3);
+  if (!paths.length) return [] as string[];
+  try {
+    const signed = await Promise.all(
+      paths.map((path) =>
+        storage
+          .file(path)
+          .getSignedUrl({
+            version: "v4",
+            action: "read",
+            expires: Date.now() + 60 * 60 * 1000,
+          })
+          .then(([url]) => url)
+      )
+    );
+    return signed;
+  } catch {
+    return [] as string[];
+  }
+};
+
+const mapCatalogItem = async (doc: FirebaseFirestore.QueryDocumentSnapshot) => {
+  const data = doc.data();
+  const imageUrls = await resolveImageUrls(data.images);
+  return { id: doc.id, ...data, imageUrls };
+};
 
 const slugify = (value: string) =>
   value
@@ -20,6 +48,21 @@ const buildKeywords = (value: string) => {
     .split(/\s+/)
     .filter(Boolean);
   return Array.from(new Set(tokens));
+};
+
+const normalizeMaterials = (value: unknown) => {
+  if (Array.isArray(value)) {
+    return value
+      .map((item) => String(item).trim())
+      .filter(Boolean);
+  }
+  if (typeof value === "string") {
+    return value
+      .split(",")
+      .map((item) => item.trim())
+      .filter(Boolean);
+  }
+  return [] as string[];
 };
 
 const applyFilters = (
@@ -65,7 +108,7 @@ router.get("/catalog", async (req, res) => {
   }
 
   const snapshot = await query.limit(safeLimit).get();
-  const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  const items = await Promise.all(snapshot.docs.map(mapCatalogItem));
   res.json({ items });
 });
 
@@ -88,18 +131,23 @@ router.post("/catalog/search", async (req, res) => {
   }
 
   const snapshot = await query.limit(safeLimit).get();
-  const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+  const items = await Promise.all(snapshot.docs.map(mapCatalogItem));
   res.json({ items });
 });
 
 router.post("/catalog", requireAuth, requireRole(["admin"]), async (req, res) => {
-  const { name, type, category, description, images, status } = req.body ?? {};
+  const { name, type, category, description, images, status, price, materials } =
+    req.body ?? {};
   if (!name || !type) {
     return res.status(400).json({ message: "name and type are required" });
   }
 
   const nameLower = name.toLowerCase();
-  const keywords = buildKeywords(`${name} ${category ?? ""}`);
+  const materialList = normalizeMaterials(materials);
+  const keywords = buildKeywords(`${name} ${category ?? ""} ${materialList.join(" ")}`);
+  const parsedPrice =
+    typeof price === "number" ? price : price ? Number(price) : undefined;
+  const safePrice = Number.isFinite(parsedPrice ?? NaN) ? parsedPrice : undefined;
 
   const doc = await collection.add({
     name,
@@ -107,10 +155,12 @@ router.post("/catalog", requireAuth, requireRole(["admin"]), async (req, res) =>
     category: category ?? "",
     description: description ?? "",
     images: Array.isArray(images) ? images : [],
+    materials: materialList,
     nameLower,
     slug: slugify(name),
     keywords,
-    status: status ?? "active",
+    status: status ?? "Ativo",
+    ...(safePrice !== undefined && { price: safePrice }),
     createdAt: new Date().toISOString(),
   });
 
@@ -132,7 +182,16 @@ router.patch(
   requireRole(["admin"]),
   async (req, res) => {
     const { id } = req.params;
-    const { name, type, category, description, images, status } = req.body ?? {};
+    const {
+      name,
+      type,
+      category,
+      description,
+      images,
+      status,
+      price,
+      materials,
+    } = req.body ?? {};
 
     const updates: Record<string, unknown> = {};
     if (name) {
@@ -141,6 +200,11 @@ router.patch(
       updates.slug = slugify(name);
       updates.keywords = buildKeywords(`${name} ${category ?? ""}`);
     }
+    const parsedPrice =
+      typeof price === "number" ? price : price ? Number(price) : undefined;
+    const safePrice = Number.isFinite(parsedPrice ?? NaN) ? parsedPrice : undefined;
+    const materialList =
+      typeof materials === "undefined" ? undefined : normalizeMaterials(materials);
 
     await collection.doc(id).set(
       {
@@ -148,7 +212,9 @@ router.patch(
         ...(category && { category }),
         ...(description && { description }),
         ...(Array.isArray(images) && { images }),
+        ...(materialList && { materials: materialList }),
         ...(status && { status }),
+        ...(safePrice !== undefined && { price: safePrice }),
         ...updates,
         updatedAt: new Date().toISOString(),
       },

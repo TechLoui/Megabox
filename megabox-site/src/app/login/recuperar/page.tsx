@@ -1,12 +1,29 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { IntroOverlay } from "@/components/intro-overlay";
+import { useEffect } from "react";
 
 export default function RecoverPasswordPage() {
+  useEffect(() => {
+    document.documentElement.dataset.theme = "light";
+  }, []);
+
   return (
-    <div className="mesh-bg flex min-h-screen flex-col">
+    <div className="mesh-bg relative flex min-h-screen flex-col overflow-hidden">
       <IntroOverlay />
-      <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
+      <div className="pointer-events-none absolute inset-0">
+        <Image
+          src="/imagens_megabox/hero-2.png"
+          alt=""
+          fill
+          sizes="100vw"
+          className="object-cover opacity-15"
+        />
+        <div className="absolute inset-0 bg-[#730790]/15" />
+      </div>
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
         <Link href="/" className="flex items-center gap-3">
           <Image
             src="/imagens_megabox/logo.png"
@@ -22,34 +39,10 @@ export default function RecoverPasswordPage() {
             <p className="text-[11px] text-[#5f5668]">Redefinir senha</p>
           </div>
         </Link>
-        <div className="flex items-center gap-2">
-          <Link
-            href="/login/administrador"
-            className="rounded-full border border-[#730790]/30 bg-white/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
-          >
-            Sou administrador
-          </Link>
-          <Link
-            href="/login/parceiro"
-            className="rounded-full border border-[#730790]/30 bg-white/80 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
-          >
-            Sou parceiro
-          </Link>
-        </div>
       </header>
 
-      <main className="mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-6 pb-16">
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-6 pb-16">
         <section className="relative w-full max-w-md overflow-hidden rounded-[32px] border border-white/70 bg-white/90 p-8 shadow-2xl shadow-[#2f173f]/15">
-          <div className="pointer-events-none absolute inset-0">
-            <Image
-              src="/imagens_megabox/hero-3.png"
-              alt=""
-              fill
-              sizes="(max-width: 768px) 100vw, 420px"
-              className="object-cover opacity-15"
-            />
-            <div className="absolute inset-0 bg-[#730790]/12" />
-          </div>
           <div className="relative flex min-h-[560px] flex-col justify-between gap-8">
             <div className="flex flex-col items-center gap-4 text-center">
               <div className="rounded-full border border-white/70 bg-white/90 p-3 shadow-lg shadow-[#2f173f]/15">
@@ -95,7 +88,7 @@ export default function RecoverPasswordPage() {
             </form>
 
             <Link
-              href="/login/parceiro"
+              href="/login/cliente"
               className="text-center text-xs font-semibold uppercase tracking-[0.3em] text-[#730790] transition hover:text-[#5c0576]"
             >
               Voltar ao login

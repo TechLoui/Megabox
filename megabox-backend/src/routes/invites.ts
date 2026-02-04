@@ -16,7 +16,7 @@ const resolveBaseUrl = (req: { protocol: string; get: (name: string) => string |
 };
 
 const buildInviteLink = (baseUrl: string, token: string) =>
-  `${baseUrl.replace(/\/$/, "")}/cadastro?token=${token}`;
+  `${baseUrl.replace(/\/$/, "")}/cadastro/cliente?token=${token}`;
 
 router.get("/invites", requireAuth, requireRole(["admin"]), async (_req, res) => {
   const snapshot = await collection.orderBy("createdAt", "desc").limit(50).get();
@@ -25,25 +25,54 @@ router.get("/invites", requireAuth, requireRole(["admin"]), async (_req, res) =>
 });
 
 router.post("/invites", requireAuth, requireRole(["admin"]), async (req, res) => {
-  const { email, name, expiresInHours } = req.body ?? {};
-  if (!email) {
-    return res.status(400).json({ message: "email is required" });
-  }
+  const {
+    email,
+    responsavel,
+    razaoSocial,
+    cnpj,
+    endereco,
+    telefone,
+    expiresInHours,
+    company,
+    city,
+    phone,
+    notes,
+    name,
+  } = req.body ?? {};
+
+  const responsavelValue = responsavel ?? name ?? "";
+  const razaoSocialValue = razaoSocial ?? company ?? "";
+  const telefoneValue = telefone ?? phone ?? "";
+  const enderecoValue = endereco ?? city ?? "";
+  const cnpjValue = cnpj ?? "";
 
   const token = generateToken();
   const ttl = Number(expiresInHours ?? 48);
   const now = Date.now();
-  const expiresAt = new Date(now + ttl * 60 * 60 * 1000).toISOString();
+  const expiresMs = now + ttl * 60 * 60 * 1000;
+  const expiresAt = new Date(expiresMs).toISOString();
+  const purgeAt = new Date(expiresMs + 24 * 60 * 60 * 1000);
 
   const doc = await collection.add({
-    email,
-    name: name ?? "",
+    email: email ?? "",
+    responsavel: responsavelValue,
+    razaoSocial: razaoSocialValue,
+    cnpj: cnpjValue,
+    endereco: enderecoValue,
+    telefone: telefoneValue,
+    name: responsavelValue,
+    company: razaoSocialValue,
+    city: enderecoValue,
+    phone: telefoneValue,
+    notes: notes ?? "",
     token,
-    role: "partner",
+    role: "client",
     status: "active",
     createdBy: req.user?.uid ?? null,
     createdAt: new Date(now).toISOString(),
     expiresAt,
+    openedAt: null,
+    purgeAt,
   });
 
   const baseUrl = resolveBaseUrl(req);
@@ -55,6 +84,44 @@ router.post("/invites", requireAuth, requireRole(["admin"]), async (req, res) =>
     expiresAt,
     link,
   });
+});
+
+// Public endpoint used by the invite landing page to track if a link was opened.
+router.post("/invites/open", async (req, res) => {
+  const { token } = req.body ?? {};
+  if (!token) {
+    return res.status(400).json({ message: "token is required" });
+  }
+
+  const snapshot = await collection.where("token", "==", token).limit(1).get();
+  if (snapshot.empty) {
+    return res.status(404).json({ message: "Invite not found" });
+  }
+
+  const inviteDoc = snapshot.docs[0];
+  const invite = inviteDoc.data() as { status?: string; expiresAt?: string; openedAt?: string | null };
+
+  if (invite.status && invite.status !== "active") {
+    return res.json({ ok: true, status: invite.status });
+  }
+
+  if (invite.expiresAt && new Date(invite.expiresAt).getTime() < Date.now()) {
+    await inviteDoc.ref.update({
+      status: "expired",
+      expiredAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+    return res.status(410).json({ message: "Invite expired" });
+  }
+
+  if (!invite.openedAt) {
+    await inviteDoc.ref.update({
+      openedAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    });
+  }
+
+  res.json({ ok: true, status: "active" });
 });
 
 router.post("/invites/link", requireAuth, requireRole(["admin"]), async (req, res) => {
@@ -86,11 +153,27 @@ router.post("/invites/accept", requireAuth, async (req, res) => {
   const invite = inviteDoc.data() as {
     email: string;
     expiresAt: string;
+    responsavel?: string;
+    razaoSocial?: string;
+    cnpj?: string;
+    endereco?: string;
+    telefone?: string;
+    company?: string;
+    city?: string;
+    phone?: string;
+    notes?: string;
   };
+
+  const responsavelValue = invite.responsavel ?? inviteDoc.get("name") ?? "";
+  const razaoSocialValue = invite.razaoSocial ?? invite.company ?? "";
+  const cnpjValue = invite.cnpj ?? "";
+  const enderecoValue = invite.endereco ?? invite.city ?? "";
+  const telefoneValue = invite.telefone ?? invite.phone ?? "";
 
   if (new Date(invite.expiresAt).getTime() < Date.now()) {
     await inviteDoc.ref.update({
       status: "expired",
+      expiredAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     });
     return res.status(410).json({ message: "Invite expired" });
@@ -102,12 +185,21 @@ router.post("/invites/accept", requireAuth, async (req, res) => {
     }
   }
 
-  await firebaseAuth.setCustomUserClaims(req.user!.uid, { role: "partner" });
+  await firebaseAuth.setCustomUserClaims(req.user!.uid, { role: "client" });
 
-  await firestore.collection("partners").doc(req.user!.uid).set(
+  await firestore.collection("clients").doc(req.user!.uid).set(
     {
-      name: inviteDoc.get("name") ?? "",
+      responsavel: responsavelValue,
+      razaoSocial: razaoSocialValue,
+      cnpj: cnpjValue,
+      endereco: enderecoValue,
+      telefone: telefoneValue,
+      name: responsavelValue,
+      company: razaoSocialValue,
+      city: enderecoValue,
+      phone: telefoneValue,
       email: invite.email ?? req.user?.email ?? "",
+      notes: invite.notes ?? "",
       status: "Ativo",
       createdAt: new Date().toISOString(),
     },
@@ -117,10 +209,27 @@ router.post("/invites/accept", requireAuth, async (req, res) => {
   await inviteDoc.ref.update({
     status: "used",
     usedAt: new Date().toISOString(),
+    purgeAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
     usedBy: req.user!.uid,
+    openedAt: inviteDoc.get("openedAt") ?? new Date().toISOString(),
   });
 
   res.json({ ok: true });
 });
+
+router.delete(
+  "/invites/:id",
+  requireAuth,
+  requireRole(["admin"]),
+  async (req, res) => {
+    const { id } = req.params;
+    const doc = await collection.doc(id).get();
+    if (!doc.exists) {
+      return res.status(404).json({ message: "Invite not found" });
+    }
+    await doc.ref.delete();
+    res.status(204).send();
+  }
+);
 
 export default router;

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 type QuoteFormProps = {
   ctaLabel: string;
@@ -180,6 +181,50 @@ export function QuoteForm({
       className="grid gap-4"
       onSubmit={(event) => {
         event.preventDefault();
+
+        const formEl = event.currentTarget;
+        const formData = new FormData(formEl);
+
+        const nome = String(formData.get("nome") ?? "").trim();
+        const empresa = String(formData.get("empresa") ?? "").trim();
+        const telefone = String(formData.get("telefone") ?? "").trim();
+        const email = String(formData.get("email") ?? "").trim();
+        const cnpj = String(formData.get("cnpj") ?? "").trim();
+        const estado = String(formData.get("estado") ?? stateValue).trim();
+        const cidade = String(formData.get("cidade") ?? cityValue).trim();
+        const produto = String(formData.get("produto") ?? product).trim();
+
+        const page = typeof window !== "undefined" ? window.location.pathname : "/";
+
+        // Metrics only (no PII). The contact details remain only in the WhatsApp message.
+        trackEvent({
+          type: "quote_form_submit",
+          page,
+          itemName: produto,
+        });
+
+        const message = [
+          "Olá! Gostaria de uma cotação.",
+          "",
+          `Produto/Serviço: ${produto}`,
+          `Nome: ${nome}`,
+          `Empresa: ${empresa}`,
+          `Telefone: ${telefone}`,
+          `Email: ${email}`,
+          `CNPJ: ${cnpj}`,
+          `Local: ${cidade} - ${estado}`,
+        ].join("\n");
+
+        const whatsappNumber = "5562993837165";
+        const url = `https://wa.me/${whatsappNumber}?text=${encodeURIComponent(message)}`;
+
+        trackEvent({
+          type: "quote_form_whatsapp_click",
+          page,
+          itemName: produto,
+        });
+
+        window.open(url, "_blank", "noopener");
       }}
     >
       <div className="grid gap-4 md:grid-cols-2">

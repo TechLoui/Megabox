@@ -1,8 +1,39 @@
+﻿"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { IntroOverlay } from "@/components/intro-overlay";
+import { useAuth } from "@/components/auth/auth-provider";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
 
-export default function PartnerLoginPage() {
+export default function ClientLoginPage() {
+  const { signIn, getToken } = useAuth();
+  const router = useRouter();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = "light";
+  }, []);
+
+  const handleSubmit = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+    try {
+      await signIn(email, password);
+      await getToken(true);
+      router.replace("/painel/cliente");
+    } catch (err) {
+      setError("Falha no login. Verifique seus dados.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <div className="mesh-bg relative flex min-h-screen flex-col overflow-hidden">
       <IntroOverlay />
@@ -29,7 +60,7 @@ export default function PartnerLoginPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
               Portal Megabox
             </p>
-            <p className="text-[11px] text-[#5f5668]">Parceiros</p>
+            <p className="text-[11px] text-[#5f5668]">Clientes</p>
           </div>
         </Link>
       </header>
@@ -49,7 +80,7 @@ export default function PartnerLoginPage() {
               </div>
               <div className="space-y-2">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#730790]">
-                  Acesso do parceiro
+                  Acesso do cliente
                 </p>
                 <h2 className="font-display text-2xl text-[#1d1824]">
                   Entrar no portal
@@ -58,14 +89,16 @@ export default function PartnerLoginPage() {
             </div>
 
             <div className="space-y-5">
-              <form className="space-y-4">
+              <form className="space-y-4" onSubmit={handleSubmit}>
                 <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
                   E-mail
                   <input
                     type="email"
                     name="email"
-                    placeholder="parceiro@empresa.com.br"
+                    placeholder="cliente@empresa.com.br"
                     autoComplete="email"
+                    value={email}
+                    onChange={(event) => setEmail(event.target.value)}
                     className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/85 px-4 py-3 text-sm text-[#2d2436] shadow-inner shadow-[#2f173f]/5 focus:border-[#730790] focus:outline-none focus:ring-2 focus:ring-[#730790]/20"
                     required
                   />
@@ -77,12 +110,14 @@ export default function PartnerLoginPage() {
                     name="password"
                     placeholder="Digite sua senha"
                     autoComplete="current-password"
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
                     className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/85 px-4 py-3 text-sm text-[#2d2436] shadow-inner shadow-[#2f173f]/5 focus:border-[#730790] focus:outline-none focus:ring-2 focus:ring-[#730790]/20"
                     required
                   />
                 </label>
                 <div className="flex items-center justify-between text-xs">
-                  <span className="text-[#6b6275]">Acesso exclusivo para parceiros.</span>
+                  <span className="text-[#6b6275]">Acesso exclusivo para clientes.</span>
                   <Link
                     href="/login/recuperar"
                     className="font-semibold text-[#730790] hover:text-[#5c0576]"
@@ -90,11 +125,15 @@ export default function PartnerLoginPage() {
                     Esqueci minha senha
                   </Link>
                 </div>
+                {error ? (
+                  <p className="text-xs font-semibold text-red-600">{error}</p>
+                ) : null}
                 <button
                   type="submit"
-                  className="w-full rounded-full bg-[#730790] px-6 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-lg shadow-[#730790]/30 transition hover:translate-y-[-1px] hover:bg-[#5c0576]"
+                  disabled={loading}
+                  className="w-full rounded-full bg-[#730790] px-6 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-white shadow-lg shadow-[#730790]/30 transition hover:translate-y-[-1px] hover:bg-[#5c0576] disabled:cursor-not-allowed disabled:opacity-70"
                 >
-                  Entrar
+                  {loading ? "Entrando..." : "Entrar"}
                 </button>
               </form>
               <Link

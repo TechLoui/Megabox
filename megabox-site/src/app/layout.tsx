@@ -1,6 +1,7 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Manrope, Playfair_Display } from "next/font/google";
 import "./globals.css";
+import { AppProviders } from "@/components/auth/app-providers";
 
 const manrope = Manrope({
   variable: "--font-body",
@@ -24,9 +25,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR">
-      <body className={`${manrope.variable} ${playfair.variable} antialiased`}>
-        {children}
+    <html lang="pt-BR" suppressHydrationWarning>
+      <body
+        suppressHydrationWarning
+        className={`${manrope.variable} ${playfair.variable} antialiased`}
+      >
+        <AppProviders>{children}</AppProviders>
       </body>
     </html>
   );

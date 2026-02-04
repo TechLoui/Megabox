@@ -1,0 +1,1328 @@
+﻿"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { type CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
+import { useAuth } from "@/components/auth/auth-provider";
+
+type ClientShipment = {
+  id: string;
+  code: string;
+  status?: string;
+  eta?: string;
+  description?: string;
+  photos?: string[];
+  issueDescription?: string;
+  issuePhotos?: string[];
+  documents?: Array<{
+    name: string;
+    path: string;
+    contentType?: string;
+    size?: number;
+    uploadedAt?: string;
+  }>;
+};
+
+type ShipmentStatus = {
+  id: string;
+  name: string;
+  isInitial?: boolean;
+  isFinal?: boolean;
+  color?: string;
+};
+
+const normalizeStatusName = (value?: string) => value?.trim().toLowerCase() ?? "";
+
+const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
+
+export default function ClientPanelPage() {
+  const { getToken, signOutUser, user } = useAuth();
+  const [shipments, setShipments] = useState<ClientShipment[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState("Resumo");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [collapsedDashboards, setCollapsedDashboards] = useState<
+    Record<string, boolean>
+  >({});
+  const [actionLoading, setActionLoading] = useState<string | null>(null);
+  const [actionMessage, setActionMessage] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+  const [clientProfile, setClientProfile] = useState<Record<string, string>>({});
+  const [shipmentStatuses, setShipmentStatuses] = useState<ShipmentStatus[]>([]);
+  const [shipmentFilterStatus, setShipmentFilterStatus] = useState("Todos");
+  const [shipmentFilterQuery, setShipmentFilterQuery] = useState("");
+  const [shipmentFilterFrom, setShipmentFilterFrom] = useState("");
+  const [shipmentFilterTo, setShipmentFilterTo] = useState("");
+  const [selectedShipment, setSelectedShipment] = useState<ClientShipment | null>(
+    null
+  );
+  const [detailMedia, setDetailMedia] = useState<{
+    photos: Array<{ path: string; url: string }>;
+    docs: Array<{ path: string; url: string; name: string }>;
+  }>({ photos: [], docs: [] });
+  const [detailLoading, setDetailLoading] = useState(false);
+  const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
+  const [reportShipmentId, setReportShipmentId] = useState<string | null>(null);
+  const [reportDescription, setReportDescription] = useState("");
+  const [reportFiles, setReportFiles] = useState<File[]>([]);
+
+  const isDashboardCollapsed = (key: string) => Boolean(collapsedDashboards[key]);
+  const toggleDashboard = (key: string) => {
+    setCollapsedDashboards((prev) => ({
+      ...prev,
+      [key]: !(prev[key] ?? false),
+    }));
+  };
+
+  const fetchWithToken = useCallback(
+    async (url: string, options: RequestInit = {}) => {
+      const token = await getToken();
+      if (!token) throw new Error("Sem token");
+      return fetch(url, {
+        ...options,
+        headers: {
+          Authorization: `Bearer ${token}`,
+          ...(options.headers ?? {}),
+        },
+      });
+    },
+    [getToken]
+  );
+
+  useEffect(() => {
+    let isMounted = true;
+
+    const loadData = async () => {
+      try {
+        const [shipmentsRes, profileRes, statusesRes] = await Promise.all([
+          fetchWithToken(`${apiBase}/api/shipments`),
+          fetchWithToken(`${apiBase}/api/clients/me`),
+          fetchWithToken(`${apiBase}/api/shipment-statuses`),
+        ]);
+
+        if (!isMounted) return;
+
+        if (shipmentsRes.ok) {
+          const data = await shipmentsRes.json();
+          setShipments(data.items ?? []);
+        }
+        if (profileRes.ok) {
+          const data = await profileRes.json();
+          setClientProfile({
+            responsavel: data?.responsavel ?? data?.responsavel_nome ?? data?.name ?? "",
+            razaoSocial: data?.razaoSocial ?? data?.razao_social ?? data?.company ?? "",
+            cnpj: data?.cnpj ?? data?.cnpj_numero ?? "",
+            endereco: data?.endereco ?? data?.endereco_completo ?? data?.city ?? "",
+            telefone: data?.telefone ?? data?.phone ?? "",
+            email: data?.email ?? user?.email ?? "",
+            status: data?.status ?? "",
+          });
+        }
+        if (statusesRes.ok) {
+          const data = await statusesRes.json();
+          const items = (data.items ?? [])
+            .map((item: ShipmentStatus) => ({
+              id: item.id ?? "",
+              name: item.name ?? "",
+              isInitial: item.isInitial ?? false,
+              isFinal: item.isFinal ?? false,
+              color: item.color ?? "",
+            }))
+            .filter((item: ShipmentStatus) => item.id && item.name);
+          setShipmentStatuses(items);
+        }
+      } finally {
+        if (isMounted) setLoading(false);
+      }
+    };
+
+    loadData();
+    return () => {
+      isMounted = false;
+    };
+  }, [fetchWithToken, user?.email]);
+
+  useEffect(() => {
+    if (user?.email && !clientProfile.email) {
+      setClientProfile((prev) => ({ ...prev, email: user.email ?? "" }));
+    }
+  }, [user?.email, clientProfile.email]);
+
+  const stats = useMemo(() => {
+    const inTransit = shipments.filter((s) => s.status === "Em transito").length;
+    const pending = shipments.filter((s) => s.status === "Aguardando confirmacao").length;
+    const delivered = shipments.filter((s) => s.status === "Entregue").length;
+    const issues = shipments.filter((s) => s.status === "Problema reportado").length;
+    return {
+      total: shipments.length,
+      inTransit,
+      pending,
+      delivered,
+      issues,
+    };
+  }, [shipments]);
+
+  const statusSummary = useMemo(() => {
+    return shipmentStatuses.map((status) => ({
+      name: status.name,
+      count: shipments.filter((s) => s.status === status.name).length,
+      isInitial: status.isInitial ?? false,
+      isFinal: status.isFinal ?? false,
+      color: status.color,
+    }));
+  }, [shipmentStatuses, shipments]);
+
+  const finalStatusName = useMemo(
+    () => shipmentStatuses.find((status) => status.isFinal)?.name ?? "Entregue",
+    [shipmentStatuses]
+  );
+
+  const issueStatusName = useMemo(
+    () =>
+      shipmentStatuses.find((status) => /problema/i.test(status.name))?.name ??
+      "Problema reportado",
+    [shipmentStatuses]
+  );
+
+  const statusColorMap = useMemo(() => {
+    const map: Record<string, string> = {};
+    shipmentStatuses.forEach((status) => {
+      const key = normalizeStatusName(status.name);
+      if (status.color && key) {
+        map[key] = status.color;
+      }
+    });
+    return map;
+  }, [shipmentStatuses]);
+
+  const getStatusPillStyle = (status?: string): CSSProperties => {
+    if (!status) return {};
+    const color = statusColorMap[normalizeStatusName(status)];
+    if (!color) return {};
+    return {
+      backgroundColor: `${color}1A`,
+      color,
+      borderColor: `${color}55`,
+    };
+  };
+
+  const updateShipment = async (id: string, payload: Record<string, unknown>) => {
+    setActionError(null);
+    setActionMessage(null);
+    setActionLoading(id);
+    try {
+      const res = await fetchWithToken(`${apiBase}/api/shipments/${id}`, {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) {
+        throw new Error("update failed");
+      }
+      const updated = shipments.map((item) =>
+        item.id === id ? { ...item, ...payload } : item
+      );
+      setShipments(updated);
+      setActionMessage("Atualizado com sucesso.");
+      return true;
+    } catch {
+      setActionError("Nao foi possivel atualizar o envio.");
+      return false;
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const parseDateValue = (value?: string) => {
+    if (!value) return null;
+    if (value.includes("/")) {
+      const parts = value.split("/");
+      if (parts.length === 3) {
+        const [dd, mm, yyyy] = parts;
+        const parsed = new Date(Number(yyyy), Number(mm) - 1, Number(dd));
+        return Number.isNaN(parsed.getTime()) ? null : parsed;
+      }
+    }
+    const parsed = new Date(value);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  };
+
+  const filteredShipments = useMemo(() => {
+    return shipments.filter((shipment) => {
+      if (
+        shipmentFilterStatus !== "Todos" &&
+        shipment.status !== shipmentFilterStatus
+      ) {
+        return false;
+      }
+      if (shipmentFilterQuery.trim()) {
+        const query = shipmentFilterQuery.trim().toLowerCase();
+        const haystack = `${shipment.code ?? ""} ${shipment.description ?? ""}`.toLowerCase();
+        if (!haystack.includes(query)) {
+          return false;
+        }
+      }
+      if (shipmentFilterFrom || shipmentFilterTo) {
+        const eta = parseDateValue(shipment.eta);
+        if (!eta) return false;
+        if (shipmentFilterFrom) {
+          const fromDate = new Date(shipmentFilterFrom);
+          if (eta < fromDate) return false;
+        }
+        if (shipmentFilterTo) {
+          const toDate = new Date(shipmentFilterTo);
+          toDate.setHours(23, 59, 59, 999);
+          if (eta > toDate) return false;
+        }
+      }
+      return true;
+    });
+  }, [
+    shipments,
+    shipmentFilterStatus,
+    shipmentFilterQuery,
+    shipmentFilterFrom,
+    shipmentFilterTo,
+  ]);
+
+  const fileToBase64 = (file: File) =>
+    new Promise<string>((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result !== "string") {
+          reject(new Error("invalid file"));
+          return;
+        }
+        const base64 = reader.result.split(",")[1] ?? "";
+        resolve(base64);
+      };
+      reader.onerror = () => reject(new Error("read error"));
+      reader.readAsDataURL(file);
+    });
+
+  const handleConfirm = (id: string) =>
+    updateShipment(id, {
+      status: finalStatusName,
+      confirmedAt: new Date().toISOString(),
+    });
+
+  const handleReport = (id: string) => {
+    setReportShipmentId(id);
+    setReportDescription("");
+    setReportFiles([]);
+  };
+
+  const handleReportSubmit = async () => {
+    if (!reportShipmentId) return;
+    if (!reportDescription.trim()) {
+      setActionError("Descreva o problema.");
+      return;
+    }
+    if (reportFiles.length > 3) {
+      setActionError("Envie no maximo 3 fotos.");
+      return;
+    }
+    setActionError(null);
+    setActionMessage(null);
+    setActionLoading(reportShipmentId);
+    try {
+      const issuePaths: string[] = [];
+      for (const file of reportFiles) {
+        const base64 = await fileToBase64(file);
+        const directRes = await fetchWithToken(`${apiBase}/api/uploads/direct`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            filename: file.name,
+            contentType: file.type || "application/octet-stream",
+            path: `shipments/${reportShipmentId}/issues/${Date.now()}-${file.name}`,
+            data: base64,
+          }),
+        });
+        if (!directRes.ok) {
+          throw new Error("upload failed");
+        }
+        const direct = await directRes.json();
+        const storagePath = direct.path;
+        issuePaths.push(storagePath);
+        await fetchWithToken(`${apiBase}/api/uploads/complete`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            path: storagePath,
+            contentType: file.type || "application/octet-stream",
+            size: file.size,
+            relatedType: "shipment-issue",
+            relatedId: reportShipmentId,
+            description: reportDescription.trim(),
+          }),
+        });
+      }
+      await updateShipment(reportShipmentId, {
+        status: issueStatusName,
+        issueDescription: reportDescription.trim(),
+        issuePhotos: issuePaths,
+      });
+      setReportShipmentId(null);
+      setReportDescription("");
+      setReportFiles([]);
+    } catch {
+      setActionError("Nao foi possivel registrar o problema.");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleDocumentDownload = async (path: string) => {
+    if (!path) return;
+    try {
+      const res = await fetchWithToken(`${apiBase}/api/uploads/signed-url`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ path, action: "read" }),
+      });
+      if (!res.ok) throw new Error("download failed");
+      const data = await res.json();
+      window.open(data.url, "_blank", "noopener");
+    } catch {
+      setActionError("Nao foi possivel baixar o documento.");
+    }
+  };
+
+  const resolveMedia = useCallback(
+    async (paths: string[]) => {
+      const resolved: Array<{ path: string; url: string }> = [];
+      for (const path of paths) {
+        if (!path) continue;
+        if (path.startsWith("http")) {
+          resolved.push({ path, url: path });
+          continue;
+        }
+        const res = await fetchWithToken(`${apiBase}/api/uploads/signed-url`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ path, action: "read" }),
+        });
+        if (res.ok) {
+          const data = await res.json();
+          resolved.push({ path, url: data.url });
+        }
+      }
+      return resolved;
+    },
+    [fetchWithToken]
+  );
+
+  const openDetails = async (shipment: ClientShipment) => {
+    setSelectedShipment(shipment);
+    setDetailLoading(true);
+    try {
+      const photoPaths = Array.isArray(shipment.issuePhotos)
+        ? [...(shipment.photos ?? []), ...shipment.issuePhotos]
+        : shipment.photos ?? [];
+      const photos = await resolveMedia(photoPaths);
+      const docs = await resolveMedia(
+        (shipment.documents ?? []).map((doc) => doc.path)
+      );
+      setDetailMedia({
+        photos,
+        docs: (shipment.documents ?? []).map((doc, idx) => ({
+          name: doc.name,
+          path: doc.path,
+          url: docs[idx]?.url ?? "",
+        })),
+      });
+    } catch {
+      setActionError("Nao foi possivel carregar os anexos.");
+    } finally {
+      setDetailLoading(false);
+    }
+  };
+
+  return (
+    <div className="mesh-bg min-h-screen">
+      <header className="mx-auto hidden w-full max-w-6xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 md:flex">
+        <Link href="/" className="flex items-center gap-3">
+          <Image
+            src="/imagens_megabox/logo.png"
+            alt="Grupo Megabox"
+            width={48}
+            height={48}
+            className="h-12 w-12"
+          />
+          <div className="text-left">
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+              Portal do Cliente
+            </p>
+            <p className="text-[11px] text-[#5f5668]">Acompanhamento de envios</p>
+          </div>
+        </Link>
+        <div className="flex w-full flex-wrap items-center justify-end gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#5f5668] sm:w-auto">
+          <span className="hidden rounded-full border border-[#730790]/20 bg-white/80 px-4 py-2 text-[#730790] sm:inline-flex">
+            Cliente Megabox
+          </span>
+          <button
+            type="button"
+            onClick={() => signOutUser()}
+            className="rounded-full border border-[#730790]/20 bg-white/80 px-4 py-2 text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
+          >
+            Sair
+          </button>
+        </div>
+      </header>
+
+      <main className="mx-auto grid w-full max-w-6xl gap-8 px-4 pt-6 pb-20 sm:px-6 md:pt-0 md:grid-cols-[240px_1fr] md:pb-16">
+        <aside className="hidden space-y-4 md:block">
+          <div className="rounded-3xl border border-white/70 bg-white/90 p-5 shadow-lg shadow-[#2f173f]/10">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#730790]">
+              Navegacao
+            </p>
+            <nav className="mt-4 flex flex-col gap-2 text-xs font-semibold uppercase tracking-wide text-[#5f5668]">
+              {["Resumo", "Envios", "Perfil"].map((item) => (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setActiveTab(item)}
+                  className={`rounded-2xl px-4 py-3 text-left transition ${
+                    activeTab === item
+                      ? "bg-[#730790] text-white shadow-lg shadow-[#730790]/30"
+                      : "border border-[#730790]/15 bg-white/80 hover:border-[#730790]/50"
+                  }`}
+                >
+                  {item}
+                </button>
+              ))}
+            </nav>
+          </div>
+        </aside>
+
+        <section className="space-y-8">
+          <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                {activeTab}
+              </p>
+              <h1 className="font-display text-3xl text-[#1d1824]">Painel do Cliente</h1>
+              <p className="text-sm text-[#5a5263]">
+                Acompanhe seus envios e mantenha o status atualizado.
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+            </div>
+          </div>
+
+          {actionError ? (
+            <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-600">
+              {actionError}
+            </div>
+          ) : null}
+          {actionMessage ? (
+            <div className="rounded-2xl border border-green-200 bg-green-50 px-4 py-3 text-xs font-semibold text-green-700">
+              {actionMessage}
+            </div>
+          ) : null}
+
+          {activeTab === "Resumo" && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                  Dashboard
+                </p>
+                <button
+                  type="button"
+                  onClick={() => toggleDashboard("client_resumo_dashboard")}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#730790]/25 bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                >
+                  {isDashboardCollapsed("client_resumo_dashboard") ? "Mostrar" : "Recolher"}
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={`h-4 w-4 transition ${
+                      isDashboardCollapsed("client_resumo_dashboard") ? "" : "rotate-180"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
+
+              {!isDashboardCollapsed("client_resumo_dashboard") ? (
+                <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+                  {statusSummary.map((item) => (
+                    <div
+                      key={item.name}
+                      className="rounded-3xl border-2 bg-white/90 p-5 shadow-lg shadow-[#2f173f]/10"
+                      style={{
+                        borderColor: item.color ?? "rgba(115,7,144,0.25)",
+                      }}
+                    >
+                      <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                        {item.name}
+                      </p>
+                      <p className="mt-3 text-2xl font-semibold text-[#1d1824]">
+                        {loading ? "..." : item.count}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              ) : null}
+
+              <div className="grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+                <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                      Envios recentes
+                    </h2>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => toggleDashboard("client_resumo_recent")}
+                        className="inline-flex items-center gap-2 rounded-full border border-[#730790]/20 bg-white/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                      >
+                        {isDashboardCollapsed("client_resumo_recent") ? "Mostrar" : "Recolher"}
+                        <svg
+                          viewBox="0 0 24 24"
+                          fill="none"
+                          stroke="currentColor"
+                          strokeWidth="2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          className={`h-4 w-4 transition ${
+                            isDashboardCollapsed("client_resumo_recent") ? "" : "rotate-180"
+                          }`}
+                          aria-hidden="true"
+                        >
+                          <path d="M6 9l6 6 6-6" />
+                        </svg>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab("Envios")}
+                        className="text-xs font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                      >
+                        Ver historico
+                      </button>
+                    </div>
+                  </div>
+                  {!isDashboardCollapsed("client_resumo_recent") ? (
+                    <div className="mt-4 space-y-3 text-sm text-[#4f475b]">
+                      {shipments.slice(0, 4).map((shipment) => (
+                        <div
+                          key={shipment.id}
+                          className="rounded-2xl border-2 bg-white/80 p-4"
+                          style={{
+                            borderColor:
+                              statusColorMap[normalizeStatusName(shipment.status)] ??
+                              "rgba(115,7,144,0.15)",
+                          }}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                              <p className="font-semibold text-[#2b2334]">
+                                {shipment.code}
+                              </p>
+                              <p className="text-xs text-[#6b6275]">
+                                {shipment.description ?? "-"}
+                              </p>
+                            </div>
+                            <span
+                              className="rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                              style={getStatusPillStyle(shipment.status ?? "")}
+                            >
+                              {shipment.status ?? "-"}
+                            </span>
+                          </div>
+                          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b6275]">
+                            <span>Entrega estimada: {shipment.eta ?? "-"}</span>
+                            <div className="flex gap-2">
+                              <button
+                                type="button"
+                                onClick={() => handleConfirm(shipment.id)}
+                                disabled={actionLoading === shipment.id}
+                                className="rounded-full border border-[#730790]/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790] disabled:cursor-not-allowed disabled:opacity-60"
+                              >
+                                Confirmar
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleReport(shipment.id)}
+                                disabled={actionLoading === shipment.id}
+                                className="rounded-full border border-[#730790]/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790] disabled:cursor-not-allowed disabled:opacity-60"
+                              >
+                                Reportar
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => openDetails(shipment)}
+                                className="rounded-full border border-[#730790]/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                              >
+                                Ver detalhes
+                              </button>
+                            </div>
+                          </div>
+                          {shipment.documents && shipment.documents.length > 0 ? (
+                            <div className="mt-3 rounded-2xl border border-[#730790]/10 bg-white/80 p-3 text-xs text-[#5f5668]">
+                              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                                Documentos anexos
+                              </p>
+                              <div className="mt-2 flex flex-col gap-2">
+                                {shipment.documents.map((doc, idx) => (
+                                  <button
+                                    key={`${doc.path}-${idx}`}
+                                    type="button"
+                                    onClick={() => handleDocumentDownload(doc.path)}
+                                    className="flex items-center justify-between rounded-full border border-[#730790]/20 px-3 py-1 text-[11px] font-semibold text-[#730790]"
+                                  >
+                                    <span>{doc.name}</span>
+                                    <span>Download</span>
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          ) : null}
+                        </div>
+                      ))}
+                      {!loading && shipments.length === 0 ? (
+                        <p className="text-xs text-[#6b6275]">Nenhum envio encontrado.</p>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <p className="mt-4 text-xs text-[#6b6275]">
+                      Conteudo recolhido. Clique em &quot;Mostrar&quot; para ver os envios.
+                    </p>
+                  )}
+                </div>
+
+                <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                      Resumo de status
+                    </h2>
+                    <button
+                      type="button"
+                      onClick={() => toggleDashboard("client_resumo_status")}
+                      className="inline-flex items-center gap-2 rounded-full border border-[#730790]/20 bg-white/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                    >
+                      {isDashboardCollapsed("client_resumo_status") ? "Mostrar" : "Recolher"}
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className={`h-4 w-4 transition ${
+                          isDashboardCollapsed("client_resumo_status") ? "" : "rotate-180"
+                        }`}
+                        aria-hidden="true"
+                      >
+                        <path d="M6 9l6 6 6-6" />
+                      </svg>
+                    </button>
+                  </div>
+                  {!isDashboardCollapsed("client_resumo_status") ? (
+                    <div className="mt-4 space-y-3 text-sm text-[#4f475b]">
+                      {statusSummary.map((item) => (
+                        <div
+                          key={item.name}
+                          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 bg-white/80 px-4 py-3"
+                          style={{
+                            borderColor: item.color ?? "rgba(115,7,144,0.15)",
+                          }}
+                        >
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                              {item.name}
+                            </span>
+                            {item.isInitial ? (
+                              <span className="rounded-full border border-[#730790]/20 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                                Inicial
+                              </span>
+                            ) : null}
+                            {item.isFinal ? (
+                              <span className="rounded-full border border-[#2ecc71]/30 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#2ecc71]">
+                                Final
+                              </span>
+                            ) : null}
+                          </div>
+                          <span className="text-sm font-semibold text-[#2b2334]">
+                            {loading ? "..." : item.count}
+                          </span>
+                        </div>
+                      ))}
+                      {!loading && statusSummary.length === 0 ? (
+                        <p className="text-xs text-[#6b6275]">
+                          Nenhum status cadastrado pelo administrador.
+                        </p>
+                      ) : null}
+                    </div>
+                  ) : (
+                    <p className="mt-4 text-xs text-[#6b6275]">
+                      Conteudo recolhido. Clique em &quot;Mostrar&quot; para ver os status.
+                    </p>
+                  )}
+                </div>
+              </div>
+            </>
+          )}
+
+          {activeTab === "Envios" && (
+            <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                  Envios cadastrados
+                </h2>
+                <div className="flex flex-wrap items-center gap-3">
+                  <span className="text-xs text-[#6b6275]">
+                    Total: {loading ? "..." : filteredShipments.length}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => toggleDashboard("client_envios_filters")}
+                    className="inline-flex items-center gap-2 rounded-full border border-[#730790]/20 bg-white/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                  >
+                    {isDashboardCollapsed("client_envios_filters") ? "Mostrar filtros" : "Recolher filtros"}
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className={`h-4 w-4 transition ${
+                        isDashboardCollapsed("client_envios_filters") ? "" : "rotate-180"
+                      }`}
+                      aria-hidden="true"
+                    >
+                      <path d="M6 9l6 6 6-6" />
+                    </svg>
+                  </button>
+                </div>
+              </div>
+              {!isDashboardCollapsed("client_envios_filters") ? (
+                <div className="mt-4 grid gap-3 text-xs text-[#5f5668] md:grid-cols-4">
+                  <label className="flex flex-col gap-2">
+                    Status
+                    <select
+                      value={shipmentFilterStatus}
+                      onChange={(event) => setShipmentFilterStatus(event.target.value)}
+                      className="rounded-2xl border border-[#730790]/20 bg-white/90 px-3 py-2 text-sm text-[#2b2334]"
+                    >
+                      <option value="Todos">Todos</option>
+                      {shipmentStatuses.map((status) => (
+                        <option key={status.id} value={status.name}>
+                          {status.name}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="flex flex-col gap-2">
+                    Data inicial
+                    <input
+                      type="date"
+                      value={shipmentFilterFrom}
+                      onChange={(event) => setShipmentFilterFrom(event.target.value)}
+                      className="rounded-2xl border border-[#730790]/20 bg-white/90 px-3 py-2 text-sm text-[#2b2334]"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2">
+                    Data final
+                    <input
+                      type="date"
+                      value={shipmentFilterTo}
+                      onChange={(event) => setShipmentFilterTo(event.target.value)}
+                      className="rounded-2xl border border-[#730790]/20 bg-white/90 px-3 py-2 text-sm text-[#2b2334]"
+                    />
+                  </label>
+                  <label className="flex flex-col gap-2">
+                    Buscar
+                    <input
+                      type="text"
+                      value={shipmentFilterQuery}
+                      onChange={(event) => setShipmentFilterQuery(event.target.value)}
+                      placeholder="Codigo ou descricao"
+                      className="rounded-2xl border border-[#730790]/20 bg-white/90 px-3 py-2 text-sm text-[#2b2334]"
+                    />
+                  </label>
+                </div>
+              ) : null}
+              <div className="mt-4 space-y-3 text-sm text-[#4f475b]">
+                {filteredShipments.map((shipment) => (
+                  <div
+                    key={shipment.id}
+                    className="rounded-2xl border-2 bg-white/80 p-4"
+                    style={{
+                      borderColor:
+                        statusColorMap[normalizeStatusName(shipment.status)] ??
+                        "rgba(115,7,144,0.15)",
+                    }}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <p className="font-semibold text-[#2b2334]">{shipment.code}</p>
+                        <p className="text-xs text-[#6b6275]">{shipment.description ?? "-"}</p>
+                      </div>
+                      <span
+                        className="rounded-full border px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                        style={getStatusPillStyle(shipment.status ?? "")}
+                      >
+                        {shipment.status ?? "-"}
+                      </span>
+                    </div>
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b6275]">
+                      <span>Entrega estimada: {shipment.eta ?? "-"}</span>
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleConfirm(shipment.id)}
+                          disabled={actionLoading === shipment.id}
+                          className="rounded-full border border-[#730790]/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          Confirmar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleReport(shipment.id)}
+                          disabled={actionLoading === shipment.id}
+                          className="rounded-full border border-[#730790]/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790] disabled:cursor-not-allowed disabled:opacity-60"
+                        >
+                          Reportar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openDetails(shipment)}
+                          className="rounded-full border border-[#730790]/20 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                        >
+                          Ver detalhes
+                        </button>
+                      </div>
+                    </div>
+                    {shipment.documents && shipment.documents.length > 0 ? (
+                      <div className="mt-3 rounded-2xl border border-[#730790]/10 bg-white/80 p-3 text-xs text-[#5f5668]">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                          Documentos anexos
+                        </p>
+                        <div className="mt-2 flex flex-col gap-2">
+                          {shipment.documents.map((doc, idx) => (
+                            <button
+                              key={`${doc.path}-${idx}`}
+                              type="button"
+                              onClick={() => handleDocumentDownload(doc.path)}
+                              className="flex items-center justify-between rounded-full border border-[#730790]/20 px-3 py-1 text-[11px] font-semibold text-[#730790]"
+                            >
+                              <span>{doc.name}</span>
+                              <span>Download</span>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    ) : null}
+                  </div>
+                ))}
+                {!loading && filteredShipments.length === 0 ? (
+                  <p className="text-xs text-[#6b6275]">Nenhum envio encontrado.</p>
+                ) : null}
+              </div>
+            </div>
+          )}
+
+
+          {activeTab === "Perfil" && (
+            <div className="rounded-3xl border border-white/70 bg-white/90 p-6 text-xs text-[#5f5668] shadow-lg shadow-[#2f173f]/10">
+              <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                Dados do cliente
+              </p>
+              <div className="mt-4 grid gap-4 md:grid-cols-2">
+                {[
+                  { label: "Razao social", value: clientProfile.razaoSocial },
+                  { label: "CNPJ", value: clientProfile.cnpj },
+                  { label: "Responsavel", value: clientProfile.responsavel },
+                  { label: "E-mail", value: clientProfile.email },
+                  { label: "Telefone", value: clientProfile.telefone },
+                  { label: "Endereco", value: clientProfile.endereco },
+                  { label: "Status", value: clientProfile.status },
+                ].map((item) => (
+                  <div
+                    key={item.label}
+                    className="rounded-2xl border border-[#730790]/10 bg-white/80 px-4 py-3"
+                  >
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      {item.label}
+                    </p>
+                    <p className="mt-1 text-sm text-[#2b2334]">
+                      {loading ? "..." : item.value || "-"}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-6 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => signOutUser()}
+                  className="rounded-full bg-[#730790] px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-white shadow-lg shadow-[#730790]/30 transition hover:-translate-y-0.5 hover:bg-[#5c0576]"
+                >
+                  Sair
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      </main>
+
+      <button
+        type="button"
+        onClick={() => setMobileMenuOpen(true)}
+        className="fixed bottom-6 right-6 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#730790] text-white shadow-2xl shadow-[#730790]/40 transition hover:scale-105 md:hidden"
+        aria-label="Abrir menu"
+      >
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          className="h-6 w-6"
+          aria-hidden="true"
+        >
+          <path d="M4 6h16" />
+          <path d="M4 12h16" />
+          <path d="M4 18h16" />
+        </svg>
+      </button>
+
+      {mobileMenuOpen ? (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-4 md:hidden"
+          onClick={() => setMobileMenuOpen(false)}
+        >
+          <div
+            className="w-full max-w-md max-h-[92svh] overflow-auto rounded-3xl border border-white/70 bg-white/95 p-6 shadow-2xl shadow-black/20"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                  Menu
+                </p>
+                <p className="mt-1 text-sm text-[#5f5668]">
+                  {user?.email ?? "Cliente"}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+              >
+                Fechar
+              </button>
+            </div>
+
+            <div className="mt-6">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                Navegacao
+              </p>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-semibold uppercase tracking-wide text-[#5f5668]">
+                {["Resumo", "Envios", "Perfil"].map((item) => {
+                  const isActive = activeTab === item;
+                  const icon =
+                    item === "Envios" ? (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-5 w-5"
+                        aria-hidden="true"
+                      >
+                        <path d="M3 7h11v10H3V7Z" />
+                        <path d="M14 11h4l3 3v3h-7v-6Z" />
+                        <path d="M7 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" />
+                        <path d="M17 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4Z" />
+                      </svg>
+                    ) : item === "Perfil" ? (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-5 w-5"
+                        aria-hidden="true"
+                      >
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M20 21a8 8 0 0 0-16 0" />
+                      </svg>
+                    ) : (
+                      <svg
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        className="h-5 w-5"
+                        aria-hidden="true"
+                      >
+                        <path d="M4 18V6" />
+                        <path d="M4 18h16" />
+                        <path d="M8 14v-4" />
+                        <path d="M12 16V8" />
+                        <path d="M16 16v-6" />
+                      </svg>
+                    );
+
+                  return (
+                    <button
+                      key={item}
+                      type="button"
+                      onClick={() => {
+                        setActiveTab(item);
+                        setMobileMenuOpen(false);
+                        try {
+                          window.scrollTo({ top: 0, behavior: "smooth" });
+                        } catch {
+                          // ignore
+                        }
+                      }}
+                      className={`flex flex-col items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-center transition ${
+                        isActive
+                          ? "border-[#730790]/40 bg-[#730790] text-white shadow-lg shadow-[#730790]/30"
+                          : "border-[#730790]/15 bg-white/80 hover:border-[#730790]/50"
+                      }`}
+                    >
+                      {icon}
+                      <span className="leading-tight">{item}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="mt-6 grid gap-3">
+              <button
+                type="button"
+                onClick={() => signOutUser()}
+                className="h-12 rounded-2xl bg-[#730790] px-5 text-[10px] font-semibold uppercase tracking-[0.25em] text-white shadow-lg shadow-[#730790]/30 transition hover:-translate-y-0.5 hover:bg-[#5c0576]"
+              >
+                Sair
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {selectedShipment ? (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-4xl max-h-[92svh] overflow-auto rounded-3xl border border-white/70 bg-white/95 p-5 shadow-2xl shadow-black/20 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                  Envio
+                </p>
+                <h2 className="text-2xl font-semibold text-[#1d1824]">
+                  {selectedShipment.code}
+                </h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSelectedShipment(null)}
+                className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+              >
+                Fechar
+              </button>
+            </div>
+            <div className="mt-4 grid gap-4 md:grid-cols-2">
+              <div className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4 text-sm text-[#4f475b]">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                  Status
+                </p>
+                <p className="mt-2 text-base font-semibold text-[#2b2334]">
+                  {selectedShipment.status ?? "-"}
+                </p>
+                <p className="mt-3 text-xs text-[#6b6275]">
+                  Entrega estimada: {selectedShipment.eta ?? "-"}
+                </p>
+                <p className="mt-3 text-xs text-[#6b6275]">
+                  {selectedShipment.description ?? "-"}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4 text-sm text-[#4f475b]">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                  Documentos
+                </p>
+                {detailLoading ? (
+                  <p className="mt-3 text-xs text-[#6b6275]">Carregando...</p>
+                ) : detailMedia.docs.length ? (
+                  <div className="mt-3 flex flex-col gap-2">
+                    {detailMedia.docs.map((doc, idx) => (
+                      <button
+                        key={`${doc.path}-${idx}`}
+                        type="button"
+                        onClick={() => handleDocumentDownload(doc.path)}
+                        className="flex items-center justify-between rounded-full border border-[#730790]/20 px-3 py-1 text-[11px] font-semibold text-[#730790]"
+                      >
+                        <span>{doc.name}</span>
+                        <span>Download</span>
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="mt-3 text-xs text-[#6b6275]">Nenhum documento.</p>
+                )}
+              </div>
+            </div>
+            <div className="mt-4 rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                Fotos
+              </p>
+              {detailLoading ? (
+                <p className="mt-3 text-xs text-[#6b6275]">Carregando...</p>
+              ) : detailMedia.photos.length ? (
+                <div className="mt-3 grid gap-3 sm:grid-cols-2 md:grid-cols-3">
+                  {detailMedia.photos.map((photo) => (
+                    <button
+                      key={photo.path}
+                      type="button"
+                      onClick={() => setLightboxUrl(photo.url)}
+                      className="relative h-40 overflow-hidden rounded-2xl border border-[#730790]/15"
+                    >
+                      <Image
+                        src={photo.url}
+                        alt="Foto do envio"
+                        fill
+                        className="object-cover"
+                      />
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-[#6b6275]">Nenhuma foto anexada.</p>
+              )}
+            </div>
+            <div className="mt-4 flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => handleConfirm(selectedShipment.id)}
+                disabled={actionLoading === selectedShipment.id}
+                className="rounded-full bg-[#730790] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white disabled:opacity-60"
+              >
+                Confirmar entrega
+              </button>
+              <button
+                type="button"
+                onClick={() => handleReport(selectedShipment.id)}
+                disabled={actionLoading === selectedShipment.id}
+                className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+              >
+                Reportar problema
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {reportShipmentId ? (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+          <div className="w-full max-w-xl max-h-[92svh] overflow-auto rounded-3xl border border-white/70 bg-white/95 p-5 shadow-2xl shadow-black/20 sm:p-6">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                Reportar problema
+              </h3>
+              <button
+                type="button"
+                onClick={() => setReportShipmentId(null)}
+                className="rounded-full border border-[#d9d2e3] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]"
+              >
+                Fechar
+              </button>
+            </div>
+            <div className="mt-4 space-y-4 text-sm text-[#4f475b]">
+              <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                Descricao do problema
+                <textarea
+                  value={reportDescription}
+                  onChange={(event) => setReportDescription(event.target.value)}
+                  className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                  rows={4}
+                  placeholder="Descreva o que aconteceu..."
+                />
+              </label>
+              <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                Fotos (ate 3)
+                <input
+                  type="file"
+                  accept="image/*"
+                  capture="environment"
+                  multiple
+                  onChange={(event) => {
+                    const files = Array.from(event.target.files ?? []).slice(0, 3);
+                    setReportFiles(files);
+                  }}
+                  className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
+                />
+              </label>
+              {reportFiles.length ? (
+                <div className="flex flex-wrap gap-2 text-[11px] text-[#6b6275]">
+                  {reportFiles.map((file) => (
+                    <span
+                      key={file.name}
+                      className="rounded-full border border-[#730790]/20 bg-white/80 px-3 py-1"
+                    >
+                      {file.name}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+              <button
+                type="button"
+                onClick={handleReportSubmit}
+                disabled={actionLoading === reportShipmentId}
+                className="w-full rounded-full bg-[#d63031] px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-white disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                {actionLoading === reportShipmentId ? "Enviando..." : "Enviar problema"}
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {lightboxUrl ? (
+        <div
+          className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4"
+          onClick={() => setLightboxUrl(null)}
+        >
+          <button
+            type="button"
+            className="absolute right-6 top-6 rounded-full border border-white/40 bg-black/40 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-white"
+          >
+            Fechar
+          </button>
+          <div
+            className="relative max-h-[85vh] max-w-4xl overflow-hidden rounded-3xl border border-white/30 bg-black/40 p-2"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <Image
+              src={lightboxUrl}
+              alt="Foto do envio"
+              width={1200}
+              height={800}
+              className="h-full w-full object-contain"
+            />
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+

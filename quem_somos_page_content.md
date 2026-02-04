@@ -1,8 +1,8 @@
-# Conteúdo da Página "Quem Somos" - Grupo Megabox
+﻿# Conteúdo da Página "Quem Somos" - Grupo Megabox
 
 ## 1. Título Principal
 
-**Título:** Grupo Megabox: Soluções Logísticas Estratégicas e Parceria Nacional
+**Título:** Grupo Megabox: Soluções Logísticas Estratégicas e relacionamento Nacional
 
 ## 2. Texto Institucional Detalhado
 
@@ -12,7 +12,7 @@ Com escritório comercial estrategicamente situado no Estado de Goiás, o Grupo 
 
 ## 3. Diferenciais e Compromisso com o Cliente
 
-Prezamos por um **atendimento eficaz, ágil e centralizado**. Investimos continuamente em treinamentos da equipe comercial, garantindo profissionais altamente capacitados para identificar e oferecer o produto mais adequado, com o melhor custo-benefício do mercado. Este foco no cliente é a base para a promoção de satisfação e o estabelecimento de parcerias de longo prazo.
+Prezamos por um **atendimento eficaz, ágil e centralizado**. Investimos continuamente em treinamentos da equipe comercial, garantindo profissionais altamente capacitados para identificar e oferecer o produto mais adequado, com o melhor custo-benefício do mercado. Este foco no cliente é a base para a promoção de satisfação e o estabelecimento de relacionamentos de longo prazo.
 
 O principal diferencial do Grupo Megabox reside em nosso **atendimento centralizado e altamente capacitado**, com a capacidade de atender desde pequenas empresas até grandes companhias, incluindo filiais e matrizes em qualquer região do Brasil.
 
@@ -37,13 +37,14 @@ Com **mais de 5 anos de atuação** no mercado, o Grupo Megabox consolidou sua c
 
 Estes números atestam a confiança depositada em nossos serviços e a eficácia de nossa abordagem estratégica no setor logístico.
 
-## 5. Seção Parceria (Opcional)
+## 5. Seção relacionamento (Opcional)
 
-**Título da Seção:** Nossa Proposta de Parceria
+**Título da Seção:** Nossa Proposta de relacionamento
 
-Oferecemos aos nossos parceiros fabricantes e distribuidores uma parceria de qualidade e confiança, com uma equipe extremamente qualificada e treinada para execução das suas tarefas, atualização e pesquisa de mercado.
+Oferecemos aos nossos clientes fabricantes e distribuidores uma relacionamento de qualidade e confiança, com uma equipe extremamente qualificada e treinada para execução das suas tarefas, atualização e pesquisa de mercado.
 
 **Apoio Estratégico:**
 *   **Marketing Especializado:** Investimos em uma equipe de marketing para divulgações em várias mídias, prospecção de novos clientes a nível NACIONAL e criação de material de mala direta de alto padrão.
 *   **Suporte Pós-Venda:** Prezamos pelo atendimento ao cliente desde a negociação até o pós-venda, garantindo a realização e acompanhamento da entrega.
 *   **Análise de Crédito:** Disponibilizamos nossa equipe do Financeiro para consulta de crédito dos clientes junto ao SPC, auxiliando na decisão de liberação da venda.
+

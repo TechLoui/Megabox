@@ -1,4 +1,4 @@
-# Relatório de Extração de Conteúdo: Grupo Megabox
+﻿# Relatório de Extração de Conteúdo: Grupo Megabox
 
 **Autor:** Manus AI
 **Data:** 29 de Janeiro de 2026
@@ -39,9 +39,9 @@ O catálogo principal de produtos logísticos inclui:
 | **Estrado de Plástico** | Estrados plásticos para forração e isolamento de pisos. |
 | **Chapatex** | Chapatex (chapa de papelão) para proteção e separação de cargas. |
 
-### 1.4. Parceria
+### 1.4. relacionamento
 
-O Grupo Megabox oferece aos seus parceiros (fabricantes e distribuidores) uma estrutura de apoio que inclui:
+O Grupo Megabox oferece aos seus clientes (fabricantes e distribuidores) uma estrutura de apoio que inclui:
 
 *   Equipe qualificada e treinada para execução de tarefas, atualização e pesquisa de mercado.
 *   Investimento em equipe de marketing especializada para divulgações em mídias, prospecção de novos clientes a nível nacional e criação de material de mala direta de alto padrão.
@@ -79,10 +79,11 @@ As imagens extraídas do site foram salvas no diretório `/home/ubuntu/imagens_m
 | `film_stretch.webp` | Imagem de rolos de film stretch. |
 | `estrado_plastico.webp` | Imagem de um estrado de plástico. |
 | `chapatex.webp` | Imagem de chapas de papelão (chapatex). |
-| `galpao_logistica.webp` | Imagem de um galpão/centro de logística (fundo da seção Parceria). |
+| `galpao_logistica.webp` | Imagem de um galpão/centro de logística (fundo da seção relacionamento). |
 | `paleteira.webp` | Imagem de uma paleteira em uso. |
 | `empilhadeira.webp` | Imagem de uma empilhadeira. |
 
 ## Referências
 
 [1] Grupo Megabox. *Paletes | Grupo Mega Box | Brasil*. Disponível em: <https://www.grupomegabox.com.br/>.
+

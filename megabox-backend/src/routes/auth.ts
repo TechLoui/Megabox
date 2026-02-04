@@ -4,10 +4,10 @@ import { requireAuth } from "../middleware/auth";
 
 const router = Router();
 const invitesCollection = firestore.collection("invites");
-const partnersCollection = firestore.collection("partners");
+const clientsCollection = firestore.collection("clients");
 
 router.post("/auth/register", requireAuth, async (req, res) => {
-  const { token, name, phone, company, city } = req.body ?? {};
+  const { token, responsavel, razaoSocial, cnpj, endereco, telefone } = req.body ?? {};
   if (!token) {
     return res.status(400).json({ message: "token is required" });
   }
@@ -26,7 +26,35 @@ router.post("/auth/register", requireAuth, async (req, res) => {
   const invite = inviteDoc.data() as {
     email: string;
     expiresAt: string;
+    responsavel?: string;
+    razaoSocial?: string;
+    cnpj?: string;
+    endereco?: string;
+    telefone?: string;
+    company?: string;
+    city?: string;
+    phone?: string;
+    notes?: string;
   };
+
+  const responsavelValue = responsavel ?? invite.responsavel ?? inviteDoc.get("name") ?? "";
+  const razaoSocialValue = razaoSocial ?? invite.razaoSocial ?? invite.company ?? "";
+  const cnpjValue = cnpj ?? invite.cnpj ?? "";
+  const enderecoValue = endereco ?? invite.endereco ?? invite.city ?? "";
+  const telefoneValue = telefone ?? invite.telefone ?? invite.phone ?? "";
+
+  if (
+    !responsavelValue ||
+    !razaoSocialValue ||
+    !cnpjValue ||
+    !enderecoValue ||
+    !telefoneValue
+  ) {
+    return res.status(400).json({
+      message:
+        "responsavel, razaoSocial, cnpj, endereco and telefone are required",
+    });
+  }
 
   if (new Date(invite.expiresAt).getTime() < Date.now()) {
     await inviteDoc.ref.update({
@@ -42,16 +70,22 @@ router.post("/auth/register", requireAuth, async (req, res) => {
     }
   }
 
-  await firebaseAuth.setCustomUserClaims(req.user!.uid, { role: "partner" });
+  await firebaseAuth.setCustomUserClaims(req.user!.uid, { role: "client" });
 
-  await partnersCollection.doc(req.user!.uid).set(
+  await clientsCollection.doc(req.user!.uid).set(
     {
-      name: name ?? inviteDoc.get("name") ?? "",
+      responsavel: responsavelValue,
+      razaoSocial: razaoSocialValue,
+      cnpj: cnpjValue,
+      endereco: enderecoValue,
+      telefone: telefoneValue,
       email: invite.email ?? req.user?.email ?? "",
-      phone: phone ?? "",
-      company: company ?? "",
-      city: city ?? "",
+      notes: invite.notes ?? "",
       status: "Ativo",
+      name: responsavelValue,
+      company: razaoSocialValue,
+      phone: telefoneValue,
+      city: enderecoValue,
       createdAt: new Date().toISOString(),
     },
     { merge: true }
@@ -61,6 +95,7 @@ router.post("/auth/register", requireAuth, async (req, res) => {
     status: "used",
     usedAt: new Date().toISOString(),
     usedBy: req.user!.uid,
+    openedAt: inviteDoc.get("openedAt") ?? new Date().toISOString(),
   });
 
   res.json({ ok: true });

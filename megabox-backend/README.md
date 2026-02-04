@@ -21,9 +21,9 @@ Copie `.env.example` e preencha os valores.
 - `POST /api/catalog` (admin)
 - `PATCH /api/catalog/:id` (admin)
 - `DELETE /api/catalog/:id` (admin)
-- `GET /api/partners` (admin)
-- `POST /api/partners` (admin)
-- `GET /api/partners/me` (admin/partner)
+- `GET /api/clients` (admin)
+- `POST /api/clients` (admin)
+- `GET /api/clients/me` (admin/client)
 - `GET /api/invites` (admin)
 - `POST /api/invites` (admin)
 - `POST /api/invites/link` (admin)
@@ -32,23 +32,23 @@ Copie `.env.example` e preencha os valores.
 - `GET /api/admin/me` (auth)
 - `POST /api/admin/role` (admin ou bootstrap)
 - `POST /api/admin/bootstrap` (bootstrap)
-- `GET /api/documents` (admin/partner)
+- `GET /api/documents` (admin/client)
 - `POST /api/documents` (admin)
-- `GET /api/shipments` (admin/partner)
+- `GET /api/shipments` (admin/client)
 - `POST /api/shipments` (admin)
-- `PATCH /api/shipments/:id` (admin/partner)
-- `POST /api/uploads/signed-url` (admin/partner)
-- `POST /api/uploads/complete` (admin/partner)
+- `PATCH /api/shipments/:id` (admin/client)
+- `POST /api/uploads/signed-url` (admin/client)
+- `POST /api/uploads/complete` (admin/client)
 - `POST /api/catalog/search`
 
 ## Auth
 - Envie `Authorization: Bearer <firebase_id_token>`
-- Use custom claims (`role: admin|partner`) para controle de acesso.
+- Use custom claims (`role: admin|client`) para controle de acesso.
 - Bootstrap: configure `ADMIN_EMAILS` para permitir setar o primeiro admin.
 
 ## Estrutura sugerida (Firestore)
 
-### partners (docId = uid)
+### clients (docId = uid)
 - **uid** (docId, obrigatório)
 - name (obrigatório)
 - email (obrigatório)
@@ -67,7 +67,7 @@ Copie `.env.example` e preencha os valores.
 - createdAt, updatedAt
 
 ### documents
-- partnerId (obrigatório)
+- clientId (obrigatório)
 - name (obrigatório)
 - type (PDF/DOCX/etc)
 - description
@@ -75,7 +75,7 @@ Copie `.env.example` e preencha os valores.
 - createdAt
 
 ### shipments
-- partnerId (obrigatório)
+- clientId (obrigatório)
 - code (obrigatório)
 - description
 - eta (obrigatório)
@@ -89,7 +89,7 @@ Copie `.env.example` e preencha os valores.
 - email (obrigatório)
 - name
 - token (obrigatório)
-- role: partner
+- role: client
 - status: active | used | expired
 - createdBy
 - createdAt, expiresAt, usedAt, usedBy

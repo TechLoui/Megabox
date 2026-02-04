@@ -19,6 +19,11 @@ export function IntroOverlay() {
   const [mounted, setMounted] = useState(false);
 
   useEffect(() => {
+    // Do not show intro in heatmap previews (admin viewer uses ?heatmap=1).
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("heatmap") === "1") {
+      setVisible(false);
+    }
     setMounted(true);
   }, []);
 

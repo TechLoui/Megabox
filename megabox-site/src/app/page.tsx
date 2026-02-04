@@ -7,7 +7,7 @@ import { IntroOverlay } from "@/components/intro-overlay";
 import { QuoteForm } from "@/components/quote-form";
 import { Reveal } from "@/components/reveal";
 import { siteContent } from "@/lib/site-content";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 const heroSlides = [
   {
@@ -24,49 +24,39 @@ const heroSlides = [
   },
 ];
 
-const productCarousel = [
-  {
-    name: "Palete de madeira (Novos, usados e seminovos)",
-    image: "/imagens_megabox/palete_madeira.png",
-  },
-  {
-    name: "Chapatex (Novas, usadas e seminovas)",
-    image: "/imagens_megabox/chapatex.png",
-  },
-  { name: "Palete de plástico", image: "/imagens_megabox/palete_plastico.webp" },
-  { name: "Palete de Metal", image: "/imagens_megabox/palete_metal.webp" },
-  { name: "Porta Palete", image: "/imagens_megabox/palete_metal.webp" },
-  { name: "Rack Metálico", image: "/imagens_megabox/palete_metal.webp" },
-  { name: "Rack Aramado", image: "/imagens_megabox/palete_metal.webp" },
-  { name: "Gaiola Aramada", image: "/imagens_megabox/palete_metal.webp" },
-];
-const productCarouselLoop = [...productCarousel, ...productCarousel];
-
-const getServiceLabel = (title: string) => {
-  const base = title.split("—")[0]?.trim() ?? title;
-  const cleaned = base.split("(")[0]?.trim() ?? base;
-  return cleaned.length > 0 ? cleaned : title;
+type CatalogItem = {
+  id: string;
+  name: string;
+  type?: string;
+  category?: string;
+  status?: string;
+  price?: number;
+  description?: string;
+  imageUrls?: string[];
+  images?: string[];
 };
 
-const getServiceImage = (title: string) => {
-  const lower = title.toLowerCase();
-  if (lower.includes("chapatex")) return "/imagens_megabox/chapatex.png";
-  if (lower.includes("paleteira") || lower.includes("empilhadeira")) {
-    return "/imagens_megabox/empilhadeira.png";
-  }
-  if (lower.includes("rack")) return "/imagens_megabox/palete_metal.webp";
-  if (lower.includes("porta palete")) return "/imagens_megabox/palete_metal.webp";
-  if (lower.includes("tratamento")) return "/imagens_megabox/palete_madeira.png";
-  if (lower.includes("palete")) return "/imagens_megabox/palete_madeira.png";
-  if (lower.includes("brasil")) return "/imagens_megabox/galpao_logistica.webp";
-  return "/imagens_megabox/galpao_logistica.webp";
+const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
+
+const formatCurrency = (value?: number) => {
+  if (!Number.isFinite(value)) return null;
+  return value?.toLocaleString("pt-BR", {
+    style: "currency",
+    currency: "BRL",
+  });
 };
 
-const serviceCarousel = siteContent.services.items.map((item) => ({
-  name: getServiceLabel(item.title),
-  image: getServiceImage(item.title),
-}));
-const serviceCarouselLoop = [...serviceCarousel, ...serviceCarousel];
+const getItemImage = (item: CatalogItem) =>
+  item.imageUrls?.[0] ??
+  (item.images?.[0]?.startsWith("http") ? item.images?.[0] : undefined) ??
+  "/imagens_megabox/galpao_logistica.webp";
+
+const buildHighlights = (item: CatalogItem) => {
+  const highlights: string[] = [];
+  const formattedPrice = formatCurrency(item.price);
+  if (formattedPrice) highlights.push(`Preco: ${formattedPrice}`);
+  return highlights.slice(0, 3);
+};
 
 const navItems = [
   { label: "Home", href: "#home" },
@@ -77,35 +67,108 @@ const navItems = [
   { label: "Contato", href: "#contato" },
 ];
 
-const quoteProducts = [
-  "Palete de madeira (Novos, usados e seminovos)",
-  "Chapatex (Novas, usadas e seminovas)",
-  "Palete de plástico",
-  "Palete de Metal",
-  "Porta Palete",
-  "Rack Metálico",
-  "Rack Aramado",
-  "Gaiola Aramada",
-  "Serviços (Reforma de paletes + Compra de paletes)",
-];
-
 export default function Home() {
   const [featuredIndex, setFeaturedIndex] = useState(0);
   const [isFeaturedFading, setIsFeaturedFading] = useState(false);
-  const [selectedQuoteProduct, setSelectedQuoteProduct] = useState(quoteProducts[0]);
+  const [selectedQuoteProduct, setSelectedQuoteProduct] = useState("");
   const [isMegaboxMenuOpen, setIsMegaboxMenuOpen] = useState(false);
   const megaboxMenuRef = useRef<HTMLDivElement | null>(null);
+  const [catalogItems, setCatalogItems] = useState<CatalogItem[]>([]);
+  const [catalogLoaded, setCatalogLoaded] = useState(false);
 
   useEffect(() => {
+    let active = true;
+    const loadCatalog = async () => {
+      try {
+        const res = await fetch(`${apiBase}/api/catalog?limit=200`);
+        if (!res.ok) throw new Error("catalog fetch failed");
+        const data = await res.json();
+        if (!active) return;
+        setCatalogItems(Array.isArray(data.items) ? data.items : []);
+      } catch {
+        if (!active) return;
+        setCatalogItems([]);
+      } finally {
+        if (active) setCatalogLoaded(true);
+      }
+    };
+    loadCatalog();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const products = useMemo(
+    () =>
+      catalogItems.filter(
+        (item) => item.type === "produto" && item.status !== "Inativo"
+      ),
+    [catalogItems]
+  );
+  const services = useMemo(
+    () =>
+      catalogItems.filter(
+        (item) => item.type === "servico" && item.status !== "Inativo"
+      ),
+    [catalogItems]
+  );
+
+  const featuredItems = useMemo(() => products.slice(0, 3), [products]);
+
+  useEffect(() => {
+    if (!featuredItems.length) return;
     const interval = window.setInterval(() => {
       setIsFeaturedFading(true);
       window.setTimeout(() => {
-        setFeaturedIndex((prev) => (prev + 1) % siteContent.featured.items.length);
+        setFeaturedIndex((prev) => (prev + 1) % featuredItems.length);
         window.setTimeout(() => setIsFeaturedFading(false), 80);
       }, 350);
     }, 7000);
     return () => window.clearInterval(interval);
-  }, []);
+  }, [featuredItems.length]);
+
+  useEffect(() => {
+    if (!featuredItems.length) return;
+    setFeaturedIndex(0);
+  }, [featuredItems.length]);
+
+  const productCarousel = useMemo(
+    () =>
+      products.map((item) => ({
+        name: item.name,
+        image: getItemImage(item),
+      })),
+    [products]
+  );
+  const serviceCarousel = useMemo(
+    () =>
+      services.map((item) => ({
+        name: item.name,
+        image: getItemImage(item),
+      })),
+    [services]
+  );
+  const productCarouselLoop = useMemo(
+    () => [...productCarousel, ...productCarousel],
+    [productCarousel]
+  );
+  const serviceCarouselLoop = useMemo(
+    () => [...serviceCarousel, ...serviceCarousel],
+    [serviceCarousel]
+  );
+
+  const quoteOptions = useMemo(() => {
+    const options = [
+      ...products.map((item) => item.name),
+      ...services.map((item) => item.name),
+    ];
+    return options.length ? options : ["Selecione um item"];
+  }, [products, services]);
+
+  useEffect(() => {
+    if (!quoteOptions.length) return;
+    setSelectedQuoteProduct((prev) => prev || quoteOptions[0]);
+  }, [quoteOptions]);
 
   useEffect(() => {
     const handleClick = (event: MouseEvent) => {
@@ -129,8 +192,18 @@ export default function Home() {
     };
   }, []);
 
-  const featuredItem = siteContent.featured.items[featuredIndex];
+  const featuredItem = featuredItems[featuredIndex];
   const featuredFadeClass = isFeaturedFading ? "opacity-0" : "opacity-100";
+  const featuredHighlights = featuredItem ? buildHighlights(featuredItem) : [];
+  const featuredTitle =
+    featuredItem?.name ??
+    (catalogLoaded ? "Cadastre produtos no painel" : "Carregando produtos...");
+  const featuredText =
+    featuredItem?.description ??
+    (catalogLoaded
+      ? "Adicione descricoes detalhadas para destacar seus produtos."
+      : "Buscando produtos cadastrados...");
+  const featuredImage = featuredItem ? getItemImage(featuredItem) : "/imagens_megabox/galpao_logistica.webp";
 
   return (
     <div className="mesh-bg text-[#1a1822]">
@@ -141,8 +214,9 @@ export default function Home() {
             <Image
               src="/imagens_megabox/logo.png"
               alt="Logo Grupo Megabox"
-              width={56}
-              height={56}
+              width={280}
+              height={80}
+              className="h-16 w-auto"
             />
           </div>
           <nav className="hidden items-center gap-6 rounded-full bg-white/85 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#3a2f45] shadow-lg shadow-[#2f173f]/10 backdrop-blur lg:flex">
@@ -199,12 +273,12 @@ export default function Home() {
                 Sou administrador
               </a>
               <a
-                href="/login/parceiro"
+                href="/login/cliente"
                 role="menuitem"
                 onClick={() => setIsMegaboxMenuOpen(false)}
                 className="flex items-center justify-between rounded-xl px-3 py-3 transition hover:bg-[#730790]/10"
               >
-                Sou parceiro
+                Sou cliente
               </a>
             </div>
           </div>
@@ -222,18 +296,6 @@ export default function Home() {
           <div className="relative z-10 mx-auto w-full max-w-6xl px-6 py-20 text-white">
             <div className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
               <div className="flex flex-col gap-10 text-center lg:text-left">
-                <Reveal>
-                  <span className="mx-auto inline-flex w-fit items-center gap-2 rounded-full border border-white/30 bg-white/10 px-4 py-2 text-xs uppercase tracking-[0.3em] text-white/80 lg:mx-0">
-                    <span className="hidden lg:inline">Solução Comercial Nacional</span>
-                    <Image
-                      src="/imagens_megabox/logo.png"
-                      alt="Logo Grupo Megabox"
-                      width={280}
-                      height={80}
-                      className="h-16 w-auto lg:hidden"
-                    />
-                  </span>
-                </Reveal>
                 <Reveal delay={100}>
                   <h1 className="font-display text-4xl leading-tight text-white md:text-5xl lg:text-6xl">
                     <span className="block sm:hidden">
@@ -312,7 +374,7 @@ export default function Home() {
           </a>
         </section>
 
-        <section id="numeros" className="py-20">
+        <section id="numeros" className="py-14 md:py-16">
           <div className="mx-auto max-w-6xl px-6">
             <Reveal>
               <div className="mb-10 flex flex-col gap-4 text-center lg:text-left">
@@ -344,10 +406,23 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="quem-somos" className="py-20">
+        <section id="quem-somos" className="py-14 md:py-16">
           <div className="mx-auto grid max-w-6xl gap-10 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
             <Reveal>
               <div className="space-y-6 text-center lg:text-left">
+                <div className="flex justify-center lg:hidden">
+                  <div className="floating rounded-full border-2 border-black bg-black p-2 shadow-xl shadow-[#2f173f]/20">
+                    <div className="relative h-44 w-44 overflow-hidden rounded-full sm:h-56 sm:w-56 md:h-64 md:w-64">
+                      <Image
+                        src="/imagens_megabox/quem-somos.png"
+                        alt="Equipe e estrutura Megabox"
+                        fill
+                        sizes="(max-width: 640px) 176px, (max-width: 768px) 224px, 256px"
+                        className="object-cover"
+                      />
+                    </div>
+                  </div>
+                </div>
                 <h2 className="font-display text-3xl text-[#1d1824] md:text-4xl">
                   {siteContent.about.title}
                 </h2>
@@ -364,17 +439,11 @@ export default function Home() {
                   >
                     {siteContent.about.cta}
                   </a>
-                  <a
-                    href="#produtos"
-                    className="rounded-full border border-[#730790]/40 px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#730790] transition hover:border-[#730790] hover:bg-[#730790]/5"
-                  >
-                    Ver Catálogo
-                  </a>
                 </div>
               </div>
             </Reveal>
             <Reveal delay={150}>
-              <div className="flex flex-col items-center gap-6">
+              <div className="hidden flex-col items-center gap-6 lg:flex">
                 <div className="floating rounded-full border-2 border-black bg-black p-2 shadow-xl shadow-[#2f173f]/20">
                   <div className="relative h-56 w-56 overflow-hidden rounded-full sm:h-64 sm:w-64 lg:h-72 lg:w-72">
                     <Image
@@ -391,7 +460,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="produtos" className="py-20">
+        <section id="produtos" className="py-14 md:py-16">
           <div className="mx-auto max-w-6xl px-6">
             <Reveal>
               <div className="mb-12 grid gap-6 lg:grid-cols-[1.1fr_0.9fr] lg:items-center">
@@ -399,36 +468,41 @@ export default function Home() {
                   <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
                     Produtos em Destaque
                   </span>
-                  <div className="relative min-h-[380px] sm:min-h-[320px] lg:min-h-[280px]">
-                    <div
-                      className={`absolute inset-0 transition-opacity duration-700 ease-out ${featuredFadeClass}`}
-                    >
-                      <h2 className="font-display text-3xl text-[#1d1824] md:text-4xl">
-                        {featuredItem.title}
-                      </h2>
-                      <p className="mx-auto mt-4 max-w-xl text-sm text-[#605768] md:text-base lg:mx-0">
-                        {featuredItem.text}
-                      </p>
-                      <ul className="mx-auto mt-4 space-y-2 text-sm text-[#4f475b] list-none p-0 m-0 lg:mx-0">
-                        {featuredItem.highlights.map((highlight) => (
-                          <li
-                            key={highlight}
-                            className="flex items-start gap-2"
-                          >
+                  <div
+                    className={`min-h-[380px] sm:min-h-[320px] lg:min-h-[280px] transition-opacity duration-700 ease-out ${featuredFadeClass}`}
+                  >
+                    <h2 className="font-display text-3xl text-[#1d1824] md:text-4xl">
+                      {featuredTitle}
+                    </h2>
+
+                    <div className="mt-6 overflow-hidden rounded-[28px] border border-white/60 bg-white/70 p-4 shadow-xl shadow-[#2f173f]/10 lg:hidden">
+                      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-[20px]">
+                        <Image
+                          key={featuredItem?.id ?? "featured-mobile"}
+                          src={featuredImage}
+                          alt={featuredTitle}
+                          fill
+                          sizes="(max-width: 1024px) 92vw, 520px"
+                          className="object-cover"
+                        />
+                      </div>
+                    </div>
+
+                    <p className="mx-auto mt-4 max-w-xl text-sm text-[#605768] md:text-base lg:mx-0">
+                      {featuredText}
+                    </p>
+                    {featuredHighlights.length ? (
+                      <ul className="mx-auto mt-4 space-y-2 list-none p-0 m-0 text-sm text-[#4f475b] lg:mx-0">
+                        {featuredHighlights.map((highlight) => (
+                          <li key={highlight} className="flex items-start gap-2">
                             <span className="mt-1 h-2 w-2 rounded-full bg-[#730790]" />
                             <span>{highlight}</span>
                           </li>
                         ))}
                       </ul>
-                    </div>
+                    ) : null}
                   </div>
-                  <div
-                    className={`flex justify-center ${
-                      featuredItem.id === "plastico"
-                        ? "lg:justify-center"
-                        : "lg:justify-start"
-                    }`}
-                  >
+                  <div className="flex justify-center lg:justify-start">
                     <a
                       href="/catalogo"
                       className="inline-flex w-fit rounded-full bg-[#730790] px-6 py-3 text-xs font-semibold uppercase tracking-wide text-white shadow-lg shadow-[#730790]/30 transition hover:translate-y-[-1px] hover:bg-[#5c0576]"
@@ -437,11 +511,11 @@ export default function Home() {
                     </a>
                   </div>
                 </div>
-                <div className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/70 p-4 shadow-xl shadow-[#2f173f]/10">
+                <div className="relative hidden overflow-hidden rounded-[28px] border border-white/60 bg-white/70 p-4 shadow-xl shadow-[#2f173f]/10 lg:block">
                   <Image
-                    key={featuredItem.id}
-                    src={featuredItem.image}
-                    alt={featuredItem.title}
+                    key={featuredItem?.id ?? "featured"}
+                    src={featuredImage}
+                    alt={featuredTitle}
                     width={520}
                     height={420}
                     className={`h-full w-full rounded-[20px] object-cover transition-opacity duration-700 ease-out ${featuredFadeClass}`}
@@ -462,123 +536,158 @@ export default function Home() {
             </Reveal>
 
             <div className="space-y-10">
-              <div>
-                <div className="mb-4 flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
-                    {siteContent.otherProducts.productsLabel}
-                  </p>
-                </div>
-                <div className="megabox-marquee pb-4">
-                  <div className="megabox-marquee-track">
-                    {productCarouselLoop.map((item, index) => (
-                      <Reveal
-                        key={`${item.name}-${index}`}
-                        className="min-w-[220px]"
-                      >
-                        <div className="glass-card megabox-marquee-card flex h-full flex-col gap-4 rounded-3xl p-4">
-                          <div className="relative h-36 w-full overflow-hidden rounded-2xl">
-                            <Image
-                              src={item.image}
-                              alt={item.name}
-                              fill
-                              sizes="220px"
-                              className="object-cover"
-                            />
-                          </div>
-                          <p className="text-sm font-semibold text-[#2b2334]">
-                            {item.name}
-                          </p>
-                        </div>
-                      </Reveal>
-                    ))}
+              <Reveal delay={150}>
+                <div>
+                  <div className="mb-4 flex items-center justify-between">
+                    <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                      {siteContent.otherProducts.productsLabel}
+                    </p>
                   </div>
-                </div>
-              </div>
-
-              <div>
-                <div className="mb-4 flex items-center justify-between">
-                  <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
-                    {siteContent.otherProducts.servicesLabel}
-                  </p>
-                </div>
-                <div className="megabox-marquee pb-4">
-                  <div
-                    className="megabox-marquee-track"
-                    style={{ animationDirection: "reverse" }}
-                  >
-                    {serviceCarouselLoop.map((item, index) => (
-                      <Reveal
-                        key={`${item.name}-${index}`}
-                        className="min-w-[220px]"
-                      >
-                        <div className="glass-card megabox-marquee-card flex h-full flex-col gap-4 rounded-3xl p-4">
-                          <div className="relative h-36 w-full overflow-hidden rounded-2xl">
-                            <Image
-                              src={item.image}
-                              alt={item.name}
-                              fill
-                              sizes="220px"
-                              className="object-cover"
-                            />
+                  {productCarousel.length ? (
+                    <div className="megabox-marquee pb-4">
+                      <div className="megabox-marquee-track">
+                        {productCarouselLoop.map((item, index) => (
+                          <div key={`${item.name}-${index}`} className="min-w-[220px]">
+                            <div className="glass-card megabox-marquee-card flex h-full flex-col gap-4 rounded-3xl p-4">
+                              <p className="text-center text-sm font-semibold text-[#2b2334]">
+                                {item.name}
+                              </p>
+                              <div className="relative h-36 w-full overflow-hidden rounded-2xl">
+                                <Image
+                                  src={item.image}
+                                  alt={item.name}
+                                  fill
+                                  sizes="220px"
+                                  className="object-cover"
+                                />
+                              </div>
+                            </div>
                           </div>
-                          <p className="text-sm font-semibold text-[#2b2334]">
-                            {item.name}
-                          </p>
-                        </div>
-                      </Reveal>
-                    ))}
-                  </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-3xl border border-white/60 bg-white/80 p-6 text-sm text-[#5f5668]">
+                      {catalogLoaded
+                        ? "Nenhum produto cadastrado no painel."
+                        : "Carregando produtos..."}
+                    </div>
+                  )}
                 </div>
-              </div>
+              </Reveal>
 
-              <div className="flex justify-center">
-                <a
-                  href={siteContent.otherProducts.ctaHref}
-                  className="inline-flex w-fit rounded-full bg-[#730790] px-6 py-3 text-xs font-semibold uppercase tracking-wide text-white shadow-lg shadow-[#730790]/30 transition hover:translate-y-[-1px] hover:bg-[#5c0576]"
-                >
-                  {siteContent.otherProducts.ctaLabel}
-                </a>
-              </div>
+              <Reveal delay={200}>
+                <div>
+                  <div className="mb-4 flex items-center justify-between">
+                    <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                      {siteContent.otherProducts.servicesLabel}
+                    </p>
+                  </div>
+                  {serviceCarousel.length ? (
+                    <div className="megabox-marquee pb-4">
+                      <div
+                        className="megabox-marquee-track"
+                        style={{ animationDirection: "reverse" }}
+                      >
+                        {serviceCarouselLoop.map((item, index) => (
+                          <div key={`${item.name}-${index}`} className="min-w-[220px]">
+                            <div className="glass-card megabox-marquee-card flex h-full flex-col gap-4 rounded-3xl p-4">
+                              <p className="text-center text-sm font-semibold text-[#2b2334]">
+                                {item.name}
+                              </p>
+                              <div className="relative h-36 w-full overflow-hidden rounded-2xl">
+                                <Image
+                                  src={item.image}
+                                  alt={item.name}
+                                  fill
+                                  sizes="220px"
+                                  className="object-cover"
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="rounded-3xl border border-white/60 bg-white/80 p-6 text-sm text-[#5f5668]">
+                      {catalogLoaded
+                        ? "Nenhum servico cadastrado no painel."
+                        : "Carregando servicos..."}
+                    </div>
+                  )}
+                </div>
+              </Reveal>
+            </div>
             </div>
 
-          </div>
         </section>
 
-        <section id="servicos" className="py-20">
+        <section id="servicos" className="py-14 md:py-16">
           <div className="mx-auto max-w-6xl px-6">
-            <Reveal>
-              <div className="mb-10 flex flex-col gap-4 text-center lg:text-left">
-                <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
-                  {siteContent.services.badge}
-                </span>
-                <h2 className="font-display text-3xl text-[#1d1824] md:text-4xl">
-                  {siteContent.services.title}
-                </h2>
-                <p className="mx-auto max-w-3xl text-sm text-[#5a5263] md:text-base lg:mx-0">
-                  {siteContent.services.subtitle}
-                </p>
-              </div>
-            </Reveal>
-            <div className="grid gap-6 md:grid-cols-2">
-              {siteContent.services.items.map((item, index) => (
-                <Reveal key={item.title} delay={80 * (index % 6)}>
-                  <div className="glass-card rounded-3xl p-6">
-                    <p className="text-lg font-semibold text-[#2d2436]">
-                      {item.title}
-                    </p>
-                    <p className="mt-2 text-sm text-[#4c4457]">
-                      {item.description}
-                    </p>
+            <div className="grid gap-12 lg:grid-cols-[0.42fr_0.58fr] lg:items-start">
+              <Reveal>
+                <div className="flex flex-col gap-4 text-center lg:text-left">
+                  <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                    {siteContent.services.badge}
+                  </span>
+                  <h2 className="font-display text-3xl text-[#1d1824] md:text-4xl">
+                    {siteContent.services.title}
+                  </h2>
+                  <p className="mx-auto max-w-3xl text-sm text-[#5a5263] md:text-base lg:mx-0">
+                    {siteContent.services.subtitle}
+                  </p>
+                  <div className="mx-auto mt-2 flex flex-wrap justify-center gap-3 lg:mx-0 lg:justify-start">
+                    <a
+                      href="/catalogo"
+                      className="inline-flex w-fit rounded-full border border-[#730790]/25 bg-white/80 px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:translate-y-[-1px] hover:border-[#730790]"
+                    >
+                      Ver catalogo completo
+                    </a>
                   </div>
-                </Reveal>
-              ))}
+                </div>
+              </Reveal>
+
+              <div className="space-y-4">
+                {services.length ? (
+                  services.slice(0, 6).map((item, index) => (
+                    <Reveal key={item.id} delay={60 * (index % 6)}>
+                      <div className="glass-card group flex gap-4 rounded-3xl p-5 transition hover:-translate-y-0.5">
+                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-2xl border border-white/60 bg-white/70">
+                          <Image
+                            src={getItemImage(item)}
+                            alt={item.name}
+                            fill
+                            sizes="64px"
+                            className="object-cover"
+                          />
+                        </div>
+                        <div className="flex-1">
+                          <p className="text-lg font-semibold text-[#2d2436]">
+                            {item.name}
+                          </p>
+                          <p className="mt-2 text-sm text-[#4c4457] line-clamp-3">
+                            {item.description ?? "Descricao em breve."}
+                          </p>
+                        </div>
+                      </div>
+                    </Reveal>
+                  ))
+                ) : (
+                  <div className="rounded-3xl border border-white/60 bg-white/80 p-6 text-sm text-[#5f5668]">
+                    {catalogLoaded
+                      ? "Nenhum servico cadastrado no painel."
+                      : "Carregando servicos..."}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </section>
 
         <section
           id="cotacao"
-          className="flex min-h-[100svh] items-center py-20 lg:min-h-0 lg:items-start"
+          className="flex min-h-[100svh] items-center py-14 md:py-16 lg:min-h-0 lg:items-start"
         >
           <div className="mx-auto w-full grid max-w-6xl gap-10 px-6 lg:grid-cols-[minmax(0,520px)_minmax(0,520px)] lg:items-start lg:justify-center lg:justify-items-center">
             <Reveal>
@@ -612,7 +721,7 @@ export default function Home() {
                 <div className="mt-6">
                   <QuoteForm
                     ctaLabel={siteContent.contact.cta}
-                    productOptions={quoteProducts}
+                    productOptions={quoteOptions}
                     selectedProduct={selectedQuoteProduct}
                   />
                 </div>
@@ -621,7 +730,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section id="contato" className="py-20">
+        <section id="contato" className="py-14 md:py-16">
           <div className="mx-auto max-w-6xl px-6">
             <Reveal>
               <div className="mb-10 text-center lg:text-left">
@@ -654,7 +763,7 @@ export default function Home() {
                   <h3 className="font-display text-2xl text-[#1d1824] text-center lg:text-left">
                     {siteContent.contact.locationTitle}
                   </h3>
-                  <p className="mt-3 text-sm text-[#5f5668] text-center lg:text-left">
+                  <p className="mt-3 whitespace-pre-line text-sm text-[#5f5668] text-center lg:text-left">
                     {siteContent.contact.address}
                   </p>
                   <div className="mt-6 overflow-hidden rounded-2xl border border-[#730790]/10 bg-white/80">

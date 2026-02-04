@@ -11,6 +11,15 @@
   --megabox-muted: #6f6c7a;
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #120d16;
+  --foreground: #f4eff8;
+  --megabox-gray: #1b1622;
+  --megabox-gray-dark: #f4eff8;
+  --megabox-muted: #c9c2d6;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -20,6 +29,26 @@
 
 html {
   scroll-behavior: smooth;
+}
+
+html[data-heatmap-preview="1"] {
+  scroll-behavior: auto;
+}
+
+html[data-heatmap-preview="1"] .reveal {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+html[data-heatmap-preview="1"] .megabox-marquee-track {
+  animation: none;
+  transform: none;
+}
+
+html[data-heatmap-preview="1"] .floating {
+  animation: none;
+  transform: none;
 }
 
 body {
@@ -77,6 +106,46 @@ body {
     linear-gradient(180deg, #ffffff 0%, #f3f1f7 100%);
 }
 
+:root[data-theme="dark"] .mesh-bg {
+  background: radial-gradient(circle at 50% 35%, rgba(115, 7, 144, 0.2), transparent 55%),
+    radial-gradient(circle at 80% 65%, rgba(115, 7, 144, 0.15), transparent 45%),
+    linear-gradient(180deg, #140e1b 0%, #1a1222 100%);
+}
+
+:root[data-theme="dark"] .bg-white\/90 {
+  background-color: rgba(24, 18, 30, 0.9) !important;
+}
+
+:root[data-theme="dark"] .bg-white\/85 {
+  background-color: rgba(24, 18, 30, 0.85) !important;
+}
+
+:root[data-theme="dark"] .bg-white\/80 {
+  background-color: rgba(24, 18, 30, 0.8) !important;
+}
+
+:root[data-theme="dark"] .border-white\/70 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+:root[data-theme="dark"] .text-\[\#1d1824\] {
+  color: #f5f0fa !important;
+}
+
+:root[data-theme="dark"] .text-\[\#2b2334\] {
+  color: #e3d9ee !important;
+}
+
+:root[data-theme="dark"] .text-\[\#4f475b\] {
+  color: #c9bed9 !important;
+}
+
+:root[data-theme="dark"] .text-\[\#5a5263\],
+:root[data-theme="dark"] .text-\[\#5f5668\],
+:root[data-theme="dark"] .text-\[\#6b6275\] {
+  color: #b6acc8 !important;
+}
+
 .glass-card {
   background: rgba(255, 255, 255, 0.8);
   border: 1px solid rgba(115, 7, 144, 0.1);
@@ -95,8 +164,10 @@ body {
 }
 
 .megabox-marquee-track {
+  --megabox-marquee-gap: 1.5rem;
+  --megabox-marquee-gap-half: 0.75rem;
   display: flex;
-  gap: 1.5rem;
+  gap: var(--megabox-marquee-gap);
   width: max-content;
   animation: megabox-marquee 45s linear infinite;
   will-change: transform;
@@ -111,7 +182,7 @@ body {
     transform: translateX(0);
   }
   100% {
-    transform: translateX(-50%);
+    transform: translateX(calc(-50% - var(--megabox-marquee-gap-half)));
   }
 }
 

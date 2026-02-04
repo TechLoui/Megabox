@@ -29,7 +29,7 @@ router.post("/admin/role", requireAuth, async (req, res) => {
     return res.status(403).json({ message: "Forbidden" });
   }
 
-  if (!role || !["admin", "partner"].includes(role)) {
+  if (!role || !["admin", "client"].includes(role)) {
     return res.status(400).json({ message: "Invalid role" });
   }
 
@@ -58,7 +58,7 @@ router.post("/admin/bootstrap", requireAuth, async (req, res) => {
 });
 
 router.post(
-  "/admin/partners",
+  "/admin/clients",
   requireAuth,
   requireRole(["admin"]),
   async (req, res) => {
@@ -67,9 +67,9 @@ router.post(
       return res.status(400).json({ message: "uid and email are required" });
     }
 
-    await firebaseAuth.setCustomUserClaims(uid, { role: "partner" });
+    await firebaseAuth.setCustomUserClaims(uid, { role: "client" });
 
-    res.json({ uid, email, role: "partner" });
+    res.json({ uid, email, role: "client" });
   }
 );
 

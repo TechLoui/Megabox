@@ -1,18 +1,19 @@
-export const siteContent = {
+﻿export const siteContent = {
   hero: {
     title:
-      "Soluções Logísticas Estratégicas. Paletes e Embalagens para Todo o Brasil.",
-    titleMobile: "Soluções logísticas para todo o Brasil.",
+      "Soluções logísticas estratégicas em paletes e embalagens para todo o Brasil.",
+    titleMobile: "Paletes e embalagens para todo o Brasil.",
     subtitle:
-      "Somos uma empresa que oferta solução comercial, atendendo as necessidades industriais, através de produtos de qualidade, preço justo e logística eficaz.",
-    subtitleMobile: "Paletes e embalagens com preço justo e logística eficiente.",
+      "Produtos de qualidade, preço justo e logística eficiente para indústria e comércio.",
+    subtitleMobile:
+      "Produtos de qualidade, preço justo e logística eficiente para indústria e comércio.",
     ctaPrimary: "COTAÇÃO RÁPIDA",
     ctaSecondary: "CONHEÇA NOSSOS PRODUTOS",
   },
   stats: {
     title: "Nossa Trajetória em Números: Credibilidade e Eficiência Comprovadas",
     supportingText:
-      "A confiança de nossos clientes e a excelência operacional nos permitiram alcançar marcos significativos. Estes números refletem nosso compromisso inabalável com a qualidade, a agilidade e a parceria de longo prazo.",
+      "A confiança de nossos clientes e a excelência operacional nos permitiram alcançar marcos significativos. Estes números refletem nosso compromisso inabalável com a qualidade, a agilidade e a relacionamento de longo prazo.",
     items: [
       { value: "+5 Anos", label: "De Experiência no Mercado" },
       { value: "+8 Milhões", label: "De Produtos Logísticos Vendidos" },
@@ -22,9 +23,9 @@ export const siteContent = {
   about: {
     title: "Quem Somos",
     summary:
-      "O Grupo Megabox é uma empresa consolidada, focada em soluções comerciais estratégicas para produtos logísticos. Atuamos como um apoio fundamental nas negociações e vendas, com abrangência em todo o território nacional.",
+      "O Grupo Megabox entrega soluções logísticas para armazenagem e movimentação. Atuamos com produtos, serviços e suporte comercial com atendimento em todo o Brasil.",
     detail:
-      "Com escritório comercial estrategicamente situado no Estado de Goiás, oferecemos suporte completo para empresas de diferentes portes e segmentos. Nossa missão é conectar clientes a um catálogo variado de produtos logísticos, sempre alinhando a oferta à necessidade específica de cada grupo econômico.",
+      "Com base em Goiás e atuação nacional, conectamos sua operação a paletes, chapatex, racks, equipamentos e serviços sob demanda. Nosso foco é alinhar qualidade, preço justo e logística eficiente do orçamento à entrega.",
     cta: "SAIBA MAIS SOBRE NÓS",
   },
   featured: {
@@ -306,9 +307,9 @@ export const siteContent = {
   },
   services: {
     badge: "Serviços",
-    title: "Soluções integradas para armazenagem e movimentação de cargas",
+    title: "Serviços completos para armazenagem e movimentação",
     subtitle:
-      "Atendimento em todo o Brasil com compra, venda, locação e suporte logístico para manter sua operação eficiente.",
+      "Compra, venda, locação e suporte logístico com atendimento nacional para manter sua operação eficiente.",
     items: [
       {
         title: "Compras — Paletes / Chapatex / Gaiolas Aramadas / Porta Paletes",
@@ -364,20 +365,17 @@ export const siteContent = {
     channelsTitle: "Atendimento Centralizado e Ágil",
     channels: [
       { label: "E-mail", value: "contato@grupomegabox.com.br" },
-      { label: "Telefone (Geral)", value: "0800 591 0248" },
-      { label: "Telefone (Goiás)", value: "(62) 3142 5356" },
-      { label: "Telefone (São Paulo)", value: "(11) 3509 4670" },
       { label: "WhatsApp (Goiás)", value: "(62) 99383-7165" },
       { label: "WhatsApp (São Paulo)", value: "(11) 99294-5001" },
     ],
     locationTitle: "Nosso Escritório Comercial",
     address:
-      "Rua Waldomiro Correia Neto, 814, Sala 102, Jd. Alexandrina, Anápolis, GO - 75.060-473",
+      "Rua Waldomiro Correia Neto, 814, Sala 102, Jd. Alexandrina\nAnápolis, GO - 75.060-473",
     footer: {
-      slogan: "Grupo Megabox | Solução Comercial",
+      slogan: "Grupo Megabox | Soluções Logísticas",
       links: ["Home", "Quem Somos", "Produtos", "Serviços", "Contato"],
       legal:
-        "Direitos Reservados à Mega Box Logística Ltda. CPNJ: 39.667.615/0001-01",
+        "Direitos Reservados à Mega Box Logística Ltda. CNPJ: 39.667.615/0001-01",
     },
   },
   finalCta: {
@@ -386,3 +384,4 @@ export const siteContent = {
     cta: "SOLICITAR COTAÇÃO AGORA",
   },
 };
+

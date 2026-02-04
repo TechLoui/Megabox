@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useEffect, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 type NavItem = {
   label: string;
@@ -154,6 +155,7 @@ export function FloatingActions({
 
       <a
         href={whatsappHref}
+        onClick={() => trackEvent({ type: "site_whatsapp_click", page: window.location.pathname })}
         className={`fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#1fb66b] text-white shadow-2xl shadow-[#1fb66b]/40 transition hover:scale-105 ${visibilityClass} lg:opacity-100 lg:pointer-events-auto`}
         aria-label="WhatsApp Grupo Megabox"
       >
