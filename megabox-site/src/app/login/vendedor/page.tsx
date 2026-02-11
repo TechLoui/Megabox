@@ -16,6 +16,38 @@ export default function SellerLoginPage() {
   const [loading, setLoading] = useState(false);
   const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
+  const postBootstrap = async (token: string) => {
+    const sellerRes = await fetch(`${apiBase}/api/seller/bootstrap`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (sellerRes.status !== 404) {
+      return sellerRes;
+    }
+
+    // Backward-compatible path while production backend is being updated.
+    return fetch(`${apiBase}/api/admin/bootstrap`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  };
+
+  const getProfile = async (token: string) => {
+    const sellerRes = await fetch(`${apiBase}/api/seller/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+
+    if (sellerRes.status !== 404) {
+      return sellerRes;
+    }
+
+    // Backward-compatible path while production backend is being updated.
+    return fetch(`${apiBase}/api/admin/me`, {
+      headers: { Authorization: `Bearer ${token}` },
+    });
+  };
+
   useEffect(() => {
     document.documentElement.dataset.theme = "light";
   }, []);
@@ -31,21 +63,16 @@ export default function SellerLoginPage() {
         throw new Error("Sem token de acesso.");
       }
 
-      const bootstrapRes = await fetch(`${apiBase}/api/seller/bootstrap`, {
-        method: "POST",
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const bootstrapRes = await postBootstrap(token);
 
       if (bootstrapRes.ok) {
         token = (await getToken(true)) ?? token;
       }
 
-      const meRes = await fetch(`${apiBase}/api/seller/me`, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
+      const meRes = await getProfile(token);
 
       if (!meRes.ok) {
-        throw new Error("Nao foi possivel validar o acesso.");
+        throw new Error("Nao foi possivel validar o acesso (API em atualizacao).");
       }
 
       const me = await meRes.json();

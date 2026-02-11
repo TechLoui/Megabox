@@ -64,10 +64,12 @@ export function MarkdownTopicSections({
   markdown,
   media = [],
   skip = 0,
+  interleaved = true,
 }: {
   markdown: string;
   media?: SectionMedia[];
   skip?: number;
+  interleaved?: boolean;
 }) {
   const sections = splitByH2(markdown).slice(skip);
   const shownMedia = media.slice(0, sections.length);
@@ -78,11 +80,27 @@ export function MarkdownTopicSections({
         const { step, title } = parseHeading(section.heading);
         const id = slugify(title) || `sec-${index + 1}`;
         const mediaItem = shownMedia[index];
+        const reversed = interleaved && index % 2 === 1;
+
+        const gridClass = reversed
+          ? "lg:grid-cols-[380px_minmax(0,1fr)]"
+          : "lg:grid-cols-[minmax(0,1fr)_380px]";
+        const textOrderClass = reversed ? "lg:order-2" : "lg:order-1";
+        const mediaOrderClass = reversed ? "lg:order-1" : "lg:order-2";
+
+        const imageHeightClass =
+          index % 3 === 0
+            ? "lg:h-[330px]"
+            : index % 3 === 1
+              ? "lg:h-[360px]"
+              : "lg:h-[320px]";
 
         return (
           <section key={`${id}-${index}`} id={id} className="scroll-mt-28">
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
-              <div className="rounded-[28px] border border-white/60 bg-white/90 p-6 shadow-xl shadow-[#2f173f]/10 md:p-10">
+            <div className={`grid gap-6 lg:items-start ${gridClass}`}>
+              <div
+                className={`rounded-[28px] border border-white/60 bg-white/90 p-6 shadow-xl shadow-[#2f173f]/10 md:p-10 ${textOrderClass}`}
+              >
                 <div className="flex flex-wrap items-center gap-3">
                   {step ? (
                     <span className="rounded-full bg-[#730790]/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#730790]">
@@ -99,10 +117,12 @@ export function MarkdownTopicSections({
                 </div>
               </div>
 
-              <div className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/70 shadow-xl shadow-[#2f173f]/10">
+              <div
+                className={`relative overflow-hidden rounded-[28px] border border-white/60 bg-white/70 shadow-xl shadow-[#2f173f]/10 ${mediaOrderClass}`}
+              >
                 {mediaItem?.src ? (
                   <>
-                    <div className="relative h-[240px] w-full md:h-[260px] lg:h-[320px]">
+                    <div className={`relative h-[240px] w-full md:h-[280px] ${imageHeightClass}`}>
                       <Image
                         src={mediaItem.src}
                         alt={mediaItem.alt ?? "Imagem ilustrativa"}
@@ -129,4 +149,3 @@ export function MarkdownTopicSections({
     </div>
   );
 }
-

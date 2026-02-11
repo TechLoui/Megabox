@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/dev-runner.js",
-    "build": "node scripts/build-runner.js",
+    "build": "node scripts/build-runner.js && node scripts/export-rsc-aliases.js",
     "start": "next start",
     "lint": "eslint"
   },
