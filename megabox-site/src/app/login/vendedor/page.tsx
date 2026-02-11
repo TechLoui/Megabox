@@ -76,7 +76,8 @@ export default function SellerLoginPage() {
       }
 
       const me = await meRes.json();
-      if (me?.role !== "seller") {
+      const normalizedRole = me?.role === "admin" ? "seller" : me?.role;
+      if (normalizedRole !== "seller") {
         await signOutUser();
         setError(
           "Seu usuario nao possui permissao de vendedor."

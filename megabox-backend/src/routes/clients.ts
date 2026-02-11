@@ -196,8 +196,6 @@ router.post(
       });
     }
 
-    await firebaseAuth.setCustomUserClaims(user.uid, { role: "client" });
-
     const docRef = collection.doc(user.uid);
     const existing = await docRef.get();
     const existingSellerId = existing.exists ? (existing.data() as any)?.sellerId : undefined;
@@ -224,6 +222,8 @@ router.post(
       },
       { merge: true }
     );
+
+    await firebaseAuth.setCustomUserClaims(user.uid, { role: "client" });
 
     const continueUrl = env.inviteBaseUrl
       ? `${env.inviteBaseUrl.replace(/\/$/, "")}/login/cliente`
