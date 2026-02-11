@@ -11,6 +11,7 @@ import shipmentStatusRoutes from "./routes/shipment-statuses";
 import uploadRoutes from "./routes/uploads";
 import inviteRoutes from "./routes/invites";
 import adminRoutes from "./routes/admin";
+import sellerRoutes from "./routes/seller";
 import authRoutes from "./routes/auth";
 import uploadCompleteRoutes from "./routes/uploads-complete";
 import analyticsRoutes from "./routes/analytics";
@@ -44,6 +45,7 @@ app.use("/api", uploadRoutes);
 app.use("/api", uploadCompleteRoutes);
 app.use("/api", inviteRoutes);
 app.use("/api", adminRoutes);
+app.use("/api", sellerRoutes);
 app.use("/api", authRoutes);
 app.use("/api", analyticsRoutes);
 

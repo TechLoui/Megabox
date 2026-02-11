@@ -1,75 +1,104 @@
 import { Router } from "express";
-import { firebaseAuth } from "../config/firebase";
-import { env } from "../config/env";
 import { requireAuth, requireRole } from "../middleware/auth";
+import {
+  assignUserRole,
+  bootstrapSeller,
+  getSellerBootstrapState,
+  getSellerByIdentity,
+} from "../services/seller-access";
 
 const router = Router();
 
-const isBootstrapAdmin = (email?: string | null) => {
-  if (!email) return false;
-  return env.adminEmails.includes(email.toLowerCase());
-};
-
 router.get("/admin/me", requireAuth, async (req, res) => {
+  const user = req.user!;
+  const bootstrapState = await getSellerBootstrapState({
+    uid: user.uid,
+    currentRole: user.role,
+  });
+
   res.json({
-    uid: req.user?.uid,
-    email: req.user?.email,
-    role: req.user?.role ?? "unknown",
-    bootstrap: isBootstrapAdmin(req.user?.email ?? null),
+    uid: user.uid,
+    email: user.email,
+    role: user.role,
+    bootstrapState,
+    canBootstrap: bootstrapState !== "client-locked" && bootstrapState !== "bootstrap-closed",
   });
 });
 
-router.post("/admin/role", requireAuth, async (req, res) => {
+router.post("/admin/role", requireAuth, requireRole(["seller"]), async (req, res) => {
   const { uid, email, role } = req.body ?? {};
 
-  const allowed =
-    req.user?.role === "admin" || isBootstrapAdmin(req.user?.email ?? null);
-
-  if (!allowed) {
-    return res.status(403).json({ message: "Forbidden" });
-  }
-
-  if (!role || !["admin", "client"].includes(role)) {
+  if (!role || !["seller", "client"].includes(role)) {
     return res.status(400).json({ message: "Invalid role" });
   }
 
-  let user;
-  if (uid) {
-    user = await firebaseAuth.getUser(uid);
-  } else if (email) {
-    user = await firebaseAuth.getUserByEmail(email);
-  } else {
-    return res.status(400).json({ message: "uid or email is required" });
+  let user: Awaited<ReturnType<typeof getSellerByIdentity>>;
+  try {
+    user = await getSellerByIdentity({ uid, email });
+  } catch (error: any) {
+    if (error?.message === "uid or email is required") {
+      return res.status(400).json({ message: "uid or email is required" });
+    }
+    throw error;
   }
 
-  await firebaseAuth.setCustomUserClaims(user.uid, { role });
+  if (user.uid === req.user!.uid && role !== "seller") {
+    return res.status(400).json({ message: "Cannot demote current seller" });
+  }
+
+  await assignUserRole({
+    uid: user.uid,
+    email: user.email ?? null,
+    role,
+    assignedBy: req.user!.uid,
+  });
 
   res.json({ uid: user.uid, email: user.email, role });
 });
 
 router.post("/admin/bootstrap", requireAuth, async (req, res) => {
-  if (!isBootstrapAdmin(req.user?.email ?? null)) {
+  const user = req.user!;
+  const result = await bootstrapSeller({
+    uid: user.uid,
+    email: user.email,
+    currentRole: user.role,
+  });
+
+  if (!result.ok) {
     return res.status(403).json({ message: "Forbidden" });
   }
 
-  await firebaseAuth.setCustomUserClaims(req.user!.uid, { role: "admin" });
-
-  res.json({ ok: true });
+  res.json({ ok: true, status: result.status });
 });
 
 router.post(
   "/admin/clients",
   requireAuth,
-  requireRole(["admin"]),
+  requireRole(["seller"]),
   async (req, res) => {
     const { uid, email } = req.body ?? {};
-    if (!uid || !email) {
-      return res.status(400).json({ message: "uid and email are required" });
+    if (!uid && !email) {
+      return res.status(400).json({ message: "uid or email is required" });
     }
 
-    await firebaseAuth.setCustomUserClaims(uid, { role: "client" });
+    let user: Awaited<ReturnType<typeof getSellerByIdentity>>;
+    try {
+      user = await getSellerByIdentity({ uid, email });
+    } catch (error: any) {
+      if (error?.message === "uid or email is required") {
+        return res.status(400).json({ message: "uid or email is required" });
+      }
+      throw error;
+    }
 
-    res.json({ uid, email, role: "client" });
+    await assignUserRole({
+      uid: user.uid,
+      email: user.email ?? null,
+      role: "client",
+      assignedBy: req.user!.uid,
+    });
+
+    res.json({ uid: user.uid, email: user.email, role: "client" });
   }
 );
 

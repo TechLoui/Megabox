@@ -1,0 +1,178 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useEffect, useMemo, useState } from "react";
+import { Reveal } from "@/components/reveal";
+
+type CatalogItem = {
+  id: string;
+  name: string;
+  type?: string;
+  status?: string;
+  imageUrls?: string[];
+  images?: string[];
+};
+
+const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
+
+const getItemImage = (item: CatalogItem) =>
+  item.imageUrls?.[0] ??
+  (item.images?.[0]?.startsWith("http") ? item.images?.[0] : undefined) ??
+  "/imagens_megabox/galpao_logistica.webp";
+
+type MarqueeCard = {
+  name: string;
+  image: string;
+};
+
+function Marquee({
+  label,
+  items,
+  reverse,
+}: {
+  label: string;
+  items: MarqueeCard[];
+  reverse?: boolean;
+}) {
+  const loop = useMemo(() => [...items, ...items], [items]);
+
+  return (
+    <div>
+      <div className="mb-4 flex items-center justify-between">
+        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+          {label}
+        </p>
+      </div>
+      <div className="megabox-marquee pb-4">
+        <div
+          className="megabox-marquee-track"
+          style={reverse ? { animationDirection: "reverse" } : undefined}
+        >
+          {loop.map((item, index) => (
+            <div key={`${item.name}-${index}`} className="min-w-[220px]">
+              <div className="glass-card megabox-marquee-card flex h-full flex-col gap-4 rounded-3xl p-4">
+                <p className="text-center text-sm font-semibold text-[#2b2334]">
+                  {item.name}
+                </p>
+                <div className="relative h-36 w-full overflow-hidden rounded-2xl">
+                  <Image
+                    src={item.image}
+                    alt={item.name}
+                    fill
+                    sizes="220px"
+                    className="object-cover"
+                  />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function CatalogMarqueeSection({
+  title = "Produtos e serviços essenciais para sua operação",
+  description = "Uma visão rápida do nosso portfólio completo, com itens cadastrados no catálogo e opção de cotação no WhatsApp.",
+  showCatalogLink = true,
+}: {
+  title?: string;
+  description?: string;
+  showCatalogLink?: boolean;
+}) {
+  const [items, setItems] = useState<CatalogItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      try {
+        const res = await fetch(`${apiBase}/api/catalog?limit=200`);
+        if (!res.ok) throw new Error("catalog fetch failed");
+        const data = await res.json();
+        if (!active) return;
+        setItems(Array.isArray(data.items) ? data.items : []);
+      } catch {
+        if (!active) return;
+        setItems([]);
+      } finally {
+        if (active) setLoaded(true);
+      }
+    };
+    load();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const products = useMemo(
+    () =>
+      items
+        .filter((item) => item.type === "produto" && item.status !== "Inativo" && item.name)
+        .map((item) => ({ name: item.name, image: getItemImage(item) })),
+    [items],
+  );
+
+  const services = useMemo(
+    () =>
+      items
+        .filter((item) => item.type === "servico" && item.status !== "Inativo" && item.name)
+        .map((item) => ({ name: item.name, image: getItemImage(item) })),
+    [items],
+  );
+
+  return (
+    <section className="py-14 md:py-16">
+      <div className="mx-auto max-w-6xl px-6">
+        <Reveal>
+          <div className="mb-8 flex flex-col gap-3 text-center lg:text-left">
+            <h2 className="font-display text-3xl text-[#1d1824] md:text-4xl">
+              {title}
+            </h2>
+            <p className="mx-auto max-w-3xl text-sm text-[#5a5263] md:text-base lg:mx-0">
+              {description}
+            </p>
+          </div>
+        </Reveal>
+
+        <div className="space-y-10">
+          <Reveal delay={150}>
+            {products.length ? (
+              <Marquee label="Produtos" items={products} />
+            ) : (
+              <div className="rounded-3xl border border-white/60 bg-white/80 p-6 text-sm text-[#5f5668]">
+                {loaded ? "Nenhum produto cadastrado no catálogo." : "Carregando produtos..."}
+              </div>
+            )}
+          </Reveal>
+
+          <Reveal delay={200}>
+            {services.length ? (
+              <Marquee label="Serviços" items={services} reverse />
+            ) : (
+              <div className="rounded-3xl border border-white/60 bg-white/80 p-6 text-sm text-[#5f5668]">
+                {loaded ? "Nenhum serviço cadastrado no catálogo." : "Carregando serviços..."}
+              </div>
+            )}
+          </Reveal>
+        </div>
+
+        {showCatalogLink ? (
+          <Reveal delay={250}>
+            <div className="mt-8 flex justify-center lg:justify-start">
+              <Link
+                href="/catalogo/"
+                className="inline-flex rounded-full border border-[#730790]/25 bg-white/80 px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:translate-y-[-1px] hover:border-[#730790]"
+              >
+                Ver catálogo completo
+              </Link>
+            </div>
+          </Reveal>
+        ) : null}
+      </div>
+    </section>
+  );
+}
+

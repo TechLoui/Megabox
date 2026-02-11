@@ -8,7 +8,7 @@ export default function AdminPanelLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AuthGuard role="admin" fallback="/login/administrador">
+    <AuthGuard role="seller" fallback="/login/vendedor">
       {children}
     </AuthGuard>
   );

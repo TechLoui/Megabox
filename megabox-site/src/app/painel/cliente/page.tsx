@@ -759,7 +759,7 @@ export default function ClientPanelPage() {
                       ))}
                       {!loading && statusSummary.length === 0 ? (
                         <p className="text-xs text-[#6b6275]">
-                          Nenhum status cadastrado pelo administrador.
+                          Nenhum status cadastrado pelo vendedor.
                         </p>
                       ) : null}
                     </div>

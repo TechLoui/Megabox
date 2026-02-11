@@ -18,13 +18,31 @@ const resolveBaseUrl = (req: { protocol: string; get: (name: string) => string |
 const buildInviteLink = (baseUrl: string, token: string) =>
   `${baseUrl.replace(/\/$/, "")}/cadastro/cliente?token=${token}`;
 
-router.get("/invites", requireAuth, requireRole(["admin"]), async (_req, res) => {
-  const snapshot = await collection.orderBy("createdAt", "desc").limit(50).get();
-  const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+router.get("/invites", requireAuth, requireRole(["seller"]), async (req, res) => {
+  const sellerId = req.user!.uid;
+
+  const [snapshot, legacySnapshot] = await Promise.all([
+    collection.where("sellerId", "==", sellerId).limit(100).get(),
+    // Backward-compat: older invites used `createdBy` only.
+    collection.where("createdBy", "==", sellerId).limit(100).get(),
+  ]);
+
+  const merged = new Map<string, Record<string, unknown>>();
+  snapshot.docs.forEach((doc) => merged.set(doc.id, { id: doc.id, ...doc.data() }));
+  legacySnapshot.docs.forEach((doc) => merged.set(doc.id, { id: doc.id, ...doc.data() }));
+
+  const items = Array.from(merged.values())
+    .sort((a, b) => {
+      const aTime = Date.parse(String(a.createdAt ?? "")) || 0;
+      const bTime = Date.parse(String(b.createdAt ?? "")) || 0;
+      return bTime - aTime;
+    })
+    .slice(0, 50);
+
   res.json({ items });
 });
 
-router.post("/invites", requireAuth, requireRole(["admin"]), async (req, res) => {
+router.post("/invites", requireAuth, requireRole(["seller"]), async (req, res) => {
   const {
     email,
     responsavel,
@@ -68,6 +86,7 @@ router.post("/invites", requireAuth, requireRole(["admin"]), async (req, res) =>
     token,
     role: "client",
     status: "active",
+    sellerId: req.user?.uid ?? null,
     createdBy: req.user?.uid ?? null,
     createdAt: new Date(now).toISOString(),
     expiresAt,
@@ -124,11 +143,25 @@ router.post("/invites/open", async (req, res) => {
   res.json({ ok: true, status: "active" });
 });
 
-router.post("/invites/link", requireAuth, requireRole(["admin"]), async (req, res) => {
+router.post("/invites/link", requireAuth, requireRole(["seller"]), async (req, res) => {
   const { token } = req.body ?? {};
   if (!token) {
     return res.status(400).json({ message: "token is required" });
   }
+
+  const snapshot = await collection.where("token", "==", token).limit(1).get();
+  if (snapshot.empty) {
+    return res.status(404).json({ message: "Invite not found" });
+  }
+
+  const inviteDoc = snapshot.docs[0];
+  const invite = inviteDoc.data() as { sellerId?: string | null; createdBy?: string | null };
+  const owner = invite.sellerId ?? invite.createdBy ?? null;
+
+  if (!owner || owner !== req.user?.uid) {
+    return res.status(404).json({ message: "Invite not found" });
+  }
+
   const baseUrl = resolveBaseUrl(req);
   res.json({ link: buildInviteLink(baseUrl, token) });
 });
@@ -151,6 +184,8 @@ router.post("/invites/accept", requireAuth, async (req, res) => {
     email: string;
     expiresAt: string;
     status?: string;
+    sellerId?: string | null;
+    createdBy?: string | null;
     responsavel?: string;
     razaoSocial?: string;
     cnpj?: string;
@@ -187,6 +222,8 @@ router.post("/invites/accept", requireAuth, async (req, res) => {
     }
   }
 
+  const sellerId = invite.sellerId ?? invite.createdBy ?? null;
+
   await firebaseAuth.setCustomUserClaims(req.user!.uid, { role: "client" });
 
   await firestore.collection("clients").doc(req.user!.uid).set(
@@ -201,6 +238,7 @@ router.post("/invites/accept", requireAuth, async (req, res) => {
       city: enderecoValue,
       phone: telefoneValue,
       email: invite.email ?? req.user?.email ?? "",
+      sellerId,
       notes: invite.notes ?? "",
       status: "Ativo",
       createdAt: new Date().toISOString(),
@@ -222,11 +260,17 @@ router.post("/invites/accept", requireAuth, async (req, res) => {
 router.delete(
   "/invites/:id",
   requireAuth,
-  requireRole(["admin"]),
+  requireRole(["seller"]),
   async (req, res) => {
     const { id } = req.params;
     const doc = await collection.doc(id).get();
     if (!doc.exists) {
+      return res.status(404).json({ message: "Invite not found" });
+    }
+
+    const invite = doc.data() as { sellerId?: string | null; createdBy?: string | null } | undefined;
+    const owner = invite?.sellerId ?? invite?.createdBy ?? null;
+    if (!owner || owner !== req.user?.uid) {
       return res.status(404).json({ message: "Invite not found" });
     }
     await doc.ref.delete();

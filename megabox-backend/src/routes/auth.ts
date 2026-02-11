@@ -24,6 +24,8 @@ router.post("/auth/register", requireAuth, async (req, res) => {
     email: string;
     expiresAt: string;
     status?: string;
+    sellerId?: string | null;
+    createdBy?: string | null;
     responsavel?: string;
     razaoSocial?: string;
     cnpj?: string;
@@ -72,6 +74,8 @@ router.post("/auth/register", requireAuth, async (req, res) => {
     }
   }
 
+  const sellerId = invite.sellerId ?? invite.createdBy ?? null;
+
   await firebaseAuth.setCustomUserClaims(req.user!.uid, { role: "client" });
 
   await clientsCollection.doc(req.user!.uid).set(
@@ -82,6 +86,7 @@ router.post("/auth/register", requireAuth, async (req, res) => {
       endereco: enderecoValue,
       telefone: telefoneValue,
       email: invite.email ?? req.user?.email ?? "",
+      sellerId,
       notes: invite.notes ?? "",
       status: "Ativo",
       name: responsavelValue,

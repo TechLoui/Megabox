@@ -137,10 +137,10 @@ export default function ClientLoginPage() {
                 </button>
               </form>
               <Link
-                href="/login/administrador"
+                href="/login/vendedor"
                 className="inline-flex w-full items-center justify-center rounded-full border border-[#730790]/30 bg-white/90 px-6 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
               >
-                Sou administrador
+                Sou vendedor
               </Link>
             </div>
           </div>

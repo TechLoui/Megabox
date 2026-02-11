@@ -27,7 +27,7 @@ const clearExclusiveFlag = async (field: "isInitial" | "isFinal", excludeId?: st
 router.get(
   "/shipment-statuses",
   requireAuth,
-  requireRole(["admin", "client"]),
+  requireRole(["seller", "client"]),
   async (_req, res) => {
     const snapshot = await collection.orderBy("name", "asc").get();
     const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
@@ -38,7 +38,7 @@ router.get(
 router.post(
   "/shipment-statuses",
   requireAuth,
-  requireRole(["admin"]),
+  requireRole(["seller"]),
   async (req, res) => {
     const { name, isInitial, isFinal, color } = req.body ?? {};
     if (!name) {
@@ -90,7 +90,7 @@ router.post(
 router.delete(
   "/shipment-statuses/:id",
   requireAuth,
-  requireRole(["admin"]),
+  requireRole(["seller"]),
   async (req, res) => {
     const { id } = req.params;
     await collection.doc(id).delete();
@@ -101,7 +101,7 @@ router.delete(
 router.patch(
   "/shipment-statuses/:id",
   requireAuth,
-  requireRole(["admin"]),
+  requireRole(["seller"]),
   async (req, res) => {
     const { id } = req.params;
     const { name, isInitial, isFinal, color } = req.body ?? {};

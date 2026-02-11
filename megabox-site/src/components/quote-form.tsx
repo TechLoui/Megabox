@@ -193,6 +193,10 @@ export function QuoteForm({
         const estado = String(formData.get("estado") ?? stateValue).trim();
         const cidade = String(formData.get("cidade") ?? cityValue).trim();
         const produto = String(formData.get("produto") ?? product).trim();
+        const mensagem = String(formData.get("mensagem") ?? "").trim();
+        const anexos = formData
+          .getAll("anexos")
+          .filter((item) => item instanceof File && item.size > 0) as File[];
 
         const page = typeof window !== "undefined" ? window.location.pathname : "/";
 
@@ -213,6 +217,12 @@ export function QuoteForm({
           `Email: ${email}`,
           `CNPJ: ${cnpj}`,
           `Local: ${cidade} - ${estado}`,
+          ...(mensagem ? [`Detalhes: ${mensagem}`] : []),
+          ...(anexos.length
+            ? [
+                `Anexos: ${anexos.length} arquivo(s) (envio na conversa do WhatsApp)`,
+              ]
+            : []),
         ].join("\n");
 
         const whatsappNumber = "5562993837165";
@@ -338,6 +348,29 @@ export function QuoteForm({
             </option>
           ))}
         </select>
+      </label>
+      <label className="grid gap-2 text-sm font-medium text-[#2c2335]">
+        Detalhes / especificações (opcional)
+        <textarea
+          name="mensagem"
+          rows={4}
+          placeholder="Informe quantidade, medidas, tipo/estado do item e prazo desejado."
+          className="rounded-2xl border border-white/60 bg-white/70 px-4 py-3 text-sm text-[#1f1827] shadow-sm focus:border-[#730790] focus:outline-none focus:ring-2 focus:ring-[#730790]/20"
+        />
+      </label>
+      <label className="grid gap-2 text-sm font-medium text-[#2c2335]">
+        Anexar fotos ou especificações (opcional)
+        <input
+          type="file"
+          name="anexos"
+          multiple
+          accept="image/*,.pdf"
+          className="rounded-2xl border border-white/60 bg-white/70 px-4 py-3 text-sm text-[#1f1827] shadow-sm file:mr-4 file:rounded-full file:border-0 file:bg-[#730790]/10 file:px-4 file:py-2 file:text-[11px] file:font-semibold file:uppercase file:tracking-[0.2em] file:text-[#730790] hover:file:bg-[#730790]/15 focus:border-[#730790] focus:outline-none focus:ring-2 focus:ring-[#730790]/20"
+        />
+        <span className="text-xs font-normal text-[#6b6275]">
+          Os arquivos não são enviados automaticamente. Após abrir o WhatsApp, envie os anexos na
+          conversa.
+        </span>
       </label>
       <button
         type="submit"

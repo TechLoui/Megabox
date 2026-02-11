@@ -1,32 +1,31 @@
 ﻿export const siteContent = {
   hero: {
-    title:
-      "Soluções logísticas estratégicas em paletes e embalagens para todo o Brasil.",
-    titleMobile: "Paletes e embalagens para todo o Brasil.",
+    title: "Paletes Industriais, Racks e Chapatex para Logística em Todo o Brasil",
+    titleMobile: "Paletes, Racks e Chapatex para Todo o Brasil",
     subtitle:
-      "Produtos de qualidade, preço justo e logística eficiente para indústria e comércio.",
+      "Fornecimento completo de paletes de madeira, plástico e metal, além de racks metálicos, gaiolas aramadas e chapatex, com atendimento rápido para empresas e indústrias.",
     subtitleMobile:
-      "Produtos de qualidade, preço justo e logística eficiente para indústria e comércio.",
-    ctaPrimary: "COTAÇÃO RÁPIDA",
-    ctaSecondary: "CONHEÇA NOSSOS PRODUTOS",
+      "Paletes de madeira, plástico e metal, racks, gaiolas aramadas e chapatex com atendimento rápido para empresas e indústrias.",
+    ctaPrimary: "Cotação Rápida",
+    ctaSecondary: "Falar no WhatsApp",
   },
   stats: {
-    title: "Nossa Trajetória em Números: Credibilidade e Eficiência Comprovadas",
+    title: "Resultados que Sustentam Operações Logísticas em Todo o Brasil",
     supportingText:
-      "A confiança de nossos clientes e a excelência operacional nos permitiram alcançar marcos significativos. Estes números refletem nosso compromisso inabalável com a qualidade, a agilidade e a relacionamento de longo prazo.",
+      "A confiança dos nossos clientes e a consistência operacional do Grupo Megabox nos permitiram alcançar marcos relevantes no fornecimento de paletes, chapatex e estruturas industriais. Cada entrega reforça nosso compromisso com qualidade, agilidade e relacionamento de longo prazo.",
     items: [
-      { value: "+5 Anos", label: "De Experiência no Mercado" },
-      { value: "+8 Milhões", label: "De Produtos Logísticos Vendidos" },
-      { value: "+400", label: "Clientes Ativos e Recorrentes" },
+      { value: "+5 anos", label: "De Experiência no Mercado" },
+      { value: "+8 milhões", label: "De produtos logísticos entregues" },
+      { value: "+400 unidades", label: "Distribuídas em todo o Brasil" },
     ],
   },
   about: {
     title: "Quem Somos",
     summary:
-      "O Grupo Megabox entrega soluções logísticas para armazenagem e movimentação. Atuamos com produtos, serviços e suporte comercial com atendimento em todo o Brasil.",
+      "O Grupo Megabox é especializado em soluções para logística, armazenagem e transporte de cargas, oferecendo uma linha completa de paletes industriais, racks metálicos e chapatex.",
     detail:
-      "Com base em Goiás e atuação nacional, conectamos sua operação a paletes, chapatex, racks, equipamentos e serviços sob demanda. Nosso foco é alinhar qualidade, preço justo e logística eficiente do orçamento à entrega.",
-    cta: "SAIBA MAIS SOBRE NÓS",
+      "Com atuação nacional e atendimento consultivo, conectamos empresas às melhores soluções em paletes de madeira (novos, usados e reformados), paletes de plástico e metal, além de estruturas como gaiolas aramadas e racks para armazenagem.\nNosso foco é entregar eficiência logística do orçamento à entrega final.",
+    cta: "Saiba Mais Sobre Nós",
   },
   featured: {
     items: [
@@ -57,9 +56,9 @@
     cta: "VER CATÁLOGO COMPLETO",
   },
   otherProducts: {
-    title: "Produtos e serviços essenciais para sua operação",
+    title: "Produtos e soluções essenciais para sua operação",
     description:
-      "Uma visão rápida do nosso portfólio para garantir armazenagem segura, movimentação eficiente e suporte logístico completo.",
+      "Uma visão rápida do nosso portfólio completo, desenvolvido para garantir armazenagem segura, movimentação eficiente e suporte logístico industrial.",
     productsLabel: "Produtos",
     servicesLabel: "Serviços",
     ctaLabel: "Ver catálogo completo",
@@ -69,7 +68,7 @@
     title: "Nosso Catálogo Completo de Soluções Logísticas",
     categoriesTitle: "Produtos para Otimizar Sua Logística",
     supportingText:
-      "Cada produto e serviço terá detalhes, fotos e opção de cotação gerenciados no painel administrativo.",
+      "Cada produto e serviço terá detalhes, fotos e opção de cotação gerenciados no painel do vendedor.",
     categories: [
       {
         name: "Paletes",
@@ -359,9 +358,27 @@
     ],
   },
   contact: {
-    title: "Fale Conosco: Sua Solução Logística Começa Aqui",
+    title: "Solicite uma Cotação de Paletes e Estruturas Industriais em Minutos",
+    supportingText:
+      "Receba atendimento especializado para paletes de madeira, plástico ou metal, além de racks metálicos, gaiolas aramadas e chapatex.\nEnvie sua necessidade e retornamos rapidamente com a melhor solução logística para sua empresa.",
     formTitle: "Solicite sua Cotação Rápida",
-    cta: "ENVIAR MENSAGEM",
+    formSupportingText:
+      "Preencha os dados e selecione o produto desejado. Se preferir, você também pode anexar fotos ou especificações técnicas.",
+    cta: "Solicitar Cotação Agora",
+    productOptions: [
+      "Palete de Madeira (Novo)",
+      "Palete de Madeira (Usado/Reformado)",
+      "Palete de Plástico",
+      "Palete Metálico",
+      "Rack Metálico",
+      "Rack Aramado",
+      "Gaiola Aramada",
+      "Chapatex / Chapa Tex",
+      "Outros Produtos Industriais",
+      "Reforma de paletes",
+      "Compra de paletes e sucatas",
+      "Compra de Chapatex",
+    ],
     channelsTitle: "Atendimento Centralizado e Ágil",
     channels: [
       { label: "E-mail", value: "contato@grupomegabox.com.br" },
@@ -373,14 +390,19 @@
       "Rua Waldomiro Correia Neto, 814, Sala 102, Jd. Alexandrina\nAnápolis, GO - 75.060-473",
     footer: {
       slogan: "Grupo Megabox | Soluções Logísticas",
-      links: ["Home", "Quem Somos", "Produtos", "Serviços", "Contato"],
+      links: ["Home", "Quem Somos", "Produtos", "Cotação", "Contato"],
       legal:
         "Direitos Reservados à Mega Box Logística Ltda. CNPJ: 39.667.615/0001-01",
     },
   },
   finalCta: {
     title: "Fale com Nossos Especialistas",
-    text: "Reduza o tempo de cotação e encontre o produto logístico ideal para sua empresa.",
+    text: "Nossa equipe está pronta para orientar sua compra com agilidade e precisão.",
+    highlights: [
+      "Paletes novos, usados ou reformados",
+      "Chapatex (Chapa Tex) para proteção de cargas",
+      "Racks e gaiolas para armazenagem industrial",
+    ],
     cta: "SOLICITAR COTAÇÃO AGORA",
   },
 };

@@ -217,7 +217,7 @@ router.post("/analytics/events", async (req, res) => {
 router.get(
   "/analytics/items",
   requireAuth,
-  requireRole(["admin"]),
+  requireRole(["seller"]),
   async (_req, res) => {
     const snapshot = await totalsCollection.get();
     const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
@@ -228,7 +228,7 @@ router.get(
 router.get(
   "/analytics/leads",
   requireAuth,
-  requireRole(["admin"]),
+  requireRole(["seller"]),
   async (req, res) => {
     const limitRaw = Number((req.query.limit as string) ?? 100);
     const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 500) : 100;
@@ -241,7 +241,7 @@ router.get(
 router.get(
   "/analytics/report",
   requireAuth,
-  requireRole(["admin"]),
+  requireRole(["seller"]),
   async (req, res) => {
     const leadLimitRaw = Number((req.query.leadLimit as string) ?? 200);
     const leadLimit = Number.isFinite(leadLimitRaw)
@@ -547,7 +547,7 @@ router.get(
 router.get(
   "/analytics/heatmap",
   requireAuth,
-  requireRole(["admin"]),
+  requireRole(["seller"]),
   async (req, res) => {
     const page = safeString(req.query.page, 200) || "/";
     const device = deviceFor(safeString(req.query.device, 16), undefined);

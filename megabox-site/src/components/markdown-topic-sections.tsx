@@ -1,0 +1,132 @@
+import Image from "next/image";
+import { MarkdownRenderer } from "@/components/markdown-renderer";
+
+type SectionMedia = {
+  src?: string;
+  alt?: string;
+  label?: string;
+};
+
+type MarkdownSection = {
+  heading: string;
+  body: string;
+};
+
+const normalizeNewlines = (value: string) => value.replace(/\r\n?/g, "\n");
+
+function splitByH2(markdown: string): MarkdownSection[] {
+  const lines = normalizeNewlines(markdown).split("\n");
+  const sections: MarkdownSection[] = [];
+
+  let current: MarkdownSection | null = null;
+
+  for (const line of lines) {
+    const match = line.match(/^##\s+(.+)\s*$/);
+    if (match) {
+      if (current) {
+        current.body = current.body.trim();
+        if (current.heading || current.body) sections.push(current);
+      }
+      current = { heading: match[1]?.trim() ?? "", body: "" };
+      continue;
+    }
+
+    if (!current) continue;
+    current.body += `${line}\n`;
+  }
+
+  if (current) {
+    current.body = current.body.trim();
+    if (current.heading || current.body) sections.push(current);
+  }
+
+  return sections;
+}
+
+function parseHeading(heading: string) {
+  const match = heading.match(/^\s*(\d+)\.\s*(.+)\s*$/);
+  if (!match) return { step: undefined as string | undefined, title: heading.trim() };
+  const step = match[1]?.padStart(2, "0");
+  const title = match[2]?.trim() ?? heading.trim();
+  return { step, title };
+}
+
+function slugify(value: string) {
+  return value
+    .toLowerCase()
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/(^-|-$)/g, "");
+}
+
+export function MarkdownTopicSections({
+  markdown,
+  media = [],
+  skip = 0,
+}: {
+  markdown: string;
+  media?: SectionMedia[];
+  skip?: number;
+}) {
+  const sections = splitByH2(markdown).slice(skip);
+  const shownMedia = media.slice(0, sections.length);
+
+  return (
+    <div className="space-y-8">
+      {sections.map((section, index) => {
+        const { step, title } = parseHeading(section.heading);
+        const id = slugify(title) || `sec-${index + 1}`;
+        const mediaItem = shownMedia[index];
+
+        return (
+          <section key={`${id}-${index}`} id={id} className="scroll-mt-28">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
+              <div className="rounded-[28px] border border-white/60 bg-white/90 p-6 shadow-xl shadow-[#2f173f]/10 md:p-10">
+                <div className="flex flex-wrap items-center gap-3">
+                  {step ? (
+                    <span className="rounded-full bg-[#730790]/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#730790]">
+                      {step}
+                    </span>
+                  ) : null}
+                  <h2 className="font-display text-2xl text-[#1d1824] md:text-3xl">
+                    {title}
+                  </h2>
+                </div>
+
+                <div className="mt-6">
+                  <MarkdownRenderer markdown={section.body} />
+                </div>
+              </div>
+
+              <div className="relative overflow-hidden rounded-[28px] border border-white/60 bg-white/70 shadow-xl shadow-[#2f173f]/10">
+                {mediaItem?.src ? (
+                  <>
+                    <div className="relative h-[240px] w-full md:h-[260px] lg:h-[320px]">
+                      <Image
+                        src={mediaItem.src}
+                        alt={mediaItem.alt ?? "Imagem ilustrativa"}
+                        fill
+                        sizes="(max-width: 1024px) 100vw, 380px"
+                        className="object-cover"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/15" />
+                    </div>
+                    <div className="absolute bottom-4 left-4 rounded-full bg-black/45 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-white backdrop-blur">
+                      {mediaItem.label ?? "Campo para foto"}
+                    </div>
+                  </>
+                ) : (
+                  <div className="flex h-[240px] items-center justify-center p-6 text-center text-sm text-[#5f5668] md:h-[260px] lg:h-[320px]">
+                    Campo para foto (substituir por imagem real)
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+        );
+      })}
+    </div>
+  );
+}
+

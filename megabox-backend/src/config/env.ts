@@ -43,10 +43,6 @@ export const env = {
   port: Number(process.env.PORT ?? 8080),
   corsOrigin: process.env.CORS_ORIGIN ?? "*",
   inviteBaseUrl: process.env.INVITE_BASE_URL ?? "",
-  adminEmails: (process.env.ADMIN_EMAILS ?? "")
-    .split(",")
-    .map((email) => email.trim().toLowerCase())
-    .filter(Boolean),
   firebase: {
     projectId: requireEnv("FIREBASE_PROJECT_ID"),
     clientEmail: requireEnv("FIREBASE_CLIENT_EMAIL"),

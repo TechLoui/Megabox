@@ -77,7 +77,7 @@ export default function ClientRegisterForm() {
     setError(null);
 
     if (!token) {
-      setError("Convite invalido. Solicite um novo link ao administrador.");
+      setError("Convite invalido. Solicite um novo link ao vendedor.");
       return;
     }
     if (form.password.length < 6) {

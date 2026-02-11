@@ -252,7 +252,7 @@ export function CatalogExplorer({
                         </p>
                         <p className="mt-2">
                           Fotos, descrições e especificações são gerenciadas no painel
-                          administrativo e exibidas aqui.
+                          do vendedor e exibidas aqui.
                         </p>
                       </div>
                     ) : null}

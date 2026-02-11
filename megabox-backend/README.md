@@ -18,42 +18,51 @@ Copie `.env.example` e preencha os valores.
 - `GET /api/health`
 - `GET /api/catalog`
 - `GET /api/catalog/:id`
-- `POST /api/catalog` (admin)
-- `PATCH /api/catalog/:id` (admin)
-- `DELETE /api/catalog/:id` (admin)
-- `GET /api/clients` (admin)
-- `POST /api/clients` (admin)
-- `GET /api/clients/me` (admin/client)
-- `GET /api/invites` (admin)
-- `POST /api/invites` (admin)
-- `POST /api/invites/link` (admin)
+- `POST /api/catalog` (seller)
+- `PATCH /api/catalog/:id` (seller)
+- `DELETE /api/catalog/:id` (seller)
+- `GET /api/clients` (seller)
+- `POST /api/clients` (seller)
+- `GET /api/clients/me` (client)
+- `GET /api/invites` (seller)
+- `POST /api/invites` (seller)
+- `POST /api/invites/link` (seller)
 - `POST /api/invites/accept` (auth)
 - `POST /api/auth/register` (auth)
-- `GET /api/admin/me` (auth)
-- `POST /api/admin/role` (admin ou bootstrap)
-- `POST /api/admin/bootstrap` (bootstrap)
-- `GET /api/documents` (admin/client)
-- `POST /api/documents` (admin)
-- `GET /api/shipments` (admin/client)
-- `POST /api/shipments` (admin)
-- `PATCH /api/shipments/:id` (admin/client)
-- `POST /api/uploads/signed-url` (admin/client)
-- `POST /api/uploads/complete` (admin/client)
+- `GET /api/seller/me` (auth)
+- `POST /api/seller/bootstrap` (bootstrap)
+- `POST /api/seller/users/role` (seller)
+- `GET /api/admin/me` (legacy)
+- `POST /api/admin/bootstrap` (legacy)
+- `POST /api/admin/role` (legacy/seller)
+- `GET /api/documents` (seller/client)
+- `POST /api/documents` (seller)
+- `GET /api/shipments` (seller/client)
+- `POST /api/shipments` (seller)
+- `PATCH /api/shipments/:id` (seller/client)
+- `POST /api/uploads/signed-url` (seller/client)
+- `POST /api/uploads/complete` (seller/client)
 - `POST /api/catalog/search`
 
 ## Auth
 - Envie `Authorization: Bearer <firebase_id_token>`
-- Use custom claims (`role: admin|client`) para controle de acesso.
-- Bootstrap: configure `ADMIN_EMAILS` para permitir setar o primeiro admin.
+- Use custom claims (`role: seller|client`) para controle de acesso.
+- Bootstrap: o primeiro usuario autenticado que acessar `/api/seller/bootstrap` vira vendedor.
+- Multi-tenancy: vendedores só acessam dados com `sellerId = <uid do vendedor>`.
 
 ## Estrutura sugerida (Firestore)
 
 ### clients (docId = uid)
 - **uid** (docId, obrigatório)
+- sellerId (obrigatório)
 - name (obrigatório)
 - email (obrigatório)
 - company, phone, city
 - status: Ativo | Pendente | Inativo
+- createdAt, updatedAt
+
+### sellers (docId = uid)
+- email (obrigatório)
 - createdAt, updatedAt
 
 ### catalog
@@ -68,6 +77,7 @@ Copie `.env.example` e preencha os valores.
 
 ### documents
 - clientId (obrigatório)
+- sellerId (obrigatório)
 - name (obrigatório)
 - type (PDF/DOCX/etc)
 - description
@@ -76,6 +86,7 @@ Copie `.env.example` e preencha os valores.
 
 ### shipments
 - clientId (obrigatório)
+- sellerId (obrigatório)
 - code (obrigatório)
 - description
 - eta (obrigatório)
@@ -91,6 +102,7 @@ Copie `.env.example` e preencha os valores.
 - token (obrigatório)
 - role: client
 - status: active | used | expired
+- sellerId
 - createdBy
 - createdAt, expiresAt, usedAt, usedBy
 ### uploads
