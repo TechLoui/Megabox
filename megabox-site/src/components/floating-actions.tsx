@@ -92,7 +92,7 @@ export function FloatingActions({
   return (
     <>
       <div
-        className={`fixed top-4 right-4 z-50 transition-opacity duration-300 lg:hidden ${visibilityClass}`}
+        className={`fixed right-2 top-20 z-50 transition-opacity duration-300 sm:right-4 sm:top-4 lg:hidden ${visibilityClass}`}
       >
         <button
           type="button"
@@ -156,7 +156,7 @@ export function FloatingActions({
       <a
         href={whatsappHref}
         onClick={() => trackEvent({ type: "site_whatsapp_click", page: window.location.pathname })}
-        className={`fixed bottom-6 right-6 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#1fb66b] text-white shadow-2xl shadow-[#1fb66b]/40 transition hover:scale-105 ${visibilityClass} lg:opacity-100 lg:pointer-events-auto`}
+        className={`fixed right-2 top-2 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#1fb66b] text-white shadow-2xl shadow-[#1fb66b]/40 transition hover:scale-105 sm:right-4 sm:top-4 ${visibilityClass} lg:right-6 lg:top-auto lg:bottom-6 lg:opacity-100 lg:pointer-events-auto`}
         aria-label="WhatsApp Grupo Megabox"
       >
         <svg

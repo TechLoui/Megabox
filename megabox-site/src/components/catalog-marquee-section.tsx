@@ -40,7 +40,7 @@ function Marquee({
   return (
     <div>
       <div className="mb-4 flex items-center justify-between">
-        <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.24em] text-[#730790] sm:text-xs sm:tracking-[0.3em]">
           {label}
         </p>
       </div>
@@ -50,12 +50,12 @@ function Marquee({
           style={reverse ? { animationDirection: "reverse" } : undefined}
         >
           {loop.map((item, index) => (
-            <div key={`${item.name}-${index}`} className="min-w-[220px]">
+            <div key={`${item.name}-${index}`} className="min-w-[190px] sm:min-w-[220px]">
               <div className="glass-card megabox-marquee-card flex h-full flex-col gap-4 rounded-3xl p-4">
                 <p className="text-center text-sm font-semibold text-[#2b2334]">
                   {item.name}
                 </p>
-                <div className="relative h-36 w-full overflow-hidden rounded-2xl">
+                <div className="relative h-32 w-full overflow-hidden rounded-2xl sm:h-36">
                   <Image
                     src={item.image}
                     alt={item.name}
@@ -124,11 +124,11 @@ export function CatalogMarqueeSection({
   );
 
   return (
-    <section className="py-14 md:py-16">
-      <div className="mx-auto max-w-6xl px-6">
+    <section className="py-12 sm:py-14 md:py-16">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <Reveal>
           <div className="mb-8 flex flex-col gap-3 text-center lg:text-left">
-            <h2 className="font-display text-3xl text-[#1d1824] md:text-4xl">
+            <h2 className="font-display text-2xl text-[#1d1824] sm:text-3xl md:text-4xl">
               {title}
             </h2>
             <p className="mx-auto max-w-3xl text-sm text-[#5a5263] md:text-base lg:mx-0">
@@ -137,7 +137,7 @@ export function CatalogMarqueeSection({
           </div>
         </Reveal>
 
-        <div className="space-y-10">
+        <div className="space-y-8 sm:space-y-10">
           <Reveal delay={150}>
             {products.length ? (
               <Marquee label="Produtos" items={products} />
@@ -164,7 +164,7 @@ export function CatalogMarqueeSection({
             <div className="mt-8 flex justify-center lg:justify-start">
               <Link
                 href="/catalogo/"
-                className="inline-flex rounded-full border border-[#730790]/25 bg-white/80 px-6 py-3 text-xs font-semibold uppercase tracking-wide text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:translate-y-[-1px] hover:border-[#730790]"
+                className="inline-flex w-full justify-center rounded-full border border-[#730790]/25 bg-white/80 px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:translate-y-[-1px] hover:border-[#730790] sm:w-auto sm:text-xs sm:tracking-wide"
               >
                 Ver catálogo completo
               </Link>
@@ -175,4 +175,3 @@ export function CatalogMarqueeSection({
     </section>
   );
 }
-

@@ -75,7 +75,7 @@ export function MarkdownTopicSections({
   const shownMedia = media.slice(0, sections.length);
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-7 sm:space-y-8">
       {sections.map((section, index) => {
         const { step, title } = parseHeading(section.heading);
         const id = slugify(title) || `sec-${index + 1}`;
@@ -97,22 +97,22 @@ export function MarkdownTopicSections({
 
         return (
           <section key={`${id}-${index}`} id={id} className="scroll-mt-28">
-            <div className={`grid gap-6 lg:items-start ${gridClass}`}>
+            <div className={`grid gap-5 sm:gap-6 lg:items-start ${gridClass}`}>
               <div
-                className={`rounded-[28px] border border-white/60 bg-white/90 p-6 shadow-xl shadow-[#2f173f]/10 md:p-10 ${textOrderClass}`}
+                className={`rounded-[28px] border border-white/60 bg-white/90 p-5 shadow-xl shadow-[#2f173f]/10 sm:p-6 md:p-10 ${textOrderClass}`}
               >
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
                   {step ? (
-                    <span className="rounded-full bg-[#730790]/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#730790]">
+                    <span className="rounded-full bg-[#730790]/10 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#730790] sm:text-[10px] sm:tracking-[0.25em]">
                       {step}
                     </span>
                   ) : null}
-                  <h2 className="font-display text-2xl text-[#1d1824] md:text-3xl">
+                  <h2 className="font-display text-xl leading-tight text-[#1d1824] sm:text-2xl md:text-3xl">
                     {title}
                   </h2>
                 </div>
 
-                <div className="mt-6">
+                <div className="mt-5 sm:mt-6">
                   <MarkdownRenderer markdown={section.body} />
                 </div>
               </div>
@@ -122,7 +122,7 @@ export function MarkdownTopicSections({
               >
                 {mediaItem?.src ? (
                   <>
-                    <div className={`relative h-[240px] w-full md:h-[280px] ${imageHeightClass}`}>
+                    <div className={`relative h-[210px] w-full sm:h-[240px] md:h-[280px] ${imageHeightClass}`}>
                       <Image
                         src={mediaItem.src}
                         alt={mediaItem.alt ?? "Imagem ilustrativa"}
@@ -132,12 +132,12 @@ export function MarkdownTopicSections({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/15" />
                     </div>
-                    <div className="absolute bottom-4 left-4 rounded-full bg-black/45 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-white backdrop-blur">
+                    <div className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full bg-black/45 px-4 py-2 text-center text-[9px] font-semibold uppercase leading-tight tracking-[0.2em] text-white backdrop-blur sm:text-[10px] sm:tracking-[0.25em]">
                       {mediaItem.label ?? "Campo para foto"}
                     </div>
                   </>
                 ) : (
-                  <div className="flex h-[240px] items-center justify-center p-6 text-center text-sm text-[#5f5668] md:h-[260px] lg:h-[320px]">
+                  <div className="flex h-[210px] items-center justify-center p-6 text-center text-sm text-[#5f5668] sm:h-[240px] md:h-[260px] lg:h-[320px]">
                     Campo para foto (substituir por imagem real)
                   </div>
                 )}
