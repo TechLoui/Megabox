@@ -99,6 +99,7 @@ export function MarkdownTopicSections({
         const { step, title } = parseHeading(section.heading);
         const id = slugify(title) || `sec-${index + 1}`;
         const mediaItem = shownMedia[index];
+        const mediaLabel = mediaItem?.label?.trim();
         const reversed = interleaved && index % 2 === 1;
 
         const gridClass = reversed
@@ -133,7 +134,7 @@ export function MarkdownTopicSections({
                 className={`relative overflow-hidden rounded-[28px] border border-white/60 bg-white/70 shadow-xl shadow-[#2f173f]/10 ${mediaOrderClass}`}
               >
                 {mediaItem?.rotate?.items?.length ? (
-                  <>
+                 <>
                     <div className="relative aspect-[3/2] w-full">
                       <RotatingImage
                         items={mediaItem.rotate.items.map(
@@ -149,9 +150,11 @@ export function MarkdownTopicSections({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/15" />
                     </div>
-                     <div className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full bg-black/45 px-4 py-2 text-center text-[9px] font-semibold uppercase leading-tight tracking-[0.2em] text-white backdrop-blur sm:text-[10px] sm:tracking-[0.25em]">
-                      {mediaItem.label ?? "Campo para foto"}
-                    </div>
+                    {mediaLabel ? (
+                      <div className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full bg-black/45 px-4 py-2 text-center text-[9px] font-semibold uppercase leading-tight tracking-[0.2em] text-white backdrop-blur sm:text-[10px] sm:tracking-[0.25em]">
+                        {mediaLabel}
+                      </div>
+                    ) : null}
                   </>
                 ) : mediaItem?.catalogRotate ? (
                   <>
@@ -166,9 +169,11 @@ export function MarkdownTopicSections({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/15" />
                     </div>
-                    <div className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full bg-black/45 px-4 py-2 text-center text-[9px] font-semibold uppercase leading-tight tracking-[0.2em] text-white backdrop-blur sm:text-[10px] sm:tracking-[0.25em]">
-                      {mediaItem.label ?? "Campo para foto"}
-                    </div>
+                    {mediaLabel ? (
+                      <div className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full bg-black/45 px-4 py-2 text-center text-[9px] font-semibold uppercase leading-tight tracking-[0.2em] text-white backdrop-blur sm:text-[10px] sm:tracking-[0.25em]">
+                        {mediaLabel}
+                      </div>
+                    ) : null}
                   </>
                 ) : mediaItem?.src ? (
                   <>
@@ -182,9 +187,11 @@ export function MarkdownTopicSections({
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/15" />
                     </div>
-                    <div className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full bg-black/45 px-4 py-2 text-center text-[9px] font-semibold uppercase leading-tight tracking-[0.2em] text-white backdrop-blur sm:text-[10px] sm:tracking-[0.25em]">
-                      {mediaItem.label ?? "Campo para foto"}
-                    </div>
+                    {mediaLabel ? (
+                      <div className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full bg-black/45 px-4 py-2 text-center text-[9px] font-semibold uppercase leading-tight tracking-[0.2em] text-white backdrop-blur sm:text-[10px] sm:tracking-[0.25em]">
+                        {mediaLabel}
+                      </div>
+                    ) : null}
                   </>
                 ) : (
                   <div className="flex aspect-[3/2] items-center justify-center p-6 text-center text-sm text-[#5f5668]">

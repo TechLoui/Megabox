@@ -148,37 +148,34 @@ export default async function ProdutosEServicosPage() {
               <MarkdownTopicSections
               markdown={rawMarkdown}
               skip={1}
-              media={[
-                {
-                  catalogRotate: {
-                    type: "produto",
-                    intervalMs: 3400,
-                    transitionMs: 650,
-                    maxItems: 48,
+                media={[
+                  {
+                    catalogRotate: {
+                      type: "produto",
+                      intervalMs: 3400,
+                      transitionMs: 650,
+                      maxItems: 48,
+                    },
                   },
-                  label: "Produtos cadastrados",
-                },
-                {
-                  catalogRotate: {
-                    type: "produto",
-                    search: "palete",
-                    intervalMs: 3600,
-                    transitionMs: 650,
-                    maxItems: 48,
+                  {
+                    catalogRotate: {
+                      type: "produto",
+                      search: "palete",
+                      intervalMs: 3600,
+                      transitionMs: 650,
+                      maxItems: 48,
+                    },
                   },
-                  label: "Paletes (catálogo)",
-                },
-                {
-                  catalogRotate: {
-                    type: "servico",
-                    intervalMs: 3600,
-                    transitionMs: 650,
-                    maxItems: 48,
+                  {
+                    catalogRotate: {
+                      type: "servico",
+                      intervalMs: 3600,
+                      transitionMs: 650,
+                      maxItems: 48,
+                    },
                   },
-                  label: "Serviços cadastrados",
-                },
-              ]}
-            />
+                ]}
+              />
 
             <div className="mt-8 rounded-[28px] border border-white/60 bg-white/90 p-5 text-center shadow-xl shadow-[#2f173f]/10 sm:mt-10 sm:p-6 sm:text-left md:p-10">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">Cotação rápida</p>
