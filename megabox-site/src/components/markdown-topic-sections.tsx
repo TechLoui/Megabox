@@ -110,7 +110,7 @@ export function MarkdownTopicSections({
                       {step}
                     </span>
                   ) : null}
-                  <h2 className="font-display text-xl leading-tight text-[#1d1824] sm:text-2xl md:text-3xl">
+                  <h2 className="break-words font-display text-xl leading-tight text-[#1d1824] sm:text-2xl md:text-3xl">
                     {title}
                   </h2>
                 </div>

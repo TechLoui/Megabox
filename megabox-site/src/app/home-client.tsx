@@ -376,7 +376,7 @@ export default function HomeClient({
           id="cotacao"
           className="flex min-h-[100svh] items-center py-14 md:py-16 lg:min-h-0 lg:items-start"
         >
-          <div className="mx-auto grid w-full max-w-6xl gap-10 px-6 lg:grid-cols-[minmax(0,520px)_minmax(0,520px)] lg:items-start lg:justify-center lg:justify-items-center">
+          <div className="mx-auto grid w-full max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-[minmax(0,520px)_minmax(0,520px)] lg:items-start lg:justify-center lg:justify-items-center">
             <Reveal>
               <div className="mx-auto w-full max-w-[520px] space-y-4 text-center lg:text-left">
                 <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
@@ -407,7 +407,7 @@ export default function HomeClient({
               </div>
             </Reveal>
             <Reveal delay={150}>
-              <div className="mx-auto w-full max-w-[520px] rounded-[32px] border border-white/60 bg-white/90 p-8 shadow-xl shadow-[#2f173f]/10">
+              <div className="mx-auto w-full max-w-[520px] rounded-[32px] border border-white/60 bg-white/90 p-6 shadow-xl shadow-[#2f173f]/10 sm:p-8">
                 <h3 className="font-display text-2xl text-[#1d1824] text-center lg:text-left">
                   {siteContent.contact.formTitle}
                 </h3>

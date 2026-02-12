@@ -192,7 +192,7 @@ function Heading({
   level: 1 | 2 | 3 | 4 | 5 | 6;
   children: string;
 }) {
-  const base = "font-display tracking-tight text-[#1d1824]";
+  const base = "break-words font-display tracking-tight text-[#1d1824]";
   if (level === 1) return <h1 className={`${base} text-3xl md:text-4xl`}>{children}</h1>;
   if (level === 2) return <h2 className={`${base} text-2xl md:text-3xl`}>{children}</h2>;
   if (level === 3) return <h3 className={`${base} text-xl md:text-2xl`}>{children}</h3>;
@@ -217,7 +217,7 @@ export function MarkdownRenderer({ markdown }: { markdown: string }) {
           return (
             <p
               key={`md-p-${idx}`}
-              className="whitespace-pre-wrap text-sm leading-relaxed text-[#5f5668] md:text-base"
+              className="break-words whitespace-pre-wrap text-sm leading-relaxed text-[#5f5668] md:text-base"
             >
               {renderInline(block.text)}
             </p>
@@ -253,36 +253,59 @@ export function MarkdownRenderer({ markdown }: { markdown: string }) {
         const headers = block.headers;
         const rows = block.rows;
         return (
-          <div key={`md-table-${idx}`} className="overflow-x-auto">
-            <table className="w-full min-w-[560px] border-collapse text-left text-sm">
-              <thead>
-                <tr className="border-b border-[#730790]/20">
-                  {headers.map((header, headerIdx) => (
-                    <th
-                      key={`md-th-${idx}-${headerIdx}`}
-                      className="px-3 py-2 font-semibold uppercase tracking-[0.2em] text-[10px] text-[#3a2f45]"
-                    >
-                      {renderInline(header)}
-                    </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row, rowIdx) => (
-                  <tr key={`md-tr-${idx}-${rowIdx}`} className="border-b border-[#730790]/10">
-                    {headers.map((_, cellIdx) => (
-                      <td key={`md-td-${idx}-${rowIdx}-${cellIdx}`} className="px-3 py-3 align-top text-[#5f5668]">
-                        {renderInline(row[cellIdx] ?? "")}
-                      </td>
+          <div key={`md-table-${idx}`} className="space-y-4">
+            <div className="grid gap-4 sm:hidden">
+              {rows.map((row, rowIdx) => (
+                <div
+                  key={`md-table-card-${idx}-${rowIdx}`}
+                  className="rounded-2xl border border-[#730790]/10 bg-white/70 p-4 shadow-sm shadow-[#2f173f]/5"
+                >
+                  <dl className="space-y-3">
+                    {headers.map((header, cellIdx) => (
+                      <div key={`md-table-card-row-${idx}-${rowIdx}-${cellIdx}`} className="grid gap-1">
+                        <dt className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#3a2f45]">
+                          {renderInline(header)}
+                        </dt>
+                        <dd className="text-sm leading-relaxed text-[#5f5668]">
+                          {renderInline(row[cellIdx] ?? "")}
+                        </dd>
+                      </div>
+                    ))}
+                  </dl>
+                </div>
+              ))}
+            </div>
+
+            <div className="hidden overflow-x-auto sm:block">
+              <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+                <thead>
+                  <tr className="border-b border-[#730790]/20">
+                    {headers.map((header, headerIdx) => (
+                      <th
+                        key={`md-th-${idx}-${headerIdx}`}
+                        className="px-3 py-2 font-semibold uppercase tracking-[0.2em] text-[10px] text-[#3a2f45]"
+                      >
+                        {renderInline(header)}
+                      </th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {rows.map((row, rowIdx) => (
+                    <tr key={`md-tr-${idx}-${rowIdx}`} className="border-b border-[#730790]/10">
+                      {headers.map((_, cellIdx) => (
+                        <td key={`md-td-${idx}-${rowIdx}-${cellIdx}`} className="px-3 py-3 align-top text-[#5f5668]">
+                          {renderInline(row[cellIdx] ?? "")}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </div>
         );
       })}
     </div>
   );
 }
-

@@ -29,6 +29,7 @@
 
 html {
   scroll-behavior: smooth;
+  overflow-x: hidden;
 }
 
 html[data-heatmap-preview="1"] {
@@ -56,6 +57,7 @@ body {
   color: var(--foreground);
   font-family: var(--font-body), sans-serif;
   min-height: 100vh;
+  overflow-x: hidden;
 }
 
 .font-display {
