@@ -184,10 +184,6 @@ const statusPill: Record<string, string> = {
   Entregue: "bg-[#2ecc71]/15 text-[#217a46]",
 };
 
-const leadTypeLabels: Record<string, string> = {
-  quote_form_submit: "Formulario",
-};
-
 const normalizeStatusName = (value?: string) => value?.trim().toLowerCase() ?? "";
 
 const PencilIcon = ({ className = "" }: { className?: string }) => (
@@ -516,12 +512,6 @@ export default function AdminPanelPage() {
   const [sellerRoleValue, setSellerRoleValue] = useState<"seller" | "client">("seller");
   const [sellerRoleSubmitting, setSellerRoleSubmitting] = useState(false);
 
-  const [reportSearch, setReportSearch] = useState("");
-  const [reportTypeFilter, setReportTypeFilter] = useState("Todos");
-  const [reportLeadTypeFilter, setReportLeadTypeFilter] = useState("Todos");
-  const [reportLeadPageFilter, setReportLeadPageFilter] = useState("Todos");
-  const [reportLeadDeviceFilter, setReportLeadDeviceFilter] = useState("Todos");
-  const [reportLeadSearch, setReportLeadSearch] = useState("");
   const shipmentsListRef = useRef<HTMLDivElement | null>(null);
   const [theme, setTheme] = useState<"light" | "dark">("light");
   const [collapsedDashboards, setCollapsedDashboards] = useState<
@@ -1111,24 +1101,13 @@ export default function AdminPanelPage() {
     return map;
   }, [clients]);
 
-  const reportTypeOptions = useMemo(() => ["Todos", "produto", "servico"], []);
-
-  const reportItemLookup = useMemo(() => {
-    const map = new Map<string, AnalyticsReportItem>();
-    (analyticsReport?.items ?? []).forEach((entry) => {
-      if (!entry?.itemId) return;
-      map.set(entry.itemId, entry);
-    });
-    return map;
-  }, [analyticsReport]);
-
   const reportSeries = useMemo(
     () => (Array.isArray(analyticsReport?.series) ? analyticsReport?.series : []),
     [analyticsReport]
   );
 
   const reportTotals = useMemo(() => {
-    const base = {
+    const base: AnalyticsReportTotals = {
       pageViewsHome: 0,
       pageViewsCatalog: 0,
       heatClicksHome: 0,
@@ -1141,113 +1120,77 @@ export default function AdminPanelPage() {
       uniqueVisitors: 0,
       uniqueSessions: 0,
       avgDetailsDurationMs: 0,
-      leadItems: 0,
     };
 
     if (!analyticsReport?.totals) return base;
 
-    const leadItems = Array.from(reportItemLookup.values()).filter(
-      (entry) => (Number(entry.whatsappClicks ?? 0) || 0) > 0
-    ).length;
-
     return {
       ...base,
       ...analyticsReport.totals,
-      leadItems,
     };
-  }, [analyticsReport, reportItemLookup]);
+  }, [analyticsReport]);
 
-  const reportItems = useMemo(() => {
-    const query = reportSearch.trim().toLowerCase();
-    return catalog
-      .filter((item) => item.type === "produto" || item.type === "servico")
-      .filter((item) => {
-        if (reportTypeFilter !== "Todos" && item.type !== reportTypeFilter) {
-          return false;
-        }
-        if (!query) return true;
-        const haystack = [
-          item.name,
-          item.description,
-          item.category,
-          item.type,
-          ...(item.materials ?? []),
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        return haystack.includes(query);
-      })
-      .map((item) => {
-        const metrics = reportItemLookup.get(item.id);
-        return {
-          ...item,
-          reportDetailsOpens: Number(metrics?.detailsOpens ?? 0) || 0,
-          reportPhotoViews: Number(metrics?.photoViews ?? 0) || 0,
-          reportWhatsappClicks: Number(metrics?.whatsappClicks ?? 0) || 0,
-        };
-      })
-      .sort((a, b) => {
-        if (b.reportWhatsappClicks !== a.reportWhatsappClicks) {
-          return b.reportWhatsappClicks - a.reportWhatsappClicks;
-        }
-        if (b.reportDetailsOpens !== a.reportDetailsOpens) {
-          return b.reportDetailsOpens - a.reportDetailsOpens;
-        }
-        return a.name.localeCompare(b.name);
-      });
-  }, [catalog, reportItemLookup, reportSearch, reportTypeFilter]);
-
-  const reportLeadTypeOptions = useMemo(() => ["Todos", "Formulario"], []);
-
-  const reportLeadPageOptions = useMemo(() => ["Todos", "Home", "Catalogo"], []);
-
-  const reportLeadDeviceOptions = useMemo(
-    () => ["Todos", "Desktop", "Mobile"],
-    []
+  const reportFormLeads = useMemo(
+    () => (Array.isArray(analyticsReport?.leads) ? analyticsReport?.leads : []),
+    [analyticsReport]
   );
 
-  const filteredReportLeads = useMemo(() => {
-    const leads = analyticsReport?.leads ?? [];
-    const query = reportLeadSearch.trim().toLowerCase();
-    return leads.filter((lead) => {
-      if (reportLeadTypeFilter !== "Todos") {
-        if (reportLeadTypeFilter === "Formulario" && lead.leadType !== "quote_form_submit") {
-          return false;
-        }
-      }
-
-      if (reportLeadPageFilter !== "Todos") {
-        if (reportLeadPageFilter === "Home" && lead.page !== "/") return false;
-        if (reportLeadPageFilter === "Catalogo" && lead.page !== "/catalogo") return false;
-      }
-
-      if (reportLeadDeviceFilter !== "Todos") {
-        if (reportLeadDeviceFilter === "Desktop" && lead.device !== "desktop") return false;
-        if (reportLeadDeviceFilter === "Mobile" && lead.device !== "mobile") return false;
-      }
-
-      if (!query) return true;
-      const haystack = [
-        lead.itemName,
-        lead.itemType,
-        lead.itemId,
-        lead.page,
-        lead.device,
-        lead.leadType,
-      ]
-        .filter(Boolean)
-        .join(" ")
-        .toLowerCase();
-      return haystack.includes(query);
+  const reportFormByPage = useMemo(() => {
+    const total = reportFormLeads.length;
+    const counts = new Map<string, number>();
+    reportFormLeads.forEach((lead) => {
+      const page = (lead.page ?? "").trim() || "/";
+      counts.set(page, (counts.get(page) ?? 0) + 1);
     });
-  }, [
-    analyticsReport,
-    reportLeadDeviceFilter,
-    reportLeadPageFilter,
-    reportLeadSearch,
-    reportLeadTypeFilter,
-  ]);
+    return Array.from(counts.entries())
+      .map(([page, count]) => ({
+        page,
+        count,
+        pct: total ? (count / total) * 100 : 0,
+      }))
+      .sort((a, b) => b.count - a.count || a.page.localeCompare(b.page));
+  }, [reportFormLeads]);
+
+  const reportFormByDevice = useMemo(() => {
+    const total = reportFormLeads.length;
+    const counts = new Map<string, number>();
+    reportFormLeads.forEach((lead) => {
+      const device = (lead.device ?? "").trim() || "unknown";
+      counts.set(device, (counts.get(device) ?? 0) + 1);
+    });
+    return Array.from(counts.entries())
+      .map(([device, count]) => ({
+        device,
+        count,
+        pct: total ? (count / total) * 100 : 0,
+      }))
+      .sort((a, b) => b.count - a.count || a.device.localeCompare(b.device));
+  }, [reportFormLeads]);
+
+  const reportInterests = useMemo(() => {
+    const total = reportFormLeads.length;
+    const counts = new Map<string, number>();
+
+    reportFormLeads.forEach((lead) => {
+      const raw = lead.itemName ?? lead.itemId ?? "";
+      const label = String(raw).trim() || "Nao informado";
+      counts.set(label, (counts.get(label) ?? 0) + 1);
+    });
+
+    const rows = Array.from(counts.entries())
+      .map(([label, count]) => ({
+        label,
+        count,
+        pct: total ? (count / total) * 100 : 0,
+      }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+
+    return {
+      total,
+      unique: rows.length,
+      rows,
+    };
+  }, [reportFormLeads]);
 
   const filteredShipments = useMemo(() => {
     const query = shipmentSearch.trim().toLowerCase();
@@ -2117,7 +2060,7 @@ export default function AdminPanelPage() {
       doc.setTextColor(255, 255, 255);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(16);
-      doc.text("Relatorio de Performance", margin + 56, 36);
+      doc.text("Relatorio do Formulario", margin + 56, 36);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
       const generatedLabel = `Periodo: ${analyticsReport.fromDay} a ${analyticsReport.toDay}  |  Gerado em ${new Date().toLocaleDateString(
@@ -2128,19 +2071,14 @@ export default function AdminPanelPage() {
       doc.setTextColor(29, 24, 36);
 
       const summaryRows: Array<[string, string]> = [
+        ["Formularios enviados", String(reportTotals.quoteFormSubmits)],
+        ["Interesses unicos", String(reportInterests.unique)],
         ["Visitantes unicos", String(reportTotals.uniqueVisitors)],
         ["Sessoes unicas", String(reportTotals.uniqueSessions)],
-        ["Visualizacoes - Home", String(reportTotals.pageViewsHome)],
-        ["Visualizacoes - Catalogo", String(reportTotals.pageViewsCatalog)],
-        ["Cliques - Home", String(reportTotals.heatClicksHome)],
-        ["Cliques - Catalogo", String(reportTotals.heatClicksCatalog)],
-        ["WhatsApp - Home", String(reportTotals.siteWhatsappClicks)],
-        ["WhatsApp - Catalogo", String(reportTotals.catalogWhatsappClicks)],
-        ["Formularios enviados", String(reportTotals.quoteFormSubmits)],
-        ["Aberturas de detalhes", String(reportTotals.detailsOpens)],
-        ["Visualizacoes de fotos", String(reportTotals.photoViews)],
-        ["Tempo medio em detalhes", String(formatDurationMs(reportTotals.avgDetailsDurationMs))],
-        ["Itens com WhatsApp", String(reportTotals.leadItems)],
+        [
+          "Visualizacoes (Home + Catalogo)",
+          String(reportTotals.pageViewsHome + reportTotals.pageViewsCatalog),
+        ],
       ];
 
       autoTable(doc, {
@@ -2160,63 +2098,76 @@ export default function AdminPanelPage() {
           ?.finalY ??
         headerHeight + 140;
 
-      const itemRows = reportItems.map((item) => {
-        const conversion = item.reportDetailsOpens
-          ? (item.reportWhatsappClicks / item.reportDetailsOpens) * 100
-          : 0;
-        return [
-          item.type === "servico" ? "Servico" : "Produto",
-          item.name,
-          String(item.reportWhatsappClicks ?? 0),
-          String(item.reportDetailsOpens ?? 0),
-          String(item.reportPhotoViews ?? 0),
-          conversion ? `${conversion.toFixed(2)}%` : "-",
-        ];
-      });
+      const topInterests = reportInterests.rows.slice(0, 20);
+      const interestRows = topInterests.map((row) => [
+        row.label,
+        String(row.count),
+        row.pct ? `${row.pct.toFixed(1)}%` : "-",
+      ]);
 
       autoTable(doc, {
         startY: afterSummaryY + 24,
-        head: [["Tipo", "Item", "WhatsApp", "Detalhes", "Fotos", "Conversao"]],
-        body: itemRows.length ? itemRows : [["-", "Nenhum item para os filtros", "-", "-", "-", "-"]],
+        head: [["Interesse (produto/servico)", "Qtd", "%"]],
+        body: interestRows.length
+          ? interestRows
+          : [["-", "0", "-"]],
         margin: { left: margin, right: margin },
         styles: { fontSize: 8.5, cellPadding: 6, textColor: [45, 36, 54] },
         headStyles: { fillColor: brandRgb, textColor: [255, 255, 255] },
         columnStyles: {
-          0: { cellWidth: 62 },
-          2: { halign: "right", cellWidth: 64 },
-          3: { halign: "right", cellWidth: 64 },
-          4: { halign: "right", cellWidth: 52 },
-          5: { halign: "right", cellWidth: 70 },
+          1: { halign: "right", cellWidth: 64 },
+          2: { halign: "right", cellWidth: 54 },
         },
       });
 
-      const afterItemsY =
+      const afterInterestsY =
         (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable
           ?.finalY ??
         afterSummaryY + 260;
 
-      const maxLeads = 200;
-      const leadSample = filteredReportLeads.slice(0, maxLeads);
-      const leadRows = leadSample.map((lead) => [
-        lead.ts ? new Date(lead.ts).toLocaleString("pt-BR") : "-",
-        leadTypeLabels[lead.leadType] ?? lead.leadType,
-        lead.page,
-        lead.device,
-        lead.itemName ?? lead.itemId ?? "-",
+      const pageRows = reportFormByPage.slice(0, 12).map((row) => [
+        row.page,
+        String(row.count),
+        row.pct ? `${row.pct.toFixed(1)}%` : "-",
       ]);
 
       autoTable(doc, {
-        startY: afterItemsY + 24,
-        head: [["Data", "Origem", "Pagina", "Dispositivo", "Item"]],
-        body: leadRows.length ? leadRows : [["-", "-", "-", "-", "Nenhum lead para os filtros"]],
+        startY: afterInterestsY + 24,
+        head: [["Pagina", "Qtd", "%"]],
+        body: pageRows.length ? pageRows : [["-", "0", "-"]],
         margin: { left: margin, right: margin },
         styles: { fontSize: 8, cellPadding: 6, textColor: [45, 36, 54] },
         headStyles: { fillColor: brandRgb, textColor: [255, 255, 255] },
         columnStyles: {
-          0: { cellWidth: 120 },
-          1: { cellWidth: 120 },
-          2: { cellWidth: 72 },
-          3: { cellWidth: 70 },
+          1: { halign: "right", cellWidth: 64 },
+          2: { halign: "right", cellWidth: 54 },
+        },
+      });
+
+      const afterPagesY =
+        (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable
+          ?.finalY ??
+        afterInterestsY + 200;
+
+      const deviceLabel = (value: string) =>
+        value === "desktop" ? "Desktop" : value === "mobile" ? "Mobile" : value || "-";
+
+      const deviceRows = reportFormByDevice.map((row) => [
+        deviceLabel(row.device),
+        String(row.count),
+        row.pct ? `${row.pct.toFixed(1)}%` : "-",
+      ]);
+
+      autoTable(doc, {
+        startY: afterPagesY + 24,
+        head: [["Dispositivo", "Qtd", "%"]],
+        body: deviceRows.length ? deviceRows : [["-", "0", "-"]],
+        margin: { left: margin, right: margin },
+        styles: { fontSize: 8, cellPadding: 6, textColor: [45, 36, 54] },
+        headStyles: { fillColor: brandRgb, textColor: [255, 255, 255] },
+        columnStyles: {
+          1: { halign: "right", cellWidth: 64 },
+          2: { halign: "right", cellWidth: 54 },
         },
       });
 
@@ -5158,7 +5109,7 @@ export default function AdminPanelPage() {
             <>
               {renderHeader(
                 "Relatorios",
-                "Dashboard de marketing: trafego, interesse no catalogo e conversoes."
+                "Envios do formulario: volume por periodo e interesses por produto/servico."
               )}
               {renderFeedback()}
               {analyticsError ? (
@@ -5260,42 +5211,20 @@ export default function AdminPanelPage() {
                 <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
                   {[
                     {
+                      label: "Formularios",
+                      value: analyticsLoading ? "..." : String(reportTotals.quoteFormSubmits),
+                    },
+                    {
+                      label: "Interesses unicos",
+                      value: analyticsLoading ? "..." : String(reportInterests.unique),
+                    },
+                    {
                       label: "Visitantes unicos",
                       value: analyticsLoading ? "..." : String(reportTotals.uniqueVisitors),
                     },
                     {
-                      label: "Sessoes",
+                      label: "Sessoes unicas",
                       value: analyticsLoading ? "..." : String(reportTotals.uniqueSessions),
-                    },
-                    {
-                      label: "Page views",
-                      value: analyticsLoading
-                        ? "..."
-                        : String(reportTotals.pageViewsHome + reportTotals.pageViewsCatalog),
-                    },
-                    {
-                      label: "Cliques (heatmap)",
-                      value: analyticsLoading
-                        ? "..."
-                        : String(reportTotals.heatClicksHome + reportTotals.heatClicksCatalog),
-                    },
-                    {
-                      label: "Cliques WhatsApp (Catalogo)",
-                      value: analyticsLoading ? "..." : String(reportTotals.catalogWhatsappClicks),
-                    },
-                    {
-                      label: "Cliques WhatsApp (Site)",
-                      value: analyticsLoading ? "..." : String(reportTotals.siteWhatsappClicks),
-                    },
-                    {
-                      label: "Leads (formulario)",
-                      value: analyticsLoading ? "..." : String(reportTotals.quoteFormSubmits),
-                    },
-                    {
-                      label: "Tempo medio (detalhes)",
-                      value: analyticsLoading
-                        ? "..."
-                        : formatDurationMs(reportTotals.avgDetailsDurationMs),
                     },
                   ].map((item) => (
                     <div
@@ -5342,474 +5271,117 @@ export default function AdminPanelPage() {
               {!isDashboardCollapsed("admin_relatorios_charts") ? (
                 <div className="mt-4 grid gap-6 xl:grid-cols-2">
                   <StackedBarChart
-                    title="Visualizacoes por dia"
-                    subtitle="Home x Catalogo"
-                    series={reportSeries}
-                    stacks={[
-                      {
-                        label: "Home",
-                        color: "rgba(115, 7, 144, 0.68)",
-                        value: (entry) => entry.pageViewsHome,
-                      },
-                      {
-                        label: "Catalogo",
-                        color: "rgba(45, 120, 255, 0.55)",
-                        value: (entry) => entry.pageViewsCatalog,
-                      },
-                    ]}
-                  />
-                  <StackedBarChart
-                    title="Leads por dia"
+                    title="Formularios por dia"
                     subtitle="Envios do formulario"
                     series={reportSeries}
                     stacks={[
                       {
                         label: "Formulario",
-                        color: "rgba(246, 185, 59, 0.6)",
+                        color: "rgba(115, 7, 144, 0.6)",
                         value: (entry) => entry.quoteFormSubmits,
                       },
                     ]}
                   />
-                  <StackedBarChart
-                    title="Heatmap por dia"
-                    subtitle="Cliques (Home x Catalogo)"
-                    series={reportSeries}
-                    stacks={[
-                      {
-                        label: "Home",
-                        color: "rgba(255, 99, 132, 0.55)",
-                        value: (entry) => entry.heatClicksHome,
-                      },
-                      {
-                        label: "Catalogo",
-                        color: "rgba(255, 159, 64, 0.55)",
-                        value: (entry) => entry.heatClicksCatalog,
-                      },
-                    ]}
-                  />
-                  <StackedBarChart
-                    title="Interacoes do catalogo"
-                    subtitle="Detalhes e fotos por dia"
-                    series={reportSeries}
-                    stacks={[
-                      {
-                        label: "Detalhes",
-                        color: "rgba(115, 7, 144, 0.55)",
-                        value: (entry) => entry.detailsOpens,
-                      },
-                      {
-                        label: "Fotos",
-                        color: "rgba(45, 120, 255, 0.45)",
-                        value: (entry) => entry.photoViews,
-                      },
-                    ]}
-                  />
-                </div>
-              ) : null}
 
-              <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div>
-                    <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
-                      Desempenho do catalogo
-                    </h2>
-                    <p className="mt-2 text-sm text-[#5f5668]">
-                      Leads, detalhes e fotos por item.
-                    </p>
-                  </div>
+                  <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
+                    <div className="flex flex-wrap items-end justify-between gap-3">
+                      <div>
+                        <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                          Interesses do formulario
+                        </h2>
+                        <p className="mt-2 text-sm text-[#5f5668]">
+                          Produtos/servicos mais solicitados no periodo.
+                        </p>
+                      </div>
+                      <span className="rounded-full border border-[#730790]/15 bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                        Total: {analyticsLoading ? "..." : reportInterests.total}
+                      </span>
+                    </div>
 
-                  <div className="flex flex-wrap items-end gap-3 text-xs text-[#5f5668]">
-                    <label className="flex flex-col gap-2">
-                      Tipo
-                      <select
-                        value={reportTypeFilter}
-                        onChange={(event) => setReportTypeFilter(event.target.value)}
-                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
-                      >
-                        {reportTypeOptions.map((option) => (
-                          <option key={option} value={option}>
-                            {option === "Todos"
-                              ? "Todos"
-                              : option === "produto"
-                              ? "Produtos"
-                              : "Servicos"}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="flex flex-col gap-2">
-                      Buscar
-                      <input
-                        value={reportSearch}
-                        onChange={(event) => setReportSearch(event.target.value)}
-                        placeholder="Nome, descricao, material..."
-                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReportSearch("");
-                        setReportTypeFilter("Todos");
-                      }}
-                      className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
-                    >
-                      Limpar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleDashboard("admin_relatorios_catalog")}
-                      className="rounded-full bg-[#730790] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white"
-                    >
-                      {isDashboardCollapsed("admin_relatorios_catalog") ? "Mostrar" : "Recolher"}
-                    </button>
-                  </div>
-                </div>
-
-                {!isDashboardCollapsed("admin_relatorios_catalog") ? (
-                  <>
-                    <div className="mt-5 space-y-3 md:hidden">
-                      {analyticsLoading ? (
-                        <p className="text-xs text-[#6b6275]">Carregando relatorios...</p>
-                      ) : reportItems.length ? (
-                        reportItems.slice(0, 50).map((item) => {
-                          const conversion = item.reportDetailsOpens
-                            ? (item.reportWhatsappClicks / item.reportDetailsOpens) * 100
-                            : 0;
+                    {analyticsLoading ? (
+                      <p className="mt-6 text-xs text-[#6b6275]">Carregando interesses...</p>
+                    ) : reportInterests.rows.length ? (
+                      <div className="mt-6 space-y-3">
+                        {reportInterests.rows.slice(0, 8).map((row) => {
+                          const max = reportInterests.rows[0]?.count ?? 0;
+                          const pct = max ? (row.count / max) * 100 : 0;
                           return (
                             <div
-                              key={item.id}
-                              className="rounded-3xl border border-[#730790]/10 bg-white/80 p-4 text-sm text-[#4f475b]"
+                              key={row.label}
+                              className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4"
                             >
-                              <div className="flex items-start justify-between gap-3">
-                                <div>
-                                  <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#730790]">
-                                    {item.type === "servico" ? "Servico" : "Produto"}
-                                  </p>
-                                  <p className="mt-2 text-base font-semibold text-[#1d1824]">
-                                    {item.name}
-                                  </p>
-                                </div>
-                                <span className="rounded-full border border-[#730790]/20 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
-                                  {conversion ? `${conversion.toFixed(1)}%` : "-"}
-                                </span>
+                              <div className="flex items-center justify-between gap-3 text-sm">
+                                <p className="font-semibold text-[#2b2334]">{row.label}</p>
+                                <p className="font-semibold text-[#1d1824]">{row.count}</p>
                               </div>
-                              <div className="mt-4 grid grid-cols-3 gap-2 text-xs">
-                                <div className="rounded-2xl border border-[#730790]/10 bg-white/90 px-3 py-2 text-center">
-                                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                                    WhatsApp
-                                  </p>
-                                  <p className="mt-1 text-lg font-semibold text-[#1d1824]">
-                                    {item.reportWhatsappClicks}
-                                  </p>
-                                </div>
-                                <div className="rounded-2xl border border-[#730790]/10 bg-white/90 px-3 py-2 text-center">
-                                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                                    Detalhes
-                                  </p>
-                                  <p className="mt-1 text-lg font-semibold text-[#1d1824]">
-                                    {item.reportDetailsOpens}
-                                  </p>
-                                </div>
-                                <div className="rounded-2xl border border-[#730790]/10 bg-white/90 px-3 py-2 text-center">
-                                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                                    Fotos
-                                  </p>
-                                  <p className="mt-1 text-lg font-semibold text-[#1d1824]">
-                                    {item.reportPhotoViews}
-                                  </p>
-                                </div>
+                              <div className="mt-3 h-2 w-full rounded-full bg-[#730790]/10">
+                                <div
+                                  className="h-2 rounded-full bg-[#730790]"
+                                  style={{ width: `${pct}%` }}
+                                />
                               </div>
                             </div>
                           );
-                        })
-                      ) : (
-                        <p className="text-xs text-[#6b6275]">
-                          Nenhum item encontrado para os filtros.
-                        </p>
-                      )}
+                        })}
+                      </div>
+                    ) : (
+                      <p className="mt-6 text-xs text-[#6b6275]">
+                        Nenhum formulario enviado neste periodo.
+                      </p>
+                    )}
 
-                      {!analyticsLoading && reportItems.length > 50 ? (
-                        <p className="text-[11px] text-[#6b6275]">
-                          Mostrando 50 de {reportItems.length} itens. Use os filtros para refinar.
-                        </p>
-                      ) : null}
-                    </div>
+                    {!analyticsLoading && reportInterests.rows.length ? (
+                      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+                        <div className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                            Por pagina
+                          </p>
+                          <div className="mt-3 space-y-2 text-xs text-[#5f5668]">
+                            {reportFormByPage.slice(0, 4).map((row) => (
+                              <div
+                                key={row.page}
+                                className="flex items-center justify-between gap-3"
+                              >
+                                <span className="truncate font-semibold text-[#2b2334]">
+                                  {row.page === "/" ? "Home" : row.page}
+                                </span>
+                                <span className="font-semibold text-[#1d1824]">
+                                  {row.count}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
 
-                    <div className="mt-5 hidden overflow-auto md:block">
-                      <table className="w-full min-w-[720px] text-left text-xs text-[#5f5668]">
-                        <thead>
-                          <tr className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
-                            <th className="py-3 pr-3">Tipo</th>
-                            <th className="py-3 pr-3">Item</th>
-                            <th className="py-3 pr-3 text-right">WhatsApp</th>
-                            <th className="py-3 pr-3 text-right">Detalhes</th>
-                            <th className="py-3 pr-3 text-right">Fotos</th>
-                            <th className="py-3 text-right">Conversao</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {analyticsLoading ? (
-                            <tr>
-                              <td colSpan={6} className="py-6 text-xs text-[#6b6275]">
-                                Carregando relatorios...
-                              </td>
-                            </tr>
-                          ) : reportItems.length ? (
-                            reportItems.map((item) => {
-                              const conversion = item.reportDetailsOpens
-                                ? (item.reportWhatsappClicks / item.reportDetailsOpens) * 100
-                                : 0;
-                              return (
-                                <tr
-                                  key={item.id}
-                                  className="border-t border-[#730790]/10"
-                                >
-                                  <td className="py-3 pr-3 text-[11px] font-semibold text-[#2b2334]">
-                                    {item.type === "servico" ? "Servico" : "Produto"}
-                                  </td>
-                                  <td className="py-3 pr-3 text-sm font-semibold text-[#2b2334]">
-                                    {item.name}
-                                  </td>
-                                  <td className="py-3 pr-3 text-right font-semibold text-[#1d1824]">
-                                    {item.reportWhatsappClicks}
-                                  </td>
-                                  <td className="py-3 pr-3 text-right font-semibold text-[#1d1824]">
-                                    {item.reportDetailsOpens}
-                                  </td>
-                                  <td className="py-3 pr-3 text-right font-semibold text-[#1d1824]">
-                                    {item.reportPhotoViews}
-                                  </td>
-                                  <td className="py-3 text-right font-semibold text-[#1d1824]">
-                                    {conversion ? `${conversion.toFixed(1)}%` : "-"}
-                                  </td>
-                                </tr>
-                              );
-                            })
-                          ) : (
-                            <tr>
-                              <td colSpan={6} className="py-6 text-xs text-[#6b6275]">
-                                Nenhum item encontrado para os filtros.
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-                  </>
-                ) : (
-                  <p className="mt-4 text-xs text-[#6b6275]">
-                    Conteudo recolhido. Clique em "Mostrar" para ver os itens.
-                  </p>
-                )}
-              </div>
-
-              <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
-                <div className="flex flex-wrap items-end justify-between gap-4">
-                  <div>
-                    <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
-                      Leads e conversoes
-                    </h2>
-                    <p className="mt-2 text-sm text-[#5f5668]">
-                      Eventos de lead por origem (WhatsApp e formulario).
-                    </p>
-                  </div>
-
-                  <div className="flex flex-wrap items-end gap-3 text-xs text-[#5f5668]">
-                    <label className="flex flex-col gap-2">
-                      Origem
-                      <select
-                        value={reportLeadTypeFilter}
-                        onChange={(event) => setReportLeadTypeFilter(event.target.value)}
-                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
-                      >
-                        {reportLeadTypeOptions.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="flex flex-col gap-2">
-                      Pagina
-                      <select
-                        value={reportLeadPageFilter}
-                        onChange={(event) => setReportLeadPageFilter(event.target.value)}
-                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
-                      >
-                        {reportLeadPageOptions.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="flex flex-col gap-2">
-                      Dispositivo
-                      <select
-                        value={reportLeadDeviceFilter}
-                        onChange={(event) => setReportLeadDeviceFilter(event.target.value)}
-                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
-                      >
-                        {reportLeadDeviceOptions.map((option) => (
-                          <option key={option} value={option}>
-                            {option}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="flex flex-col gap-2">
-                      Buscar
-                      <input
-                        value={reportLeadSearch}
-                        onChange={(event) => setReportLeadSearch(event.target.value)}
-                        placeholder="Item, pagina..."
-                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setReportLeadTypeFilter("Todos");
-                        setReportLeadPageFilter("Todos");
-                        setReportLeadDeviceFilter("Todos");
-                        setReportLeadSearch("");
-                      }}
-                      className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
-                    >
-                      Limpar
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => toggleDashboard("admin_relatorios_leads")}
-                      className="rounded-full bg-[#730790] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white"
-                    >
-                      {isDashboardCollapsed("admin_relatorios_leads") ? "Mostrar" : "Recolher"}
-                    </button>
+                        <div className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                            Por dispositivo
+                          </p>
+                          <div className="mt-3 space-y-2 text-xs text-[#5f5668]">
+                            {reportFormByDevice.map((row) => (
+                              <div
+                                key={row.device}
+                                className="flex items-center justify-between gap-3"
+                              >
+                                <span className="truncate font-semibold text-[#2b2334]">
+                                  {row.device === "desktop"
+                                    ? "Desktop"
+                                    : row.device === "mobile"
+                                    ? "Mobile"
+                                    : row.device}
+                                </span>
+                                <span className="font-semibold text-[#1d1824]">
+                                  {row.count}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    ) : null}
                   </div>
                 </div>
-
-                {!isDashboardCollapsed("admin_relatorios_leads") ? (
-                  <>
-                    <div className="mt-5 space-y-3 md:hidden">
-                      {analyticsLoading ? (
-                        <p className="text-xs text-[#6b6275]">Carregando leads...</p>
-                      ) : filteredReportLeads.length ? (
-                        filteredReportLeads.slice(0, 100).map((lead) => (
-                          <div
-                            key={lead.id}
-                            className="rounded-3xl border border-[#730790]/10 bg-white/80 p-4 text-sm text-[#4f475b]"
-                          >
-                            <div className="flex items-start justify-between gap-3">
-                              <div>
-                                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#730790]">
-                                  {leadTypeLabels[lead.leadType] ?? lead.leadType}
-                                </p>
-                                <p className="mt-2 text-base font-semibold text-[#1d1824]">
-                                  {lead.itemName ?? lead.itemId ?? "-"}
-                                </p>
-                                <p className="mt-1 text-xs text-[#6b6275]">
-                                  {(lead.page === "/" ? "Home" : lead.page) || "-"}
-                                  {" \u00b7 "}
-                                  {lead.device || "-"}
-                                </p>
-                              </div>
-                              <span className="rounded-full border border-[#730790]/20 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                                {lead.ts
-                                  ? new Date(lead.ts).toLocaleDateString("pt-BR")
-                                  : "-"}
-                              </span>
-                            </div>
-                            {lead.ts ? (
-                              <p className="mt-3 text-[11px] text-[#6b6275]">
-                                {new Date(lead.ts).toLocaleString("pt-BR")}
-                              </p>
-                            ) : null}
-                          </div>
-                        ))
-                      ) : (
-                        <p className="text-xs text-[#6b6275]">
-                          Nenhum lead registrado para os filtros.
-                        </p>
-                      )}
-
-                      {!analyticsLoading && filteredReportLeads.length > 100 ? (
-                        <p className="text-[11px] text-[#6b6275]">
-                          Mostrando 100 de {filteredReportLeads.length} leads filtrados.
-                        </p>
-                      ) : null}
-                    </div>
-
-                    <div className="mt-5 hidden overflow-auto md:block">
-                      <table className="w-full min-w-[880px] text-left text-xs text-[#5f5668]">
-                        <thead>
-                          <tr className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
-                            <th className="py-3 pr-3">Data</th>
-                            <th className="py-3 pr-3">Origem</th>
-                            <th className="py-3 pr-3">Pagina</th>
-                            <th className="py-3 pr-3">Dispositivo</th>
-                            <th className="py-3 pr-3">Item</th>
-                            <th className="py-3">Tipo</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {analyticsLoading ? (
-                            <tr>
-                              <td colSpan={6} className="py-6 text-xs text-[#6b6275]">
-                                Carregando leads...
-                              </td>
-                            </tr>
-                          ) : filteredReportLeads.length ? (
-                            filteredReportLeads.slice(0, 200).map((lead) => (
-                              <tr
-                                key={lead.id}
-                                className="border-t border-[#730790]/10"
-                              >
-                                <td className="py-3 pr-3 text-[11px] text-[#6b6275]">
-                                  {lead.ts
-                                    ? new Date(lead.ts).toLocaleString("pt-BR")
-                                    : "-"}
-                                </td>
-                                <td className="py-3 pr-3 font-semibold text-[#2b2334]">
-                                  {leadTypeLabels[lead.leadType] ?? lead.leadType}
-                                </td>
-                                <td className="py-3 pr-3 text-[11px] text-[#6b6275]">
-                                  {lead.page === "/" ? "Home" : lead.page}
-                                </td>
-                                <td className="py-3 pr-3 text-[11px] text-[#6b6275]">
-                                  {lead.device}
-                                </td>
-                                <td className="py-3 pr-3 font-semibold text-[#1d1824]">
-                                  {lead.itemName ?? lead.itemId ?? "-"}
-                                </td>
-                                <td className="py-3 text-[11px] text-[#6b6275]">
-                                  {lead.itemType ?? "-"}
-                                </td>
-                              </tr>
-                            ))
-                          ) : (
-                            <tr>
-                              <td colSpan={6} className="py-6 text-xs text-[#6b6275]">
-                                Nenhum lead registrado para os filtros.
-                              </td>
-                            </tr>
-                          )}
-                        </tbody>
-                      </table>
-                    </div>
-
-                    {filteredReportLeads.length > 200 ? (
-                      <p className="mt-3 text-[11px] text-[#6b6275]">
-                        Mostrando 200 de {filteredReportLeads.length} leads filtrados.
-                      </p>
-                    ) : null}
-                  </>
-                ) : (
-                  <p className="mt-4 text-xs text-[#6b6275]">
-                    Conteudo recolhido. Clique em "Mostrar" para ver os leads.
-                  </p>
-                )}
-              </div>
+              ) : null}
             </>
           )}
 
@@ -5817,7 +5389,7 @@ export default function AdminPanelPage() {
             <>
               {renderHeader(
                 "Mapa de Calor",
-                "Visualize cliques no site e no catalogo para identificar areas de maior interesse."
+                "Visualize cliques nas paginas do site para identificar areas de maior interesse."
               )}
               {renderFeedback()}
               {heatmapError ? (
@@ -5978,7 +5550,7 @@ export default function AdminPanelPage() {
                         Compare desktop vs mobile para otimizar a dobra do site.
                       </div>
                       <div className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
-                        Combine com os Leads do WhatsApp para identificar itens campeoes.
+                        Combine com os envios do formulario para priorizar paginas e itens com maior demanda.
                       </div>
                     </div>
                   </div>
@@ -6244,7 +5816,7 @@ export default function AdminPanelPage() {
             </div>
 
             <div className="mt-6 rounded-2xl border border-[#730790]/10 bg-white/80 p-4 text-xs text-[#6b6275]">
-              O PDF respeita os filtros aplicados (periodo, tipo e busca).
+              O PDF respeita o periodo selecionado.
             </div>
           </div>
         </div>

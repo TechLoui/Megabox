@@ -161,41 +161,71 @@ export default function ClientRegisterForm() {
       <IntroOverlay />
       <div className="pointer-events-none absolute inset-0">
         <Image
-          src="/imagens_megabox/hero_megabox_1920x800.png"
+          src="/imagens_megabox/hero-2.png"
           alt=""
           fill
-          className="object-cover opacity-25"
-          priority
+          sizes="100vw"
+          className="object-cover opacity-15"
         />
+        <div className="absolute inset-0 bg-[#730790]/15" />
       </div>
-      <main className="relative flex flex-1 items-center justify-center px-4 py-12">
-        <section className="w-full max-w-4xl rounded-[48px] border border-white/40 bg-white/75 p-8 shadow-2xl shadow-black/20 backdrop-blur-xl md:p-12">
+
+      <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
+        <Link href="/" className="flex items-center gap-3">
+          <Image
+            src="/imagens_megabox/logo.png"
+            alt="Grupo Megabox"
+            width={48}
+            height={48}
+            className="h-12 w-12"
+            priority
+          />
+          <div className="text-left">
+            <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+              Portal Megabox
+            </p>
+            <p className="text-[11px] text-[#5f5668]">Cadastro do cliente</p>
+          </div>
+        </Link>
+      </header>
+
+      <main className="relative z-10 mx-auto flex w-full max-w-6xl flex-1 items-center justify-center px-6 pb-16 pt-4">
+        <section className="w-full max-w-4xl overflow-hidden rounded-[32px] border border-white/70 bg-white/90 p-6 shadow-2xl shadow-[#2f173f]/15 sm:p-8 md:p-10">
           <div className="grid gap-10 lg:grid-cols-[1fr_1.2fr]">
-            <div className="space-y-6">
-              <Link href="/" className="inline-flex items-center gap-3">
+            <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
+              <div className="rounded-full border border-white/70 bg-white/90 p-3 shadow-lg shadow-[#2f173f]/15">
                 <Image
-                  src="/imagens_megabox/logo_megabox.png"
-                  alt="Megabox"
-                  width={52}
-                  height={52}
-                  className="h-14 w-14 rounded-2xl object-contain"
+                  src="/imagens_megabox/logo.png"
+                  alt="Grupo Megabox"
+                  width={72}
+                  height={72}
+                  className="h-16 w-16"
                   priority
                 />
-                <div>
-                  <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
-                    Cadastro do cliente
-                  </p>
-                  <p className="mt-2 text-sm text-[#5f5668]">
-                    Preencha os dados para concluir seu acesso ao portal.
-                  </p>
-                </div>
-              </Link>
+              </div>
 
-              <div className="rounded-3xl border border-[#730790]/10 bg-white/80 p-6 text-sm text-[#4f475b]">
+              <div className="space-y-2">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                  Cadastro do cliente
+                </p>
+                <h1 className="font-display text-2xl text-[#1d1824]">
+                  Concluir acesso ao portal
+                </h1>
+                <p className="text-sm text-[#5f5668]">
+                  Preencha os dados abaixo para ativar seu login.
+                </p>
+              </div>
+
+              <div className="w-full rounded-3xl border border-[#730790]/10 bg-white/80 p-6 text-sm text-[#4f475b]">
                 <p className="font-semibold text-[#2b2334]">Importante</p>
                 <p className="mt-2 text-xs text-[#5f5668]">
                   Este link e temporario e funciona uma unica vez.
                 </p>
+                {!token ? (
+                  <p className="mt-3 text-xs font-semibold text-red-600">
+                    Convite invalido. Solicite um novo link ao vendedor.
+                  </p>
+                ) : null}
               </div>
             </div>
 
