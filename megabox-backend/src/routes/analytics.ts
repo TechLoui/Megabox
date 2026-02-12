@@ -50,12 +50,9 @@ const itemCounters: Record<string, keyof ItemTotals> = {
   catalog_whatsapp_click: "whatsappClicks",
 };
 
-const leadEventTypes = new Set([
-  "catalog_whatsapp_click",
-  "site_whatsapp_click",
-  "quote_form_submit",
-  "quote_form_whatsapp_click",
-]);
+// Leads should represent a deliberate form submission (quote form), not generic
+// WhatsApp clicks around the site.
+const leadEventTypes = new Set(["quote_form_submit"]);
 
 type ItemTotals = {
   itemId: string;
@@ -405,7 +402,7 @@ router.get(
         entry.catalogWhatsappClicks += 1;
       }
 
-      if (type === "quote_form_submit" || type === "quote_form_whatsapp_click") {
+      if (type === "quote_form_submit") {
         entry.quoteFormSubmits += 1;
       }
 

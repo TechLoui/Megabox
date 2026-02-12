@@ -21,10 +21,14 @@ type HeatmapResponse = {
   counts: Record<string, number>;
 };
 
-const pageOptions: Array<{ label: string; value: "/" | "/catalogo" }> = [
+const pageOptions = [
   { label: "Home", value: "/" },
   { label: "Catalogo", value: "/catalogo" },
-];
+  { label: "Quem Somos", value: "/quem-somos" },
+  { label: "Produtos e Servicos", value: "/produtos-e-servicos" },
+] as const;
+
+type HeatmapPage = (typeof pageOptions)[number]["value"];
 
 const deviceOptions: Array<{ label: string; value: "desktop" | "mobile" }> = [
   { label: "Desktop", value: "desktop" },
@@ -62,7 +66,10 @@ export default function HeatmapViewerPage() {
   const fromDayParam = urlParams.get("fromDay");
   const toDayParam = urlParams.get("toDay");
 
-  const page: "/" | "/catalogo" = pageParam === "/catalogo" ? "/catalogo" : "/";
+  const isHeatmapPage = (value: string | null): value is HeatmapPage =>
+    Boolean(value && pageOptions.some((option) => option.value === value));
+
+  const page: HeatmapPage = isHeatmapPage(pageParam) ? pageParam : "/";
   const device: "desktop" | "mobile" = deviceParam === "mobile" ? "mobile" : "desktop";
 
   const isDayStamp = (value: string | null) =>
@@ -92,7 +99,7 @@ export default function HeatmapViewerPage() {
 
   const updateQuery = (
     next: Partial<{
-      page: "/" | "/catalogo";
+      page: HeatmapPage;
       device: "desktop" | "mobile";
       fromDay: string;
       toDay: string;
@@ -226,8 +233,7 @@ export default function HeatmapViewerPage() {
   const scaledPreviewHeight = Math.max(1, Math.round(previewHeight * fitScale));
 
   const previewSrc = useMemo(() => {
-    const base = page === "/" ? "/" : "/catalogo";
-    return `${base}?heatmap=1`;
+    return `${page}?heatmap=1`;
   }, [page]);
 
   const fetchHeatmap = async () => {
@@ -508,7 +514,7 @@ export default function HeatmapViewerPage() {
                   <select
                     value={page}
                     onChange={(event) =>
-                      updateQuery({ page: event.target.value as "/" | "/catalogo" })
+                      updateQuery({ page: event.target.value as HeatmapPage })
                     }
                     className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
                   >
@@ -756,7 +762,7 @@ export default function HeatmapViewerPage() {
                   Pagina
                 </p>
                 <p className="mt-2 text-sm font-semibold text-[#1d1824]">
-                  {page === "/" ? "Home" : "Catalogo"}
+                  {pageOptions.find((option) => option.value === page)?.label ?? page}
                 </p>
               </div>
               <div className="rounded-2xl border border-[#730790]/10 bg-white/80 px-4 py-3">

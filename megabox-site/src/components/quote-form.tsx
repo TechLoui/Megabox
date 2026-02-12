@@ -334,7 +334,7 @@ export function QuoteForm({
         </label>
       </div>
       <label className="grid gap-2 text-sm font-medium text-[#2c2335]">
-        Qual produto está interessado?
+        Qual produto/serviço está interessado?
         <select
           name="produto"
           required

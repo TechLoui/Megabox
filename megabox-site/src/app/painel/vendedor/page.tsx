@@ -162,6 +162,8 @@ type HeatmapResponse = {
   counts: Record<string, number>;
 };
 
+type HeatmapPage = "/" | "/catalogo" | "/quem-somos" | "/produtos-e-servicos";
+
 const statusPill: Record<string, string> = {
   "Em transito": "bg-[#730790]/10 text-[#730790]",
   "Aguardando confirmacao": "bg-[#f6b93b]/15 text-[#a46b00]",
@@ -170,10 +172,7 @@ const statusPill: Record<string, string> = {
 };
 
 const leadTypeLabels: Record<string, string> = {
-  catalog_whatsapp_click: "WhatsApp (Catalogo)",
-  site_whatsapp_click: "WhatsApp (Site)",
   quote_form_submit: "Formulario",
-  quote_form_whatsapp_click: "Formulario",
 };
 
 const normalizeStatusName = (value?: string) => value?.trim().toLowerCase() ?? "";
@@ -485,7 +484,7 @@ export default function AdminPanelPage() {
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
   const [analyticsError, setAnalyticsError] = useState<string | null>(null);
 
-  const [heatmapPage, setHeatmapPage] = useState<"/" | "/catalogo">("/");
+  const [heatmapPage, setHeatmapPage] = useState<HeatmapPage>("/");
   const [heatmapDevice, setHeatmapDevice] = useState<"desktop" | "mobile">("desktop");
   const [heatmapFromDay, setHeatmapFromDay] = useState("");
   const [heatmapToDay, setHeatmapToDay] = useState("");
@@ -1076,10 +1075,7 @@ export default function AdminPanelPage() {
       });
   }, [catalog, reportItemLookup, reportSearch, reportTypeFilter]);
 
-  const reportLeadTypeOptions = useMemo(
-    () => ["Todos", "WhatsApp (Catalogo)", "WhatsApp (Site)", "Formulario"],
-    []
-  );
+  const reportLeadTypeOptions = useMemo(() => ["Todos", "Formulario"], []);
 
   const reportLeadPageOptions = useMemo(() => ["Todos", "Home", "Catalogo"], []);
 
@@ -1093,16 +1089,7 @@ export default function AdminPanelPage() {
     const query = reportLeadSearch.trim().toLowerCase();
     return leads.filter((lead) => {
       if (reportLeadTypeFilter !== "Todos") {
-        if (reportLeadTypeFilter === "WhatsApp (Catalogo)" && lead.leadType !== "catalog_whatsapp_click") {
-          return false;
-        }
-        if (reportLeadTypeFilter === "WhatsApp (Site)" && lead.leadType !== "site_whatsapp_click") {
-          return false;
-        }
-        if (
-          reportLeadTypeFilter === "Formulario" &&
-          !["quote_form_submit", "quote_form_whatsapp_click"].includes(lead.leadType)
-        ) {
+        if (reportLeadTypeFilter === "Formulario" && lead.leadType !== "quote_form_submit") {
           return false;
         }
       }
@@ -2030,7 +2017,7 @@ export default function AdminPanelPage() {
         ["Aberturas de detalhes", String(reportTotals.detailsOpens)],
         ["Visualizacoes de fotos", String(reportTotals.photoViews)],
         ["Tempo medio em detalhes", String(formatDurationMs(reportTotals.avgDetailsDurationMs))],
-        ["Itens com leads", String(reportTotals.leadItems)],
+        ["Itens com WhatsApp", String(reportTotals.leadItems)],
       ];
 
       autoTable(doc, {
@@ -5007,15 +4994,15 @@ export default function AdminPanelPage() {
                         : String(reportTotals.heatClicksHome + reportTotals.heatClicksCatalog),
                     },
                     {
-                      label: "Leads WhatsApp (Catalogo)",
+                      label: "Cliques WhatsApp (Catalogo)",
                       value: analyticsLoading ? "..." : String(reportTotals.catalogWhatsappClicks),
                     },
                     {
-                      label: "Leads WhatsApp (Site)",
+                      label: "Cliques WhatsApp (Site)",
                       value: analyticsLoading ? "..." : String(reportTotals.siteWhatsappClicks),
                     },
                     {
-                      label: "Leads formulario",
+                      label: "Leads (formulario)",
                       value: analyticsLoading ? "..." : String(reportTotals.quoteFormSubmits),
                     },
                     {
@@ -5087,19 +5074,9 @@ export default function AdminPanelPage() {
                   />
                   <StackedBarChart
                     title="Leads por dia"
-                    subtitle="WhatsApp e formulario"
+                    subtitle="Envios do formulario"
                     series={reportSeries}
                     stacks={[
-                      {
-                        label: "WhatsApp (Catalogo)",
-                        color: "rgba(31, 182, 107, 0.65)",
-                        value: (entry) => entry.catalogWhatsappClicks,
-                      },
-                      {
-                        label: "WhatsApp (Site)",
-                        color: "rgba(39, 174, 96, 0.45)",
-                        value: (entry) => entry.siteWhatsappClicks,
-                      },
                       {
                         label: "Formulario",
                         color: "rgba(246, 185, 59, 0.6)",
@@ -5598,9 +5575,9 @@ export default function AdminPanelPage() {
                         <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
                           Heatmap de cliques
                         </h2>
-                        <p className="mt-2 text-sm text-[#5f5668]">
-                          Baseado em cliques no site (home) e no catalogo.
-                        </p>
+                         <p className="mt-2 text-sm text-[#5f5668]">
+                           Baseado em cliques nas paginas do site (marketing e catalogo).
+                         </p>
                       </div>
 
                       <div className="flex flex-wrap items-end gap-3 text-xs text-[#5f5668]">
@@ -5609,12 +5586,14 @@ export default function AdminPanelPage() {
                           <select
                             value={heatmapPage}
                             onChange={(event) =>
-                              setHeatmapPage(event.target.value as "/" | "/catalogo")
+                              setHeatmapPage(event.target.value as HeatmapPage)
                             }
                             className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
                           >
                             <option value="/">Home</option>
                             <option value="/catalogo">Catalogo</option>
+                            <option value="/quem-somos">Quem Somos</option>
+                            <option value="/produtos-e-servicos">Produtos e Servicos</option>
                           </select>
                         </label>
                         <label className="flex flex-col gap-2">

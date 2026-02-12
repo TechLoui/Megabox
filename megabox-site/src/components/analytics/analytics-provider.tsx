@@ -4,8 +4,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { trackEvent } from "@/lib/analytics";
 
-const shouldTrackPath = (pathname: string) =>
-  pathname === "/" || pathname === "/catalogo";
+const TRACKED_PAGES = new Set([
+  "/",
+  "/catalogo",
+  "/quem-somos",
+  "/produtos-e-servicos",
+]);
+
+const shouldTrackPath = (pathname: string) => TRACKED_PAGES.has(pathname);
 
 export function AnalyticsProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
