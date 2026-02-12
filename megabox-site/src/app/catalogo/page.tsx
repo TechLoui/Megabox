@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { IntroOverlay } from "@/components/intro-overlay";
 import { trackEvent } from "@/lib/analytics";
+import { isWebp, pickFallbackCatalogImage, rankCatalogItem } from "@/lib/catalog-images";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 type CatalogItem = {
@@ -21,17 +22,10 @@ type CatalogItem = {
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
-const isWebp = (value: string) => value.toLowerCase().includes(".webp");
-
-const fallbackImageFor = (type?: string) =>
-  type === "servico"
-    ? "/imagens_megabox/empilhadeira.png"
-    : "/imagens_megabox/palete_madeira.png";
-
 const getItemImage = (item: CatalogItem) =>
   item.imageUrls?.find((value) => value && !isWebp(value)) ??
   item.images?.find((value) => value.startsWith("http") && !isWebp(value)) ??
-  fallbackImageFor(item.type);
+  pickFallbackCatalogImage({ type: item.type, name: item.name });
 
 const getItemImages = (item: CatalogItem) => {
   const urls = [
@@ -39,7 +33,7 @@ const getItemImages = (item: CatalogItem) => {
     ...(item.images ?? []).filter((value) => value.startsWith("http")),
   ];
   const unique = Array.from(new Set(urls)).filter((value) => value && !isWebp(value));
-  return unique.length ? unique : [fallbackImageFor(item.type)];
+  return unique.length ? unique : [pickFallbackCatalogImage({ type: item.type, name: item.name })];
 };
 
 const truncate = (text: string, max = 120) => {
@@ -53,7 +47,7 @@ export default function CatalogoPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [showProducts, setShowProducts] = useState(true);
   const [showServices, setShowServices] = useState(true);
-  const [sortMode, setSortMode] = useState<"recent" | "az">("recent");
+  const [sortMode, setSortMode] = useState<"priority" | "recent" | "az">("priority");
   const [selectedItem, setSelectedItem] = useState<CatalogItem | null>(null);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const detailsOpenedAtRef = useRef<number | null>(null);
@@ -118,7 +112,20 @@ export default function CatalogoPage() {
       items.sort((a, b) => a.name.localeCompare(b.name));
       return items;
     }
+
+    if (sortMode === "recent") {
+      items.sort((a, b) => {
+        const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
+        const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
+        return dateB - dateA;
+      });
+      return items;
+    }
+
     items.sort((a, b) => {
+      const rankA = rankCatalogItem(a.name);
+      const rankB = rankCatalogItem(b.name);
+      if (rankA !== rankB) return rankA - rankB;
       const dateA = a.createdAt ? new Date(a.createdAt).getTime() : 0;
       const dateB = b.createdAt ? new Date(b.createdAt).getTime() : 0;
       return dateB - dateA;
@@ -187,7 +194,7 @@ export default function CatalogoPage() {
       <header className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
         <Link href="/" className="flex items-center gap-3">
           <Image
-            src="/imagens_megabox/logo.png"
+            src="/imagens_megabox/logo.svg"
             alt="Grupo Megabox"
             width={48}
             height={48}
@@ -264,6 +271,17 @@ export default function CatalogoPage() {
                 </p>
               </div>
               <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                <button
+                  type="button"
+                  onClick={() => setSortMode("priority")}
+                  className={`rounded-full border px-4 py-2 ${
+                    sortMode === "priority"
+                      ? "border-[#b56a2b] bg-[#b56a2b]/10 text-[#7a4318]"
+                      : "border-[#b56a2b]/20 bg-white text-[#7a4318]"
+                  }`}
+                >
+                  Prioridade
+                </button>
                 <button
                   type="button"
                   onClick={() => setSortMode("recent")}

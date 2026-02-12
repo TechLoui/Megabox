@@ -33,13 +33,13 @@ export default async function QuemSomosPage() {
       },
     },
     {
-      title: "Cobertura nacional",
+      title: "Cobertura nacional 🇧🇷",
       description:
         "Rede de fabricantes e distribuidores homologados para garantir escala, prazo e competitividade em todo o Brasil.",
       media: {
         src: "/imagens_megabox/cobertura-nacional.png",
         alt: "Estrutura de cobertura nacional",
-        label: "Cobertura nacional",
+        label: "Cobertura nacional 🇧🇷",
       },
     },
     {
@@ -105,12 +105,30 @@ export default async function QuemSomosPage() {
             </div>
 
             <div className="mt-8 grid gap-3 rounded-3xl border border-white/15 bg-white/10 p-4 text-white/90 backdrop-blur sm:mt-10 sm:grid-cols-3 sm:gap-4 sm:p-6">
-              {siteContent.stats.items.map((item) => (
-                <div key={item.label} className="text-center">
-                  <p className="text-xl font-semibold sm:text-2xl">{item.value}</p>
-                  <p className="mt-1 text-xs text-white/70 sm:text-sm">{item.label}</p>
-                </div>
-              ))}
+              {siteContent.stats.items.map((item) => {
+                const isEmphasis = item.emphasis === "wood";
+                return (
+                  <div
+                    key={item.label}
+                    className={`rounded-2xl border border-white/15 p-4 text-center shadow-lg shadow-black/10 ${
+                      isEmphasis
+                        ? "bg-gradient-to-br from-[#b56a2b]/40 via-white/10 to-white/5"
+                        : "bg-white/5"
+                    }`}
+                  >
+                    <p
+                      className={`font-display font-semibold tracking-tight text-white ${
+                        isEmphasis ? "text-3xl" : "text-2xl"
+                      }`}
+                    >
+                      {item.value}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-white/70 sm:text-[11px]">
+                      {item.label}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -214,13 +232,13 @@ export default async function QuemSomosPage() {
                 >
                   Ir para cotação
                 </Link>
-                <a
-                  href={marketingWhatsAppWithText(
-                    "Olá! Quero uma cotação (paletes / chapatex / racks). Posso enviar as medidas e fotos?",
-                  )}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex w-full justify-center rounded-full border border-[#730790]/30 bg-white/80 px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#730790] shadow-xl shadow-[#2f173f]/10 transition hover:translate-y-[-1px] hover:border-[#730790] sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
+                  <a
+                    href={marketingWhatsAppWithText(
+                    "Olá! Quero uma cotação (paletes / Chapatex / racks). Posso enviar as medidas e fotos?",
+                    )}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex w-full justify-center rounded-full border border-[#730790]/30 bg-white/80 px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#730790] shadow-xl shadow-[#2f173f]/10 transition hover:translate-y-[-1px] hover:border-[#730790] sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
                 >
                   WhatsApp
                 </a>
@@ -240,7 +258,7 @@ export default async function QuemSomosPage() {
         heroId="quem-somos-hero"
         navItems={marketingNavItems}
         whatsappHref={marketingWhatsAppWithText(
-          "Olá! Quero uma cotação rápida de paletes, racks e chapatex.",
+          "Olá! Quero uma cotação rápida de paletes, racks e Chapatex.",
         )}
       />
     </div>

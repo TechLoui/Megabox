@@ -18,9 +18,9 @@
 
 ## 2. Quem é o Grupo Megabox?
 
-O Grupo Megabox é uma empresa consolidada, focada em **soluções comerciais estratégicas para produtos logísticos**. Atuamos como um apoio fundamental nas negociações e vendas, com abrangência em **todo o território nacional**.
+O **Grupo Megabox** é uma empresa consolidada, focada em **soluções comerciais estratégicas para produtos logísticos**. Atuamos como um apoio fundamental nas negociações e vendas, com abrangência em **todo o território nacional**.
 
-Com escritório comercial estrategicamente situado no Estado de Goiás, o Grupo Megabox oferece suporte completo para empresas de diferentes portes e segmentos. Nossa missão é conectar clientes a um catálogo variado de produtos logísticos, sempre alinhando a oferta à necessidade específica de cada grupo econômico.
+Com escritório comercial estrategicamente situado no Estado de Goiás, o **Grupo Megabox** oferece suporte completo para empresas de diferentes portes e segmentos. Nossa missão é conectar clientes a um catálogo variado de produtos logísticos, sempre alinhando a oferta à necessidade específica de cada grupo econômico.
 
 ## 3. Diferenciais e Compromisso com o Cliente
 

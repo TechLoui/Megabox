@@ -24,7 +24,7 @@ export default async function ProdutosEServicosPage() {
     "Produtos e Serviços";
 
   const whatsappHref = marketingWhatsAppWithText(
-    "Olá! Quero uma cotação de paletes, racks e chapatex. Pode me ajudar?",
+    "Olá! Quero uma cotação de paletes, racks e Chapatex. Pode me ajudar?",
   );
 
   const highlights = [
@@ -39,7 +39,7 @@ export default async function ProdutosEServicosPage() {
         "Resposta rápida com alternativas de produto, prazo e condições para acelerar a tomada de decisão.",
     },
     {
-      title: "Atendimento nacional",
+      title: "Atendimento nacional 🇧🇷",
       description:
         "Operação comercial estruturada para apoiar empresas com unidades em diferentes regiões do Brasil.",
     },
@@ -102,12 +102,30 @@ export default async function ProdutosEServicosPage() {
             </div>
 
             <div className="mt-8 grid gap-3 rounded-3xl border border-white/15 bg-white/10 p-4 text-white/90 backdrop-blur sm:mt-10 sm:grid-cols-3 sm:gap-4 sm:p-6">
-              {siteContent.stats.items.map((item) => (
-                <div key={item.label} className="text-center">
-                  <p className="text-xl font-semibold sm:text-2xl">{item.value}</p>
-                  <p className="mt-1 text-xs text-white/70 sm:text-sm">{item.label}</p>
-                </div>
-              ))}
+              {siteContent.stats.items.map((item) => {
+                const isEmphasis = item.emphasis === "wood";
+                return (
+                  <div
+                    key={item.label}
+                    className={`rounded-2xl border border-white/15 p-4 text-center shadow-lg shadow-black/10 ${
+                      isEmphasis
+                        ? "bg-gradient-to-br from-[#b56a2b]/40 via-white/10 to-white/5"
+                        : "bg-white/5"
+                    }`}
+                  >
+                    <p
+                      className={`font-display font-semibold tracking-tight text-white ${
+                        isEmphasis ? "text-3xl" : "text-2xl"
+                      }`}
+                    >
+                      {item.value}
+                    </p>
+                    <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-white/70 sm:text-[11px]">
+                      {item.label}
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </div>
         </section>

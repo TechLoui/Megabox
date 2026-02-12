@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Reveal } from "@/components/reveal";
+import { isWebp, rankCatalogItem } from "@/lib/catalog-images";
 
 type CatalogItem = {
   id: string;
@@ -15,8 +16,6 @@ type CatalogItem = {
 };
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
-
-const isWebp = (value: string) => value.toLowerCase().includes(".webp");
 
 const getItemImage = (item: CatalogItem) =>
   item.imageUrls?.find((value) => value && !isWebp(value)) ??
@@ -110,14 +109,24 @@ export function CatalogMarqueeSection({
   }, []);
 
   const products = useMemo(
-    () =>
-      items
+    () => {
+      const sorted = items
         .filter((item) => item.type === "produto" && item.status !== "Inativo" && item.name)
+        .slice()
+        .sort((a, b) => {
+          const rankA = rankCatalogItem(a.name);
+          const rankB = rankCatalogItem(b.name);
+          if (rankA !== rankB) return rankA - rankB;
+          return a.name.localeCompare(b.name, "pt-BR");
+        });
+
+      return sorted
         .map((item) => {
           const image = getItemImage(item);
           return image ? { name: item.name, image } : null;
         })
-        .filter(Boolean) as MarqueeCard[],
+        .filter(Boolean) as MarqueeCard[];
+    },
     [items],
   );
 

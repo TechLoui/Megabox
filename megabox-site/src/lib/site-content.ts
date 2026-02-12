@@ -14,7 +14,7 @@
     supportingText:
       "A confiança dos nossos clientes e a consistência operacional do Grupo Megabox nos permitiram alcançar marcos relevantes no fornecimento de paletes, chapatex e estruturas industriais. Cada entrega reforça nosso compromisso com qualidade, agilidade e relacionamento de longo prazo.",
     items: [
-      { value: "+5 anos", label: "De Experiência no Mercado" },
+      { value: "+5 anos", label: "De Experiência no Mercado", emphasis: "wood" },
       { value: "+8 milhões", label: "De produtos logísticos entregues" },
       { value: "+400 unidades", label: "Distribuídas em todo o Brasil" },
     ],
@@ -39,7 +39,7 @@
           "Pronto para o Mundo: Paletes Fumigados (ISPM 15) para exportação.",
           "Versatilidade Operacional: Padrões PBR, Europalete e estruturas de quatro entradas.",
         ],
-        image: "/imagens_megabox/palete_madeira.png",
+        image: "/imagens_megabox/paletes-madeira.png",
       },
       {
         id: "plastico",

@@ -465,13 +465,13 @@ export default function HeatmapViewerPage() {
     <div className="mesh-bg min-h-screen">
       <header className="mx-auto flex w-full max-w-[1400px] items-center justify-between gap-6 px-6 py-6">
         <Link href="/painel/vendedor" className="flex items-center gap-3">
-          <Image
-            src="/imagens_megabox/logo.png"
-            alt="Grupo Megabox"
-            width={48}
-            height={48}
-            className="h-12 w-12"
-          />
+            <Image
+              src="/imagens_megabox/logo.svg"
+              alt="Grupo Megabox"
+              width={48}
+              height={48}
+              className="h-12 w-12"
+            />
           <div className="text-left">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
               Visualizador

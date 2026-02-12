@@ -18,22 +18,22 @@ type CatalogExplorerProps = {
 };
 
 const categoryImages: Record<string, string> = {
-  Paletes: "/imagens_megabox/palete_madeira.png",
+  Paletes: "/imagens_megabox/paletes-madeira.png",
   "Embalagens e Proteção": "/imagens_megabox/chapatex.png",
-  Armazenagem: "/imagens_megabox/palete_madeira.png",
+  Armazenagem: "/imagens_megabox/paletes-madeira.png",
   "Serviços e Equipamentos": "/imagens_megabox/empilhadeira.png",
 };
 
 const productImages: Record<string, string> = {
   "Palete de madeira (Novos, usados e seminovos)":
-    "/imagens_megabox/palete_madeira.png",
+    "/imagens_megabox/paletes-madeira.png",
   "Chapatex (Novas, usadas e seminovas)": "/imagens_megabox/chapatex.png",
-  "Palete de plástico": "/imagens_megabox/palete_madeira.png",
-  "Palete de Metal": "/imagens_megabox/palete_madeira.png",
-  "Porta Palete": "/imagens_megabox/palete_madeira.png",
-  "Rack Metálico": "/imagens_megabox/palete_madeira.png",
-  "Rack Aramado": "/imagens_megabox/palete_madeira.png",
-  "Gaiola Aramada": "/imagens_megabox/palete_madeira.png",
+  "Palete de plástico": "/imagens_megabox/estrado_plastico.jpeg",
+  "Palete de Metal": "/imagens_megabox/palete_metal.png",
+  "Porta Palete": "/imagens_megabox/solucoes-completas.png",
+  "Rack Metálico": "/imagens_megabox/solucoes-completas.png",
+  "Rack Aramado": "/imagens_megabox/solucoes-completas.png",
+  "Gaiola Aramada": "/imagens_megabox/solucoes-completas.png",
   "Serviços (Reforma de paletes + Compra de paletes)":
     "/imagens_megabox/empilhadeira.png",
   "Reforma de paletes": "/imagens_megabox/empilhadeira.png",

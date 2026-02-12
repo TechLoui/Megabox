@@ -3026,7 +3026,7 @@ export default function AdminPanelPage() {
         <div className="flex w-full items-center justify-between gap-3 sm:w-auto">
           <Link href="/" className="flex items-center gap-3">
             <Image
-              src="/imagens_megabox/logo.png"
+              src="/imagens_megabox/logo.svg"
               alt="Grupo Megabox"
               width={48}
               height={48}
@@ -5047,7 +5047,7 @@ export default function AdminPanelPage() {
                     >
                       <div className="relative h-40 w-full bg-[#f4f0f8]">
                         <Image
-                          src={imageUrl || "/imagens_megabox/palete_madeira.png"}
+                          src={imageUrl || "/imagens_megabox/paletes-madeira.png"}
                           alt={item.name}
                           fill
                           className="object-cover"

@@ -6,7 +6,9 @@ import { FloatingActions } from "@/components/floating-actions";
 import { IntroOverlay } from "@/components/intro-overlay";
 import { MegaboxBrand } from "@/components/megabox-brand";
 import { QuoteForm } from "@/components/quote-form";
+import { RotatingImage } from "@/components/rotating-image";
 import { Reveal } from "@/components/reveal";
+import { isWebp, pickFallbackCatalogImage, rankCatalogItem } from "@/lib/catalog-images";
 import { siteContent } from "@/lib/site-content";
 import {
   marketingNavItems,
@@ -43,13 +45,6 @@ type CatalogItem = {
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
-const isWebp = (value: string) => value.toLowerCase().includes(".webp");
-
-const fallbackImageFor = (type?: string) =>
-  type === "servico"
-    ? "/imagens_megabox/empilhadeira.png"
-    : "/imagens_megabox/palete_madeira.png";
-
 const formatCurrency = (value?: number) => {
   if (!Number.isFinite(value)) return null;
   return value?.toLocaleString("pt-BR", {
@@ -61,13 +56,48 @@ const formatCurrency = (value?: number) => {
 const getItemImage = (item: CatalogItem) =>
   item.imageUrls?.find((value) => value && !isWebp(value)) ??
   item.images?.find((value) => value.startsWith("http") && !isWebp(value)) ??
-  fallbackImageFor(item.type);
+  pickFallbackCatalogImage({ type: item.type, name: item.name });
 
 const buildHighlights = (item: CatalogItem) => {
   const highlights: string[] = [];
   const formattedPrice = formatCurrency(item.price);
   if (formattedPrice) highlights.push(`Preco: ${formattedPrice}`);
   return highlights.slice(0, 3);
+};
+
+const renderHeroTitle = (value: string) => {
+  const title = value.trim();
+  if (!title) return null;
+
+  const highlightPallets = (chunk: string) => {
+    const match = chunk.match(/^\s*(Paletes)\b(.*)$/i);
+    if (!match) return chunk;
+    const rest = match[2] ?? "";
+    return (
+      <>
+        <span className="text-[#fbd6aa]">{match[1]}</span>
+        {rest}
+      </>
+    );
+  };
+
+  const brazilMatch = title.match(/^(.*?)(Todo o Brasil)(.*)$/i);
+  if (!brazilMatch) return highlightPallets(title);
+
+  const before = brazilMatch[1] ?? "";
+  const brazilText = brazilMatch[2] ?? "Todo o Brasil";
+  const after = brazilMatch[3] ?? "";
+
+  return (
+    <>
+      {highlightPallets(before)}
+      <span className="inline-flex items-center gap-2 rounded-full bg-[#b56a2b]/35 px-3 py-1 text-sm font-semibold tracking-wide text-white shadow-lg shadow-black/20 md:text-base">
+        {brazilText}
+        <span aria-hidden="true">🇧🇷</span>
+      </span>
+      {after}
+    </>
+  );
 };
 
 type HomeClientProps = {
@@ -117,10 +147,18 @@ export default function HomeClient({
   }, []);
 
   const products = useMemo(
-    () =>
-      catalogItems.filter(
-        (item) => item.type === "produto" && item.status !== "Inativo"
-      ),
+    () => {
+      const items = catalogItems.filter(
+        (item) => item.type === "produto" && item.status !== "Inativo" && item.name,
+      );
+      items.sort((a, b) => {
+        const rankA = rankCatalogItem(a.name);
+        const rankB = rankCatalogItem(b.name);
+        if (rankA !== rankB) return rankA - rankB;
+        return a.name.localeCompare(b.name, "pt-BR");
+      });
+      return items;
+    },
     [catalogItems]
   );
   const services = useMemo(
@@ -213,9 +251,9 @@ export default function HomeClient({
     (catalogLoaded
       ? "Adicione descricoes detalhadas para destacar seus produtos."
       : "Buscando produtos cadastrados...");
-  const featuredImage = featuredItem ? getItemImage(featuredItem) : "/imagens_megabox/palete_madeira.png";
+  const featuredImage = featuredItem ? getItemImage(featuredItem) : "/imagens_megabox/paletes-madeira.png";
   const whatsappQuoteHref = marketingWhatsAppWithText(
-    "Olá! Quero uma cotação rápida de paletes, racks e chapatex.",
+    "Olá! Quero uma cotação rápida de paletes, racks e Chapatex.",
   );
   const whatsappSpecialistHref = marketingWhatsAppWithText(
     "Olá! Quero falar com um especialista Megabox.",
@@ -311,9 +349,9 @@ export default function HomeClient({
                 <Reveal delay={100}>
                   <h1 className="font-display text-4xl leading-tight text-white md:text-5xl lg:text-6xl">
                     <span className="block sm:hidden">
-                      {heroTitleMobile ?? heroTitle}
+                      {renderHeroTitle(heroTitleMobile ?? heroTitle)}
                     </span>
-                    <span className="hidden sm:block">{heroTitle}</span>
+                    <span className="hidden sm:block">{renderHeroTitle(heroTitle)}</span>
                   </h1>
                 </Reveal>
                 <Reveal delay={200}>
@@ -345,14 +383,32 @@ export default function HomeClient({
               </Reveal>
               <Reveal
                 delay={350}
-                className="mx-auto hidden max-w-3xl gap-6 rounded-none border border-white/20 bg-white/10 p-6 backdrop-blur sm:rounded-xl md:grid md:grid-cols-3 lg:rounded-3xl"
+                className="mx-auto hidden max-w-3xl gap-3 rounded-none border border-white/15 bg-white/10 p-4 backdrop-blur sm:gap-4 sm:rounded-xl sm:p-5 md:grid md:grid-cols-3 lg:rounded-3xl"
               >
-                  {siteContent.stats.items.map((item) => (
-                    <div key={item.label} className="space-y-1">
-                      <p className="text-2xl font-semibold">{item.value}</p>
-                      <p className="text-sm text-white/70">{item.label}</p>
+                {siteContent.stats.items.map((item) => {
+                  const isEmphasis = item.emphasis === "wood";
+                  return (
+                    <div
+                      key={item.label}
+                      className={`rounded-2xl border border-white/15 p-4 shadow-lg shadow-black/10 ${
+                        isEmphasis
+                          ? "bg-gradient-to-br from-[#b56a2b]/40 via-white/10 to-white/5"
+                          : "bg-white/5"
+                      }`}
+                    >
+                      <p
+                        className={`font-display font-semibold tracking-tight text-white ${
+                          isEmphasis ? "text-3xl" : "text-2xl"
+                        }`}
+                      >
+                        {item.value}
+                      </p>
+                      <p className="mt-1 text-xs font-semibold uppercase tracking-[0.18em] text-white/70">
+                        {item.label}
+                      </p>
                     </div>
-                  ))}
+                  );
+                })}
               </Reveal>
             </div>
           </div>
@@ -395,16 +451,16 @@ export default function HomeClient({
                 <p className="mx-auto max-w-xl whitespace-pre-line text-sm text-[#5f5668] md:text-base lg:mx-0">
                   {siteContent.contact.supportingText}
                 </p>
-                <div className="rounded-[28px] border border-white/60 bg-white/80 p-6 text-sm text-[#5a5164] shadow-xl shadow-[#2f173f]/10">
+                <div className="rounded-[28px] border border-[#b56a2b]/20 bg-[#fff4e7]/70 p-6 text-sm text-[#3b3443] shadow-xl shadow-[#2f173f]/10">
                   <p className="font-semibold text-[#2d2436]">
                     {siteContent.finalCta.title}
                   </p>
                   <p className="mt-2">{siteContent.finalCta.text}</p>
                   {siteContent.finalCta.highlights?.length ? (
-                    <ul className="mt-4 space-y-2 text-sm text-[#5f5668]">
+                    <ul className="mt-4 space-y-2 text-sm text-[#3b3443]">
                       {siteContent.finalCta.highlights.map((highlight) => (
                         <li key={highlight} className="flex items-start gap-2">
-                          <span className="mt-0.5 text-[#730790]">✓</span>
+                          <span className="mt-0.5 text-[#1fb66b]">✓</span>
                           <span>{highlight}</span>
                         </li>
                       ))}
@@ -415,6 +471,24 @@ export default function HomeClient({
             </Reveal>
             <Reveal delay={150}>
               <div className="mx-auto w-full max-w-[520px] rounded-[32px] border border-white/60 bg-white/90 p-6 shadow-xl shadow-[#2f173f]/10 sm:p-8">
+                <div className="relative mb-6 overflow-hidden rounded-3xl border border-[#b56a2b]/15 bg-white/80 shadow-inner shadow-[#2f173f]/5">
+                  <div className="relative aspect-[16/10] w-full">
+                    <Image
+                      src="/imagens_megabox/atendimento.png"
+                      alt="Atendimento Megabox"
+                      fill
+                      sizes="(max-width: 1024px) 92vw, 520px"
+                      className="object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/15 to-black/5" />
+                  </div>
+                  <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-full bg-black/45 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.25em] text-white backdrop-blur">
+                    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-white/10">
+                      <span className="h-3 w-3 rounded-sm bg-[#fbd6aa]" aria-hidden="true" />
+                    </span>
+                    Atendimento Megabox
+                  </div>
+                </div>
                 <h3 className="font-display text-2xl text-[#1d1824] text-center lg:text-left">
                   {siteContent.contact.formTitle}
                 </h3>
@@ -613,6 +687,79 @@ export default function HomeClient({
 
         </section>
 
+        <section id="o-que-e-palete" className="pb-14 md:pb-16">
+          <div className="mx-auto max-w-6xl px-6">
+            <Reveal>
+              <div className="grid gap-8 rounded-[36px] border border-white/70 bg-white/85 p-6 shadow-xl shadow-[#2f173f]/10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:p-10">
+                <div className="relative overflow-hidden rounded-[28px] border border-[#b56a2b]/15 bg-gradient-to-br from-[#fff4e7] via-white/70 to-white p-4 shadow-inner shadow-[#2f173f]/5">
+                  <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[20px]">
+                    <RotatingImage
+                      items={[
+                        {
+                          src: "/imagens_megabox/paletes-madeira.png",
+                          alt: "Palete de madeira 3D",
+                        },
+                        {
+                          src: "/imagens_megabox/palete_metal.png",
+                          alt: "Palete de metal 3D",
+                        },
+                        {
+                          src: "/imagens_megabox/estrado_plastico.jpeg",
+                          alt: "Palete de plástico",
+                        },
+                      ]}
+                      intervalMs={3600}
+                      transitionMs={650}
+                      sizes="(max-width: 1024px) 92vw, 460px"
+                      className="object-contain"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-4 text-center lg:text-left">
+                  <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#b56a2b]">
+                    Guia rápido
+                  </span>
+                  <h2 className="font-display text-3xl text-[#1d1824] md:text-4xl">
+                    O que é um palete?
+                  </h2>
+                  <p className="mx-auto max-w-2xl text-sm text-[#5a5263] md:text-base lg:mx-0">
+                    Um <span className="font-semibold text-[#2b2334]">palete</span> é uma plataforma que padroniza e
+                    facilita a <span className="font-semibold text-[#2b2334]">movimentação</span> e o{" "}
+                    <span className="font-semibold text-[#2b2334]">armazenamento</span> de cargas com empilhadeira ou
+                    paleteira, reduzindo avarias e acelerando carga e descarga.
+                  </p>
+                  <ul className="mx-auto mt-4 max-w-2xl space-y-2 text-sm text-[#4f475b] lg:mx-0 md:text-base">
+                    <li className="flex items-start gap-3">
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#1fb66b]" aria-hidden="true" />
+                      <span>
+                        <span className="font-semibold text-[#2b2334]">Organiza o estoque</span> e melhora o
+                        aproveitamento do espaço em racks e porta-paletes.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#1fb66b]" aria-hidden="true" />
+                      <span>
+                        <span className="font-semibold text-[#2b2334]">Aumenta a produtividade</span> na separação,
+                        movimentação interna e expedição.
+                      </span>
+                    </li>
+                    <li className="flex items-start gap-3">
+                      <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#1fb66b]" aria-hidden="true" />
+                      <span>
+                        Pode ser de <span className="font-semibold text-[#2b2334]">madeira</span>,{" "}
+                        <span className="font-semibold text-[#2b2334]">plástico</span> ou{" "}
+                        <span className="font-semibold text-[#2b2334]">metal</span>, conforme higiene, capacidade de
+                        carga e aplicação.
+                      </span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
         <section id="numeros" className="py-14 md:py-16">
           <div className="mx-auto max-w-6xl px-6">
             <Reveal>
@@ -629,16 +776,29 @@ export default function HomeClient({
               </div>
             </Reveal>
             <div className="grid gap-6 md:grid-cols-3">
-              {siteContent.stats.items.map((item, index) => (
-                <Reveal key={item.label} delay={100 * index}>
-                  <div className="glass-card rounded-3xl p-6">
-                    <p className="text-3xl font-semibold text-[#730790]">
-                      {item.value}
-                    </p>
-                    <p className="mt-2 text-sm text-[#4c4457]">{item.label}</p>
-                  </div>
-                </Reveal>
-              ))}
+              {siteContent.stats.items.map((item, index) => {
+                const isEmphasis = item.emphasis === "wood";
+                return (
+                  <Reveal key={item.label} delay={100 * index}>
+                    <div
+                      className={`rounded-3xl p-6 shadow-lg shadow-[#2f173f]/10 ${
+                        isEmphasis
+                          ? "border border-[#b56a2b]/25 bg-gradient-to-br from-[#fff4e7] via-white/85 to-white"
+                          : "glass-card"
+                      }`}
+                    >
+                      <p
+                        className={`font-display text-3xl font-semibold tracking-tight ${
+                          isEmphasis ? "text-[#7a4318]" : "text-[#730790]"
+                        }`}
+                      >
+                        {item.value}
+                      </p>
+                      <p className="mt-2 text-sm text-[#4c4457]">{item.label}</p>
+                    </div>
+                  </Reveal>
+                );
+              })}
             </div>
           </div>
         </section>
@@ -711,29 +871,29 @@ export default function HomeClient({
             </Reveal>
             <div className="grid gap-8 lg:grid-cols-[1fr_1.1fr]">
               <Reveal>
-                <div className="grid gap-4 rounded-[28px] border border-white/60 bg-white/90 p-6 shadow-xl shadow-[#2f173f]/10">
+                <div className="grid gap-4 rounded-[28px] border border-[#b56a2b]/20 bg-[#fff4e7]/70 p-6 shadow-xl shadow-[#2f173f]/10">
                   {siteContent.contact.channels.map((channel) => (
                     <div
                       key={channel.label}
-                      className="flex items-center justify-between gap-4 border-b border-[#f1ecf6] pb-3 text-sm text-[#4f475b] last:border-b-0 last:pb-0"
+                      className="flex items-center justify-between gap-4 border-b border-[#b56a2b]/10 pb-3 text-sm text-[#3b3443] last:border-b-0 last:pb-0"
                     >
                       <span className="font-semibold text-[#2b2334]">
                         {channel.label}
                       </span>
-                      <span>{channel.value}</span>
+                      <span className="font-semibold text-[#7a4318]">{channel.value}</span>
                     </div>
                   ))}
                 </div>
               </Reveal>
               <Reveal delay={150}>
-                <div className="rounded-[28px] border border-white/60 bg-white/90 p-6 shadow-xl shadow-[#2f173f]/10">
+                <div className="rounded-[28px] border border-[#b56a2b]/20 bg-[#fff4e7]/70 p-6 shadow-xl shadow-[#2f173f]/10">
                   <h3 className="font-display text-2xl text-[#1d1824] text-center lg:text-left">
                     {siteContent.contact.locationTitle}
                   </h3>
-                  <p className="mt-3 whitespace-pre-line text-sm text-[#5f5668] text-center lg:text-left">
+                  <p className="mt-3 whitespace-pre-line text-sm text-[#3b3443] text-center lg:text-left">
                     {siteContent.contact.address}
                   </p>
-                  <div className="mt-6 overflow-hidden rounded-2xl border border-[#730790]/10 bg-white/80">
+                  <div className="mt-6 overflow-hidden rounded-2xl border border-[#b56a2b]/15 bg-white/80">
                     <iframe
                       title="Mapa Grupo Megabox"
                       src="https://www.google.com/maps?q=-16.294460090667748,-48.959300733064005&z=16&output=embed"
@@ -747,7 +907,7 @@ export default function HomeClient({
                       href="https://maps.app.goo.gl/xZiB1nr2wN8PmXn2A"
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex rounded-full border border-[#730790]/30 bg-white/90 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
+                      className="inline-flex rounded-full border border-[#b56a2b]/30 bg-white/90 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#7a4318] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#b56a2b]"
                     >
                       Abrir no Google Maps
                     </a>
@@ -760,24 +920,29 @@ export default function HomeClient({
       </main>
 
 
-      <footer className="border-t border-white/60 bg-white/90 py-10">
+      <footer className="relative overflow-hidden border-t border-white/10 bg-gradient-to-br from-[#7a4318] via-[#8b5a2b] to-[#2a1a14] py-10 text-white">
+        <div className="pointer-events-none absolute inset-0 opacity-50">
+          <div className="absolute -left-24 -top-24 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
+          <div className="absolute -bottom-24 -right-24 h-72 w-72 rounded-full bg-[#730790]/15 blur-3xl" />
+        </div>
         <div className="mx-auto flex max-w-6xl flex-col gap-6 px-6 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex items-center gap-4">
+          <div className="relative flex items-center gap-4">
             <MegaboxBrand
               href="/#home"
               size="sm"
+              variant="inverse"
               tagline={<span className="hidden sm:block">Soluções logísticas</span>}
             />
             <div>
-              <p className="text-sm font-semibold text-[#2d2436]">
+              <p className="text-sm font-semibold text-white">
                 {siteContent.contact.footer.slogan}
               </p>
-              <p className="text-xs text-[#6a6275]">
+              <p className="text-xs text-white/80">
                 {siteContent.contact.footer.legal}
               </p>
             </div>
           </div>
-          <div className="flex flex-wrap gap-4 text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+          <div className="relative flex flex-wrap gap-4 text-xs font-semibold uppercase tracking-[0.2em] text-white/80">
             {siteContent.contact.footer.links.map((link) => (
               <a
                 key={link}
@@ -786,7 +951,7 @@ export default function HomeClient({
                   .replace(" ", "-")
                   .normalize("NFD")
                   .replace(/[\u0300-\u036f]/g, "")}`}
-                className="transition hover:text-[#730790]"
+                className="transition hover:text-white"
               >
                 {link}
               </a>

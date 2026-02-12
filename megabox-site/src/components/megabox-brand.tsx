@@ -19,7 +19,7 @@ const sizeMap = {
 function MegaboxMark({ size }: { size: number }) {
   return (
     <Image
-      src="/imagens_megabox/logo.png"
+      src="/imagens_megabox/logo.svg"
       alt="Logo Grupo Megabox"
       width={size}
       height={size}

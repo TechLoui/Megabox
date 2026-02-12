@@ -173,7 +173,7 @@ export default function ClientRegisterForm() {
       <header className="relative z-10 mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-6">
         <Link href="/" className="flex items-center gap-3">
           <Image
-            src="/imagens_megabox/logo.png"
+            src="/imagens_megabox/logo.svg"
             alt="Grupo Megabox"
             width={48}
             height={48}
@@ -195,7 +195,7 @@ export default function ClientRegisterForm() {
             <div className="flex flex-col items-center gap-6 text-center lg:items-start lg:text-left">
               <div className="rounded-full border border-white/70 bg-white/90 p-3 shadow-lg shadow-[#2f173f]/15">
                 <Image
-                  src="/imagens_megabox/logo.png"
+                  src="/imagens_megabox/logo.svg"
                   alt="Grupo Megabox"
                   width={72}
                   height={72}

@@ -446,7 +446,7 @@ export default function ClientPanelPage() {
       <header className="mx-auto hidden w-full max-w-6xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 md:flex">
         <Link href="/" className="flex items-center gap-3">
           <Image
-            src="/imagens_megabox/logo.png"
+            src="/imagens_megabox/logo.svg"
             alt="Grupo Megabox"
             width={48}
             height={48}

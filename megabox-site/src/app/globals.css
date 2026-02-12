@@ -1,12 +1,15 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f7f6fb;
+  --background: #fffdf9;
   --foreground: #191820;
   --megabox-purple: #730790;
   --megabox-purple-dark: #4b045f;
   --megabox-purple-soft: #8c1aa6;
-  --megabox-gray: #f1f0f5;
+  --megabox-wood: #b56a2b;
+  --megabox-wood-dark: #7a4318;
+  --megabox-cream: #fff4e7;
+  --megabox-gray: #f3f1f6;
   --megabox-gray-dark: #252430;
   --megabox-muted: #6f6c7a;
 }
@@ -103,14 +106,16 @@ body {
 }
 
 .mesh-bg {
-  background: radial-gradient(circle at 50% 35%, rgba(115, 7, 144, 0.12), transparent 55%),
-    radial-gradient(circle at 80% 65%, rgba(115, 7, 144, 0.08), transparent 45%),
-    linear-gradient(180deg, #ffffff 0%, #f3f1f7 100%);
+  background: radial-gradient(circle at 14% 18%, rgba(181, 106, 43, 0.18), transparent 58%),
+    radial-gradient(circle at 62% 16%, rgba(115, 7, 144, 0.1), transparent 55%),
+    radial-gradient(circle at 86% 62%, rgba(31, 182, 107, 0.06), transparent 55%),
+    linear-gradient(180deg, #fffdf9 0%, #f2eff6 100%);
 }
 
 :root[data-theme="dark"] .mesh-bg {
-  background: radial-gradient(circle at 50% 35%, rgba(115, 7, 144, 0.2), transparent 55%),
-    radial-gradient(circle at 80% 65%, rgba(115, 7, 144, 0.15), transparent 45%),
+  background: radial-gradient(circle at 14% 18%, rgba(181, 106, 43, 0.25), transparent 58%),
+    radial-gradient(circle at 62% 16%, rgba(115, 7, 144, 0.25), transparent 55%),
+    radial-gradient(circle at 86% 62%, rgba(31, 182, 107, 0.1), transparent 55%),
     linear-gradient(180deg, #140e1b 0%, #1a1222 100%);
 }
 
@@ -150,7 +155,7 @@ body {
 
 .glass-card {
   background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(115, 7, 144, 0.1);
+  border: 1px solid rgba(181, 106, 43, 0.16);
   box-shadow: 0 32px 60px -40px rgba(43, 17, 58, 0.6);
 }
 
