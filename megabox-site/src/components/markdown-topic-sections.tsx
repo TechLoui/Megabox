@@ -1,10 +1,20 @@
 import Image from "next/image";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import { RotatingImage, type RotatingImageItem } from "@/components/rotating-image";
 
 type SectionMedia = {
   src?: string;
   alt?: string;
   label?: string;
+  rotate?: {
+    items: Array<{
+      src: string;
+      alt?: string;
+      label?: string;
+    }>;
+    intervalMs?: number;
+    transitionMs?: number;
+  };
 };
 
 type MarkdownSection = {
@@ -83,17 +93,10 @@ export function MarkdownTopicSections({
         const reversed = interleaved && index % 2 === 1;
 
         const gridClass = reversed
-          ? "lg:grid-cols-[380px_minmax(0,1fr)]"
-          : "lg:grid-cols-[minmax(0,1fr)_380px]";
+          ? "lg:grid-cols-[440px_minmax(0,1fr)]"
+          : "lg:grid-cols-[minmax(0,1fr)_440px]";
         const textOrderClass = reversed ? "lg:order-2" : "lg:order-1";
         const mediaOrderClass = reversed ? "lg:order-1" : "lg:order-2";
-
-        const imageHeightClass =
-          index % 3 === 0
-            ? "lg:h-[330px]"
-            : index % 3 === 1
-              ? "lg:h-[360px]"
-              : "lg:h-[320px]";
 
         return (
           <section key={`${id}-${index}`} id={id} className="scroll-mt-28">
@@ -120,14 +123,35 @@ export function MarkdownTopicSections({
               <div
                 className={`relative overflow-hidden rounded-[28px] border border-white/60 bg-white/70 shadow-xl shadow-[#2f173f]/10 ${mediaOrderClass}`}
               >
-                {mediaItem?.src ? (
+                {mediaItem?.rotate?.items?.length ? (
                   <>
-                    <div className={`relative h-[210px] w-full sm:h-[240px] md:h-[280px] ${imageHeightClass}`}>
+                    <div className="relative aspect-[3/2] w-full">
+                      <RotatingImage
+                        items={mediaItem.rotate.items.map(
+                          (item): RotatingImageItem => ({
+                            src: item.src,
+                            alt: item.alt ?? mediaItem.alt ?? "Imagem ilustrativa",
+                            label: item.label,
+                          }),
+                        )}
+                        intervalMs={mediaItem.rotate.intervalMs}
+                        transitionMs={mediaItem.rotate.transitionMs}
+                        sizes="(max-width: 1024px) 100vw, 440px"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/15" />
+                    </div>
+                    <div className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full bg-black/45 px-4 py-2 text-center text-[9px] font-semibold uppercase leading-tight tracking-[0.2em] text-white backdrop-blur sm:text-[10px] sm:tracking-[0.25em]">
+                      {mediaItem.label ?? "Campo para foto"}
+                    </div>
+                  </>
+                ) : mediaItem?.src ? (
+                  <>
+                    <div className="relative aspect-[3/2] w-full">
                       <Image
                         src={mediaItem.src}
                         alt={mediaItem.alt ?? "Imagem ilustrativa"}
                         fill
-                        sizes="(max-width: 1024px) 100vw, 380px"
+                        sizes="(max-width: 1024px) 100vw, 440px"
                         className="object-cover"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/15" />
@@ -137,7 +161,7 @@ export function MarkdownTopicSections({
                     </div>
                   </>
                 ) : (
-                  <div className="flex h-[210px] items-center justify-center p-6 text-center text-sm text-[#5f5668] sm:h-[240px] md:h-[260px] lg:h-[320px]">
+                  <div className="flex aspect-[3/2] items-center justify-center p-6 text-center text-sm text-[#5f5668]">
                     Campo para foto (substituir por imagem real)
                   </div>
                 )}

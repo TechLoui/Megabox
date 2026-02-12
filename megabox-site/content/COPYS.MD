@@ -62,9 +62,7 @@ Oferecemos aos nossos clientes fabricantes e distribuidores um relacionamento de
 
 **Título:** Nosso Catálogo Completo de Soluções Logísticas
 
-## 2. Categorias Principais (Navegação)
-
-**Título da Seção:** Produtos para Otimizar Sua Logística
+## 2. Produtos para Otimizar Sua Logística
 
 | Categoria | Produtos |
 | :--- | :--- |
@@ -73,11 +71,9 @@ Oferecemos aos nossos clientes fabricantes e distribuidores um relacionamento de
 | **Armazenagem** | Estrado de Plástico |
 | **Serviços e Equipamentos** | Paleteira, Empilhadeira, Reforma e Locação de Paletes, Compra de Sucatas |
 
-## 3. Detalhe da Categoria: Paletes de Madeira
+## 3. Paletes de Madeira: A Base Sustentável e Versátil da Sua Logística
 
-**Título da Seção:** Paletes de Madeira: A Base Sustentável e Versátil da Sua Logística
-
-**Texto de Introdução:** O Palete de Madeira é a escolha preferida do mercado por sua resistência, versatilidade e excelente custo-benefício. No Grupo Megabox, oferecemos a solução ideal para cada necessidade, garantindo que sua operação nunca pare.
+O Palete de Madeira é a escolha preferida do mercado por sua resistência, versatilidade e excelente custo-benefício. No Grupo Megabox, oferecemos a solução ideal para cada necessidade, garantindo que sua operação nunca pare.
 
 ### 3.1. Filtros e Especificações Técnicas
 
@@ -97,9 +93,7 @@ Esta estrutura deve ser usada para criar filtros e fichas técnicas detalhadas p
 *   **Sustentabilidade:** "Todas as nossas madeiras são legalizadas e sustentáveis, em conformidade com as normas ambientais (IBAMA)."
 *   **Exportação:** "Para exportação, o tratamento **Fumigado / Tratado (fitossanitário)** é obrigatório, seguindo as normas internacionais **ISPM 15**. Oferecemos paletes já tratados e certificados."
 
-## 4. Detalhe dos Serviços Adicionais
-
-**Título da Seção:** Soluções Completas para a Movimentação de Cargas
+## 4. Soluções Completas para a Movimentação de Cargas
 
 | Serviço / Produto | Descrição |
 | :--- | :--- |

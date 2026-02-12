@@ -134,18 +134,18 @@ export default async function QuemSomosPage() {
               {pillars.map((pillar, index) => {
                 const reversed = index % 2 === 1;
                 return (
-                  <article
-                    key={pillar.title}
-                    className={`group overflow-hidden rounded-[32px] border border-white/60 bg-white/90 shadow-xl shadow-[#2f173f]/10 lg:flex ${
-                      reversed ? "lg:flex-row-reverse" : ""
-                    }`}
-                  >
-                    <div className="relative h-[240px] w-full lg:h-[420px] lg:w-[420px]">
+                    <article
+                      key={pillar.title}
+                      className={`group overflow-hidden rounded-[32px] border border-white/60 bg-white/90 shadow-xl shadow-[#2f173f]/10 lg:flex ${
+                        reversed ? "lg:flex-row-reverse" : ""
+                      }`}
+                    >
+                    <div className="relative aspect-[3/2] w-full lg:w-[520px] lg:shrink-0">
                       <Image
                         src={pillar.media.src}
                         alt={pillar.media.alt}
                         fill
-                        sizes="(max-width: 1024px) 100vw, 420px"
+                        sizes="(max-width: 1024px) 100vw, 520px"
                         className="object-cover transition duration-500 group-hover:scale-[1.03]"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-black/10" />

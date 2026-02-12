@@ -5,7 +5,7 @@ import { CatalogMarqueeSection } from "@/components/catalog-marquee-section";
 import { FloatingActions } from "@/components/floating-actions";
 import { MarketingHeader } from "@/components/marketing-header";
 import { MarkdownTopicSections } from "@/components/markdown-topic-sections";
-import { PhotoMosaic } from "@/components/photo-mosaic";
+import { RotatingPhotoMosaic } from "@/components/rotating-photo-mosaic";
 import { parseCopysBoldKeyValue, readCopysTopLevelSection } from "@/lib/copys.server";
 import { marketingNavItems, marketingWhatsAppWithText } from "@/lib/marketing-nav";
 import { siteContent } from "@/lib/site-content";
@@ -44,6 +44,51 @@ export default async function ProdutosEServicosPage() {
         "Operação comercial estruturada para apoiar empresas com unidades em diferentes regiões do Brasil.",
     },
   ];
+
+  const organizationMosaicPool = [
+    {
+      src: "/imagens_megabox/palete_metal.webp",
+      alt: "Paletes e estruturas metálicas para armazenagem",
+      label: "Armazenagem",
+      kind: "product",
+    },
+    {
+      src: "/imagens_megabox/palete_plastico.webp",
+      alt: "Paletes de plástico para operações industriais",
+      label: "Paletes",
+      kind: "product",
+    },
+    {
+      src: "/imagens_megabox/chapatex.webp",
+      alt: "Chapatex e materiais de proteção de carga",
+      label: "Proteção de carga",
+      kind: "product",
+    },
+    {
+      src: "/imagens_megabox/film_stretch.webp",
+      alt: "Filme stretch para proteção e amarração",
+      label: "Embalagens",
+      kind: "product",
+    },
+    {
+      src: "/imagens_megabox/estrado_plastico.jpeg",
+      alt: "Estrados plásticos para armazenagem",
+      label: "Estrados",
+      kind: "product",
+    },
+    {
+      src: "/imagens_megabox/paleteira.webp",
+      alt: "Paleteira para movimentação de carga",
+      label: "Paleteira",
+      kind: "service",
+    },
+    {
+      src: "/imagens_megabox/empilhadeira.png",
+      alt: "Empilhadeira para movimentação de carga",
+      label: "Empilhadeira",
+      kind: "service",
+    },
+  ] as const;
 
   return (
     <div className="mesh-bg text-[#1a1822]">
@@ -115,26 +160,10 @@ export default async function ProdutosEServicosPage() {
         <CatalogMarqueeSection title={siteContent.otherProducts.title} description={siteContent.otherProducts.description} />
 
         <section className="pb-10 sm:pb-12 md:pb-14">
-          <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:gap-8 sm:px-6 lg:grid-cols-[420px_minmax(0,1fr)] lg:items-start">
-            <PhotoMosaic
+          <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:gap-8 sm:px-6 lg:grid-cols-[460px_minmax(0,1fr)] lg:items-start">
+            <RotatingPhotoMosaic
               className="order-2 lg:order-1"
-              items={[
-                {
-                  src: "/imagens_megabox/palete_madeira.png",
-                  alt: "Paletes de madeira para operação logística",
-                  label: "Paletes",
-                },
-                {
-                  src: "/imagens_megabox/palete_metal.webp",
-                  alt: "Soluções metálicas para armazenagem",
-                  label: "Armazenagem",
-                },
-                {
-                  src: "/imagens_megabox/chapatex.webp",
-                  alt: "Linhas de chapatex e materiais de proteção",
-                  label: "Proteção de carga",
-                },
-              ]}
+              pool={[...organizationMosaicPool]}
             />
 
             <div className="order-1 rounded-[28px] border border-white/60 bg-white/90 p-5 shadow-xl shadow-[#2f173f]/10 sm:p-6 md:p-10 lg:order-2">
@@ -164,23 +193,37 @@ export default async function ProdutosEServicosPage() {
 
         <section className="pb-12 sm:pb-14 md:pb-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <MarkdownTopicSections
+              <MarkdownTopicSections
               markdown={rawMarkdown}
               skip={1}
               media={[
                 {
-                  src: "/imagens_megabox/palete_plastico.webp",
-                  alt: "Categorias de produtos logísticos",
-                  label: "Categorias",
+                  src: "/imagens_megabox/hero-2.png",
+                  alt: "Visão geral do portfólio de produtos",
+                  label: "Portfólio",
                 },
                 {
-                  src: "/imagens_megabox/palete_madeira.png",
-                  alt: "Paletes de madeira",
+                  src: "/imagens_megabox/hero-1.jpg",
+                  alt: "Paletes para operação logística",
                   label: "Paletes de madeira",
                 },
                 {
-                  src: "/imagens_megabox/empilhadeira.png",
-                  alt: "Serviços e equipamentos para movimentação",
+                  rotate: {
+                    items: [
+                      {
+                        src: "/imagens_megabox/paleteira.webp",
+                        alt: "Paleteira para movimentação de carga",
+                        label: "Paleteira",
+                      },
+                      {
+                        src: "/imagens_megabox/empilhadeira.png",
+                        alt: "Empilhadeira para movimentação de carga",
+                        label: "Empilhadeira",
+                      },
+                    ],
+                    intervalMs: 3600,
+                    transitionMs: 650,
+                  },
                   label: "Serviços e equipamentos",
                 },
               ]}
