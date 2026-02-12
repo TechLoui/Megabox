@@ -1,0 +1,11 @@
+{
+  "name": "megabox",
+  "private": true,
+  "scripts": {
+    "postinstall": "npm --prefix megabox-backend ci --include=dev",
+    "build": "npm --prefix megabox-backend run build",
+    "start": "npm --prefix megabox-backend run start",
+    "dev": "npm --prefix megabox-backend run dev",
+    "frontend:build": "npm --prefix megabox-site run build"
+  }
+}

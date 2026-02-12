@@ -5,6 +5,7 @@ import {
   bootstrapSeller,
   getSellerBootstrapState,
   getSellerByIdentity,
+  listSellers,
 } from "../services/seller-access";
 
 const router = Router();
@@ -69,6 +70,14 @@ router.post("/admin/bootstrap", requireAuth, async (req, res) => {
   }
 
   res.json({ ok: true, status: result.status });
+});
+
+router.get("/admin/users", requireAuth, requireRole(["seller"]), async (req, res) => {
+  const limitRaw = Number((req.query.limit as string) ?? 200);
+  const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 500) : 200;
+
+  const sellers = await listSellers({ limit });
+  res.json({ sellers });
 });
 
 router.post(

@@ -67,6 +67,14 @@ type InviteItem = {
   usedBy?: string | null;
 };
 
+type SellerProfile = {
+  uid: string;
+  email: string;
+  createdAt?: string;
+  updatedAt?: string;
+  createdBy?: string;
+};
+
 type CatalogItem = {
   id: string;
   name: string;
@@ -162,7 +170,7 @@ type HeatmapResponse = {
   counts: Record<string, number>;
 };
 
-type HeatmapPage = "/" | "/catalogo" | "/quem-somos" | "/produtos-e-servicos";
+type HeatmapPage = "/" | "/catalogo" | "/quem-somos" | "/produtos-e-servicos" | "/cadastro";
 
 const statusPill: Record<string, string> = {
   "Em transito": "bg-[#730790]/10 text-[#730790]",
@@ -303,6 +311,7 @@ const StackedBarChart = ({
 const navItems = [
   "Envios",
   "Clientes",
+  "Vendedores",
   "Produtos e Servicos",
   "Relatorios",
   "Mapa de Calor",
@@ -312,6 +321,8 @@ const navIconPaths: Record<string, string> = {
   Envios:
     "M3 7h11v8H9a2 2 0 1 0-4 0H3V7Zm11 0h4l3 4v4h-2a2 2 0 1 0-4 0h-1V7Zm-7 10a2 2 0 1 1-4 0 2 2 0 0 1 4 0Zm10 0a2 2 0 1 1-4 0 2 2 0 0 1 4 0",
   Clientes: "M7 14a4 4 0 1 1 8 0v1H7v-1Zm-3 8a6 6 0 0 1 16 0",
+  Vendedores:
+    "M16 11a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 8 0 0 1 16 0",
   "Produtos e Servicos": "M5 6h6v5H5V6Zm8 0h6v5h-6V6ZM5 13h6v5H5v-5Zm8 0h6v5h-6v-5Z",
   Relatorios: "M4 18V6m0 12h16M8 14v-4m4 6V8m4 8v-6",
   "Mapa de Calor": "M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 13h6v6H4v-6Zm10 3h6v3h-6v-3Z",
@@ -491,6 +502,14 @@ export default function AdminPanelPage() {
   const [heatmapData, setHeatmapData] = useState<HeatmapResponse | null>(null);
   const [heatmapLoading, setHeatmapLoading] = useState(false);
   const [heatmapError, setHeatmapError] = useState<string | null>(null);
+
+  const [sellerUsers, setSellerUsers] = useState<SellerProfile[]>([]);
+  const [sellerUsersLoading, setSellerUsersLoading] = useState(false);
+  const [sellerUsersError, setSellerUsersError] = useState<string | null>(null);
+  const [sellerRoleEmail, setSellerRoleEmail] = useState("");
+  const [sellerRoleUid, setSellerRoleUid] = useState("");
+  const [sellerRoleValue, setSellerRoleValue] = useState<"seller" | "client">("seller");
+  const [sellerRoleSubmitting, setSellerRoleSubmitting] = useState(false);
 
   const [reportSearch, setReportSearch] = useState("");
   const [reportTypeFilter, setReportTypeFilter] = useState("Todos");
@@ -842,6 +861,99 @@ export default function AdminPanelPage() {
     }
   }, [fetchWithToken, heatmapDevice, heatmapFromDay, heatmapPage, heatmapToDay]);
 
+  const loadSellerUsers = useCallback(async () => {
+    setSellerUsersError(null);
+    setSellerUsersLoading(true);
+
+    try {
+      const params = new URLSearchParams({ limit: "200" });
+      let res = await fetchWithToken(`${apiBase}/api/seller/users?${params.toString()}`);
+      if (res.status === 404) {
+        res = await fetchWithToken(`${apiBase}/api/admin/users?${params.toString()}`);
+      }
+
+      if (!res.ok) {
+        throw new Error("seller users fetch failed");
+      }
+
+      const data = await res.json();
+      const sellers = Array.isArray(data.sellers) ? (data.sellers as SellerProfile[]) : [];
+      setSellerUsers(
+        sellers
+          .map((seller) => ({
+            uid: String((seller as any).uid ?? ""),
+            email: String((seller as any).email ?? ""),
+            createdAt:
+              typeof (seller as any).createdAt === "string"
+                ? (seller as any).createdAt
+                : undefined,
+            updatedAt:
+              typeof (seller as any).updatedAt === "string"
+                ? (seller as any).updatedAt
+                : undefined,
+            createdBy:
+              typeof (seller as any).createdBy === "string"
+                ? (seller as any).createdBy
+                : undefined,
+          }))
+          .filter((seller) => seller.uid)
+      );
+    } catch {
+      setSellerUsersError("Nao foi possivel carregar os vendedores.");
+      setSellerUsers([]);
+    } finally {
+      setSellerUsersLoading(false);
+    }
+  }, [fetchWithToken]);
+
+  const submitSellerRole = useCallback(async () => {
+    const email = sellerRoleEmail.trim();
+    const uid = sellerRoleUid.trim();
+
+    if (!email && !uid) {
+      setActionError("Informe o e-mail ou o UID do usuario.");
+      return;
+    }
+
+    setSellerRoleSubmitting(true);
+    setActionError(null);
+    setActionMessage(null);
+
+    try {
+      const payload: Record<string, unknown> = { role: sellerRoleValue };
+      if (uid) payload.uid = uid;
+      if (email) payload.email = email;
+
+      const options: RequestInit = {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      };
+
+      let res = await fetchWithToken(`${apiBase}/api/seller/users/role`, options);
+      if (res.status === 404) {
+        res = await fetchWithToken(`${apiBase}/api/admin/role`, options);
+      }
+
+      if (!res.ok) {
+        throw new Error("role update failed");
+      }
+
+      setActionMessage(
+        sellerRoleValue === "seller"
+          ? "Permissao de vendedor concedida."
+          : "Permissao atualizada para cliente."
+      );
+      setSellerRoleEmail("");
+      setSellerRoleUid("");
+      await loadSellerUsers();
+    } catch {
+      setActionError("Nao foi possivel atualizar a permissao do usuario.");
+    } finally {
+      setSellerRoleSubmitting(false);
+    }
+  }, [fetchWithToken, loadSellerUsers, sellerRoleEmail, sellerRoleUid, sellerRoleValue]);
+
   const openHeatmapViewer = useCallback(() => {
     const params = new URLSearchParams({
       page: heatmapPage,
@@ -861,6 +973,12 @@ export default function AdminPanelPage() {
       loadAnalytics();
     }
   }, [activeTab, loadAnalytics]);
+
+  useEffect(() => {
+    if (activeTab === "Vendedores") {
+      loadSellerUsers();
+    }
+  }, [activeTab, loadSellerUsers]);
 
   useEffect(() => {
     if (activeTab === "Mapa de Calor") {
@@ -2752,6 +2870,16 @@ export default function AdminPanelPage() {
       ] as const;
     }
 
+    if (activeTab === "Vendedores") {
+      return [
+        {
+          id: "sellers_refresh",
+          label: "Atualizar lista",
+          onClick: () => loadSellerUsers(),
+        },
+      ] as const;
+    }
+
     if (activeTab === "Produtos e Servicos") {
       return [
         {
@@ -2802,6 +2930,7 @@ export default function AdminPanelPage() {
     generateShipmentCode,
     initialShipmentStatus,
     loadAnalytics,
+    loadSellerUsers,
   ]);
 
   return (
@@ -2948,6 +3077,158 @@ export default function AdminPanelPage() {
         </aside>
 
         <section className="space-y-8">
+          {activeTab === "Vendedores" && (
+            <>
+              {renderHeader(
+                "Vendedores",
+                "Gerencie quem pode acessar o painel de vendedor (permissoes via Firebase)."
+              )}
+              {renderFeedback()}
+
+              {sellerUsersError ? (
+                <div className="rounded-2xl border border-red-200 bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">
+                  {sellerUsersError}
+                </div>
+              ) : null}
+
+              <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+                <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
+                  <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                    Conceder permissao
+                  </h2>
+                  <p className="mt-2 text-sm text-[#5f5668]">
+                    Crie o usuario no Firebase Auth e depois libere o papel de vendedor aqui.
+                  </p>
+
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <label className="flex flex-col gap-2 text-xs text-[#5f5668]">
+                      E-mail
+                      <input
+                        value={sellerRoleEmail}
+                        onChange={(event) => setSellerRoleEmail(event.target.value)}
+                        placeholder="vendedor@grupomegabox.com.br"
+                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-2 text-xs text-[#5f5668]">
+                      UID (opcional)
+                      <input
+                        value={sellerRoleUid}
+                        onChange={(event) => setSellerRoleUid(event.target.value)}
+                        placeholder="UID do Firebase"
+                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                      />
+                    </label>
+                    <label className="flex flex-col gap-2 text-xs text-[#5f5668] sm:col-span-2">
+                      Permissao
+                      <select
+                        value={sellerRoleValue}
+                        onChange={(event) =>
+                          setSellerRoleValue(event.target.value as "seller" | "client")
+                        }
+                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                      >
+                        <option value="seller">Vendedor</option>
+                        <option value="client">Cliente</option>
+                      </select>
+                    </label>
+                  </div>
+
+                  <div className="mt-5 flex flex-wrap items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={submitSellerRole}
+                      disabled={sellerRoleSubmitting}
+                      className="rounded-full bg-[#730790] px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-white shadow-lg shadow-[#730790]/30 transition hover:-translate-y-0.5 hover:bg-[#5c0576] disabled:cursor-not-allowed disabled:opacity-70"
+                    >
+                      {sellerRoleSubmitting ? "Salvando..." : "Aplicar"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => loadSellerUsers()}
+                      disabled={sellerUsersLoading}
+                      className="rounded-full border border-[#730790]/25 bg-white/80 px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790] disabled:cursor-not-allowed disabled:opacity-70"
+                    >
+                      {sellerUsersLoading ? "Atualizando..." : "Atualizar lista"}
+                    </button>
+                  </div>
+
+                  <p className="mt-4 text-xs text-[#6b6275]">
+                    Depois de liberar o acesso, o vendedor precisa sair e entrar novamente para atualizar o token.
+                  </p>
+                </div>
+
+                <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                        Vendedores ativos
+                      </h2>
+                      <p className="mt-2 text-sm text-[#5f5668]">
+                        {sellerUsersLoading
+                          ? "Carregando..."
+                          : `${sellerUsers.length} vendedor(es) encontrado(s).`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => loadSellerUsers()}
+                      disabled={sellerUsersLoading}
+                      className="rounded-full border border-[#730790]/25 bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790] transition hover:border-[#730790]/50 disabled:cursor-not-allowed disabled:opacity-70"
+                    >
+                      Atualizar
+                    </button>
+                  </div>
+
+                  <div className="mt-4 overflow-hidden rounded-3xl border border-[#730790]/10 bg-white/80">
+                    <div className="max-h-[420px] overflow-auto">
+                      {sellerUsersLoading ? (
+                        <p className="p-4 text-xs text-[#6b6275]">
+                          Carregando vendedores...
+                        </p>
+                      ) : sellerUsers.length ? (
+                        <table className="w-full text-left text-xs text-[#5f5668]">
+                          <thead className="sticky top-0 bg-white/95">
+                            <tr>
+                              <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                                E-mail
+                              </th>
+                              <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                                UID
+                              </th>
+                              <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                                Criado em
+                              </th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {sellerUsers.map((seller) => (
+                              <tr
+                                key={seller.uid}
+                                className="border-t border-[#730790]/10"
+                              >
+                                <td className="px-4 py-3 font-semibold text-[#2b2334]">
+                                  {seller.email || "-"}
+                                </td>
+                                <td className="px-4 py-3 font-mono text-[11px] text-[#5f5668]">
+                                  {seller.uid}
+                                </td>
+                                <td className="px-4 py-3">{formatDate(seller.createdAt)}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      ) : (
+                        <p className="p-4 text-xs text-[#6b6275]">
+                          Nenhum vendedor encontrado.
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
           {activeTab === "Envios" && (
             <>
               {renderHeader(
@@ -5594,6 +5875,7 @@ export default function AdminPanelPage() {
                             <option value="/catalogo">Catalogo</option>
                             <option value="/quem-somos">Quem Somos</option>
                             <option value="/produtos-e-servicos">Produtos e Servicos</option>
+                            <option value="/cadastro">Cadastro</option>
                           </select>
                         </label>
                         <label className="flex flex-col gap-2">

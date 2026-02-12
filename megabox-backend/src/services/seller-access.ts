@@ -119,3 +119,29 @@ export const getSellerBootstrapState = async (params: {
 
   return "bootstrap-closed" satisfies SellerBootstrapState;
 };
+
+export type SellerProfile = {
+  uid: string;
+  email: string;
+  createdAt?: string;
+  updatedAt?: string;
+  createdBy?: string;
+};
+
+export const listSellers = async (params?: { limit?: number }): Promise<SellerProfile[]> => {
+  const limitRaw = params?.limit ?? 200;
+  const limit =
+    Number.isFinite(limitRaw) ? Math.min(Math.max(Number(limitRaw), 1), 500) : 200;
+
+  const snapshot = await sellersCollection.orderBy("createdAt", "desc").limit(limit).get();
+  return snapshot.docs.map((doc) => {
+    const data = doc.data() as any;
+    return {
+      uid: doc.id,
+      email: String(data?.email ?? ""),
+      createdAt: typeof data?.createdAt === "string" ? data.createdAt : undefined,
+      updatedAt: typeof data?.updatedAt === "string" ? data.updatedAt : undefined,
+      createdBy: typeof data?.createdBy === "string" ? data.createdBy : undefined,
+    };
+  });
+};
