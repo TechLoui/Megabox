@@ -6,7 +6,7 @@ import { FloatingActions } from "@/components/floating-actions";
 import { MarketingHeader } from "@/components/marketing-header";
 import { MarkdownTopicSections } from "@/components/markdown-topic-sections";
 import { PhotoMosaic } from "@/components/photo-mosaic";
-import { readCopysTopLevelSection } from "@/lib/copys.server";
+import { parseCopysBoldKeyValue, readCopysTopLevelSection } from "@/lib/copys.server";
 import { marketingNavItems, marketingWhatsAppWithText } from "@/lib/marketing-nav";
 import { siteContent } from "@/lib/site-content";
 
@@ -18,8 +18,10 @@ export const metadata: Metadata = {
 
 export default async function ProdutosEServicosPage() {
   const rawMarkdown = await readCopysTopLevelSection("Produtos e Servicos");
-  const heroTitleMatch = rawMarkdown.match(/\*\*Titulo:\*\*\s*(.+)\s*$/im);
-  const heroTitle = heroTitleMatch?.[1]?.trim() || "Produtos e Serviços";
+  const heroTitle =
+    parseCopysBoldKeyValue(rawMarkdown, "Título") ??
+    parseCopysBoldKeyValue(rawMarkdown, "Titulo") ??
+    "Produtos e Serviços";
 
   const whatsappHref = marketingWhatsAppWithText(
     "Olá! Quero uma cotação de paletes, racks e chapatex. Pode me ajudar?",

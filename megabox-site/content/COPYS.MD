@@ -16,7 +16,7 @@
 
 **Título:** Grupo Megabox: Soluções Logísticas Estratégicas e relacionamento Nacional
 
-## 2. Texto Institucional Detalhado
+## 2. Quem é o Grupo Megabox?
 
 O Grupo Megabox é uma empresa consolidada, focada em **soluções comerciais estratégicas para produtos logísticos**. Atuamos como um apoio fundamental nas negociações e vendas, com abrangência em **todo o território nacional**.
 
@@ -35,9 +35,7 @@ Nosso compromisso primordial é **reduzir o tempo de cotação de produtos logí
 
 Pensando na comodidade e praticidade dos clientes, o Grupo Megabox mantém uma **central de atendimento comercial unificada**, preparada para atender um mix completo de produtos logísticos de alta demanda, abrangendo todos os segmentos do mercado.
 
-## 4. Credibilidade e Resultados Comprovados (Destaques em Números)
-
-**Título da Seção:** Credibilidade e Resultados Comprovados
+## 4. Credibilidade e Resultados Comprovados
 
 Com **mais de 5 anos de atuação** no mercado, o Grupo Megabox consolidou sua credibilidade, eficiência operacional e compromisso com resultados. Nossa trajetória é marcada por conquistas significativas:
 
@@ -49,11 +47,9 @@ Com **mais de 5 anos de atuação** no mercado, o Grupo Megabox consolidou sua c
 
 Estes números atestam a confiança depositada em nossos serviços e a eficácia de nossa abordagem estratégica no setor logístico.
 
-## 5. Seção relacionamento (Opcional)
+## 5. Nossa Proposta de Relacionamento
 
-**Título da Seção:** Nossa Proposta de relacionamento
-
-Oferecemos aos nossos clientes fabricantes e distribuidores uma relacionamento de qualidade e confiança, com uma equipe extremamente qualificada e treinada para execução das suas tarefas, atualização e pesquisa de mercado.
+Oferecemos aos nossos clientes fabricantes e distribuidores um relacionamento de qualidade e confiança, com uma equipe extremamente qualificada e treinada para execução das suas tarefas, atualização e pesquisa de mercado.
 
 **Apoio Estratégico:**
 *   **Marketing Especializado:** Investimos em uma equipe de marketing para divulgações em várias mídias, prospecção de novos clientes a nível NACIONAL e criação de material de mala direta de alto padrão.
@@ -111,4 +107,3 @@ Esta estrutura deve ser usada para criar filtros e fichas técnicas detalhadas p
 | **Empilhadeira** | Máquina robusta usada para carregar, descarregar e empilhar mercadorias em paletes, otimizando o espaço vertical. |
 | **Reforma e Locação** | Serviço de reforma de paletes para prolongar sua vida útil e locação para necessidades temporárias ou sazonais. |
 | **Compra de Sucatas** | Serviço de compra de paletes usados (sucatas) para reciclagem e reutilização. |
-

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FloatingActions } from "@/components/floating-actions";
 import { MarketingHeader } from "@/components/marketing-header";
 import { MarkdownTopicSections } from "@/components/markdown-topic-sections";
-import { readCopysTopLevelSection } from "@/lib/copys.server";
+import { parseCopysBoldKeyValue, readCopysTopLevelSection } from "@/lib/copys.server";
 import { marketingNavItems, marketingWhatsAppWithText } from "@/lib/marketing-nav";
 import { siteContent } from "@/lib/site-content";
 
@@ -16,8 +16,10 @@ export const metadata: Metadata = {
 
 export default async function QuemSomosPage() {
   const rawMarkdown = await readCopysTopLevelSection("Quem Somos");
-  const heroTitleMatch = rawMarkdown.match(/\*\*Titulo:\*\*\s*(.+)\s*$/im);
-  const heroTitle = heroTitleMatch?.[1]?.trim() || "Quem Somos";
+  const heroTitle =
+    parseCopysBoldKeyValue(rawMarkdown, "Título") ??
+    parseCopysBoldKeyValue(rawMarkdown, "Titulo") ??
+    "Quem Somos";
 
   const pillars = [
     {
@@ -25,7 +27,7 @@ export default async function QuemSomosPage() {
       description:
         "Equipe comercial preparada para entender o contexto da operação e indicar a melhor alternativa para cada necessidade.",
       media: {
-        src: "/imagens_megabox/hero-3.png",
+        src: "/imagens_megabox/atendimento.png",
         alt: "Atendimento consultivo e acompanhamento comercial",
         label: "Atendimento",
       },
@@ -35,7 +37,7 @@ export default async function QuemSomosPage() {
       description:
         "Rede de fabricantes e distribuidores homologados para garantir escala, prazo e competitividade em todo o Brasil.",
       media: {
-        src: "/imagens_megabox/galpao_logistica.webp",
+        src: "/imagens_megabox/cobertura-nacional.png",
         alt: "Estrutura de cobertura nacional",
         label: "Cobertura nacional",
       },
@@ -45,7 +47,7 @@ export default async function QuemSomosPage() {
       description:
         "Acompanhamento da cotação ao pós-venda com foco em previsibilidade, relacionamento e qualidade de entrega.",
       media: {
-        src: "/imagens_megabox/quem-somos.png",
+        src: "/imagens_megabox/gestao.png",
         alt: "Equipe comercial do Grupo Megabox",
         label: "Gestão",
       },
@@ -167,30 +169,30 @@ export default async function QuemSomosPage() {
           </div>
         </section>
 
-        <section className="pb-12 sm:pb-14 md:pb-16">
+        <section className="pb-12 pt-10 sm:pb-14 sm:pt-12 md:pb-16 md:pt-14">
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
             <MarkdownTopicSections
               markdown={rawMarkdown}
               skip={1}
               media={[
                 {
-                  src: "/imagens_megabox/hero-2.png",
-                  alt: "Escritório comercial e suporte nacional",
-                  label: "Escritório",
+                  src: "/imagens_megabox/quem-e-o-grupo-megabox.webp",
+                  alt: "Grupo Megabox e atuação nacional",
+                  label: "Grupo Megabox",
                 },
                 {
-                  src: "/imagens_megabox/hero-1.jpg",
-                  alt: "Atendimento e negociação logística",
-                  label: "Atendimento",
+                  src: "/imagens_megabox/diferenciais.png",
+                  alt: "Diferenciais do Grupo Megabox",
+                  label: "Diferenciais",
                 },
                 {
-                  src: "/imagens_megabox/galpao_logistica.webp",
-                  alt: "Resultados e operação logística",
-                  label: "Resultados",
+                  src: "/imagens_megabox/credibilidade.png",
+                  alt: "Credibilidade e resultados do Grupo Megabox",
+                  label: "Credibilidade",
                 },
                 {
-                  src: "/imagens_megabox/film_stretch.webp",
-                  alt: "Relacionamento e suporte comercial",
+                  src: "/imagens_megabox/relacionamento.png",
+                  alt: "Relacionamento e suporte comercial do Grupo Megabox",
                   label: "Relacionamento",
                 },
               ]}
