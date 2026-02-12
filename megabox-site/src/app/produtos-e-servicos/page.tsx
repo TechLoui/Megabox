@@ -198,9 +198,39 @@ export default async function ProdutosEServicosPage() {
               skip={1}
               media={[
                 {
-                  src: "/imagens_megabox/hero-2.png",
-                  alt: "Visão geral do portfólio de produtos",
-                  label: "Portfólio",
+                  rotate: {
+                    items: [
+                      {
+                        src: "/imagens_megabox/palete_plastico.webp",
+                        alt: "Paletes de plástico",
+                        label: "Paletes de plástico",
+                      },
+                      {
+                        src: "/imagens_megabox/palete_metal.webp",
+                        alt: "Paletes de metal",
+                        label: "Paletes de metal",
+                      },
+                      {
+                        src: "/imagens_megabox/chapatex.webp",
+                        alt: "Chapatex e proteção de carga",
+                        label: "Chapatex",
+                      },
+                      {
+                        src: "/imagens_megabox/film_stretch.webp",
+                        alt: "Filme stretch para proteção",
+                        label: "Filme stretch",
+                      },
+                      {
+                        src: "/imagens_megabox/estrado_plastico.jpeg",
+                        alt: "Estrado plástico para armazenagem",
+                        label: "Estrado plástico",
+                      },
+                    ],
+                    intervalMs: 3400,
+                    transitionMs: 650,
+                  },
+                  alt: "Produtos para otimizar sua logística",
+                  label: "Produtos",
                 },
                 {
                   src: "/imagens_megabox/hero-1.jpg",
