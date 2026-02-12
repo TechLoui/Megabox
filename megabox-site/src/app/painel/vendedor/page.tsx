@@ -145,6 +145,15 @@ type AnalyticsReportLead = {
   itemId?: string;
   itemType?: string;
   itemName?: string;
+  leadName?: string;
+  leadCompany?: string;
+  leadPhone?: string;
+  leadEmail?: string;
+  leadCnpj?: string;
+  leadState?: string;
+  leadCity?: string;
+  leadMessage?: string;
+  leadAttachmentsCount?: number;
 };
 
 type AnalyticsReport = {
@@ -175,7 +184,11 @@ type HeatmapPage =
   | "/catalogo"
   | "/quem-somos"
   | "/produtos-e-servicos"
-  | "/cadastro/cliente";
+  | "/cadastro/cliente"
+  | "/login/vendedor"
+  | "/login/cliente"
+  | "/login/recuperar"
+  | "/login/administrador";
 
 const statusPill: Record<string, string> = {
   "Em transito": "bg-[#730790]/10 text-[#730790]",
@@ -495,6 +508,8 @@ export default function AdminPanelPage() {
   const [reportExporting, setReportExporting] = useState(false);
   const [analyticsLoading, setAnalyticsLoading] = useState(false);
   const [analyticsError, setAnalyticsError] = useState<string | null>(null);
+  const [reportLeadSearch, setReportLeadSearch] = useState("");
+  const [reportLeadInterestFilter, setReportLeadInterestFilter] = useState("");
 
   const [heatmapPage, setHeatmapPage] = useState<HeatmapPage>("/");
   const [heatmapDevice, setHeatmapDevice] = useState<"desktop" | "mobile">("desktop");
@@ -1191,6 +1206,41 @@ export default function AdminPanelPage() {
       rows,
     };
   }, [reportFormLeads]);
+
+  const reportLeadInterestOptions = useMemo(() => {
+    return reportInterests.rows.map((row) => row.label).filter(Boolean);
+  }, [reportInterests.rows]);
+
+  const filteredReportLeads = useMemo(() => {
+    const query = reportLeadSearch.trim().toLowerCase();
+    const interest = reportLeadInterestFilter.trim();
+
+    return reportFormLeads.filter((lead) => {
+      const leadInterest =
+        String(lead.itemName ?? lead.itemId ?? "").trim() || "Não informado";
+
+      if (interest && leadInterest !== interest) return false;
+      if (!query) return true;
+
+      const haystack = [
+        lead.leadName,
+        lead.leadCompany,
+        lead.leadEmail,
+        lead.leadPhone,
+        lead.leadCnpj,
+        lead.leadCity,
+        lead.leadState,
+        leadInterest,
+        lead.page,
+        lead.device,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase();
+
+      return haystack.includes(query);
+    });
+  }, [reportFormLeads, reportLeadInterestFilter, reportLeadSearch]);
 
   const filteredShipments = useMemo(() => {
     const query = shipmentSearch.trim().toLowerCase();
@@ -1999,6 +2049,53 @@ export default function AdminPanelPage() {
     );
   };
 
+  const exportReportLeadsCsv = () => {
+    if (!analyticsReport) {
+      setActionError("Carregue um período para exportar os leads.");
+      return;
+    }
+
+    const rows: Array<Array<string | number | null | undefined>> = [
+      [
+        "data_hora",
+        "nome",
+        "empresa",
+        "email",
+        "telefone",
+        "cnpj",
+        "cidade",
+        "estado",
+        "interesse",
+        "pagina",
+        "dispositivo",
+        "mensagem",
+        "anexos",
+      ],
+      ...reportFormLeads.map((lead) => [
+        lead.ts ? new Date(lead.ts).toLocaleString("pt-BR") : "",
+        lead.leadName,
+        lead.leadCompany,
+        lead.leadEmail,
+        lead.leadPhone,
+        lead.leadCnpj,
+        lead.leadCity,
+        lead.leadState,
+        lead.itemName || lead.itemId || "Não informado",
+        lead.page,
+        lead.device,
+        lead.leadMessage,
+        typeof lead.leadAttachmentsCount === "number" ? lead.leadAttachmentsCount : "",
+      ]),
+    ];
+
+    const csv = buildCsv(rows);
+    downloadTextFile(
+      `megabox-leads-${analyticsReport.fromDay}-a-${analyticsReport.toDay}.csv`,
+      csv,
+      "text/csv;charset=utf-8;"
+    );
+  };
+
   const exportReportPdf = async () => {
     if (!analyticsReport) {
       setActionError("Carregue um período para exportar o relatório.");
@@ -2169,6 +2266,31 @@ export default function AdminPanelPage() {
           1: { halign: "right", cellWidth: 64 },
           2: { halign: "right", cellWidth: 54 },
         },
+      });
+
+      const afterDevicesY =
+        (doc as unknown as { lastAutoTable?: { finalY?: number } }).lastAutoTable
+          ?.finalY ??
+        afterPagesY + 200;
+
+      const leadsRows = reportFormLeads.slice(0, 200).map((lead) => [
+        lead.ts ? new Date(lead.ts).toLocaleString("pt-BR") : "-",
+        lead.leadName || "-",
+        lead.leadCompany || "-",
+        lead.leadEmail || "-",
+        lead.leadPhone || "-",
+        lead.itemName || lead.itemId || "Não informado",
+      ]);
+
+      autoTable(doc, {
+        startY: afterDevicesY + 24,
+        head: [["Data/Hora", "Nome", "Empresa", "Email", "Telefone", "Interesse"]],
+        body: leadsRows.length
+          ? leadsRows
+          : [["-", "-", "-", "-", "-", "-"]],
+        margin: { left: margin, right: margin },
+        styles: { fontSize: 7.5, cellPadding: 5, textColor: [45, 36, 54] },
+        headStyles: { fillColor: brandRgb, textColor: [255, 255, 255] },
       });
 
       const pageCount = doc.getNumberOfPages();
@@ -2715,13 +2837,22 @@ export default function AdminPanelPage() {
           </>
         ) : null}
         {activeTab === "Relatórios" ? (
-          <button
-            type="button"
-            onClick={() => setShowReportExport(true)}
-            className="rounded-full border border-[#730790]/25 bg-white/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
-          >
-            Exportar relatório
-          </button>
+          <>
+            <button
+              type="button"
+              onClick={() => setShowReportExport(true)}
+              className="rounded-full border border-[#730790]/25 bg-white/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
+            >
+              Exportar PDF
+            </button>
+            <button
+              type="button"
+              onClick={exportReportLeadsCsv}
+              className="rounded-full border border-[#730790]/25 bg-white/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
+            >
+              Exportar leads (CSV)
+            </button>
+          </>
         ) : null}
         {activeTab === "Mapa de Calor" ? (
           <button
@@ -5336,20 +5467,35 @@ export default function AdminPanelPage() {
                           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
                             Por pagina
                           </p>
-                          <div className="mt-3 space-y-2 text-xs text-[#5f5668]">
-                            {reportFormByPage.slice(0, 4).map((row) => (
-                              <div
-                                key={row.page}
-                                className="flex items-center justify-between gap-3"
-                              >
-                                <span className="truncate font-semibold text-[#2b2334]">
-                                  {row.page === "/" ? "Home" : row.page}
-                                </span>
-                                <span className="font-semibold text-[#1d1824]">
-                                  {row.count}
-                                </span>
-                              </div>
-                            ))}
+                          <div className="mt-3 space-y-3 text-xs text-[#5f5668]">
+                            {reportFormByPage.slice(0, 4).map((row) => {
+                              const max = reportFormByPage[0]?.count ?? 0;
+                              const pct = max ? (row.count / max) * 100 : 0;
+                              return (
+                                <div
+                                  key={row.page}
+                                  className="rounded-xl border border-[#730790]/10 bg-white/70 p-3"
+                                >
+                                  <div className="flex items-center justify-between gap-3">
+                                    <span className="truncate font-semibold text-[#2b2334]">
+                                      {row.page === "/" ? "Home" : row.page}
+                                    </span>
+                                    <span className="font-semibold text-[#1d1824]">
+                                      {row.count}
+                                    </span>
+                                  </div>
+                                  <div className="mt-2 h-2 w-full rounded-full bg-[#730790]/10">
+                                    <div
+                                      className="h-2 rounded-full bg-[#730790]"
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  </div>
+                                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                                    {row.pct ? `${row.pct.toFixed(1)}%` : "-"}
+                                  </p>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
 
@@ -5357,29 +5503,221 @@ export default function AdminPanelPage() {
                           <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
                             Por dispositivo
                           </p>
-                          <div className="mt-3 space-y-2 text-xs text-[#5f5668]">
-                            {reportFormByDevice.map((row) => (
-                              <div
-                                key={row.device}
-                                className="flex items-center justify-between gap-3"
-                              >
-                                <span className="truncate font-semibold text-[#2b2334]">
-                                  {row.device === "desktop"
-                                    ? "Desktop"
-                                    : row.device === "mobile"
-                                    ? "Mobile"
-                                    : row.device}
-                                </span>
-                                <span className="font-semibold text-[#1d1824]">
-                                  {row.count}
-                                </span>
-                              </div>
-                            ))}
+                          <div className="mt-3 space-y-3 text-xs text-[#5f5668]">
+                            {reportFormByDevice.map((row) => {
+                              const max = reportFormByDevice[0]?.count ?? 0;
+                              const pct = max ? (row.count / max) * 100 : 0;
+                              const label =
+                                row.device === "desktop"
+                                  ? "Desktop"
+                                  : row.device === "mobile"
+                                  ? "Mobile"
+                                  : row.device;
+                              return (
+                                <div
+                                  key={row.device}
+                                  className="rounded-xl border border-[#730790]/10 bg-white/70 p-3"
+                                >
+                                  <div className="flex items-center justify-between gap-3">
+                                    <span className="truncate font-semibold text-[#2b2334]">
+                                      {label}
+                                    </span>
+                                    <span className="font-semibold text-[#1d1824]">
+                                      {row.count}
+                                    </span>
+                                  </div>
+                                  <div className="mt-2 h-2 w-full rounded-full bg-[#730790]/10">
+                                    <div
+                                      className="h-2 rounded-full bg-[#730790]"
+                                      style={{ width: `${pct}%` }}
+                                    />
+                                  </div>
+                                  <p className="mt-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                                    {row.pct ? `${row.pct.toFixed(1)}%` : "-"}
+                                  </p>
+                                </div>
+                              );
+                            })}
                           </div>
                         </div>
                       </div>
                     ) : null}
                   </div>
+                </div>
+              ) : null}
+
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                  Leads
+                </p>
+                <button
+                  type="button"
+                  onClick={() => toggleDashboard("admin_relatorios_leads")}
+                  className="inline-flex items-center gap-2 rounded-full border border-[#730790]/25 bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                >
+                  {isDashboardCollapsed("admin_relatorios_leads") ? "Mostrar" : "Recolher"}
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={`h-4 w-4 transition ${
+                      isDashboardCollapsed("admin_relatorios_leads") ? "" : "rotate-180"
+                    }`}
+                    aria-hidden="true"
+                  >
+                    <path d="M6 9l6 6 6-6" />
+                  </svg>
+                </button>
+              </div>
+
+              {!isDashboardCollapsed("admin_relatorios_leads") ? (
+                <div className="mt-4 rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
+                  <div className="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                      <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                        Leads do formulário
+                      </h2>
+                      <p className="mt-2 text-sm text-[#5f5668]">
+                        Visualize pessoa por pessoa e filtre por interesse.
+                      </p>
+                    </div>
+                    <span className="rounded-full border border-[#730790]/15 bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      {analyticsLoading
+                        ? "Carregando..."
+                        : `Mostrando ${filteredReportLeads.length} de ${reportFormLeads.length}`}
+                    </span>
+                  </div>
+
+                  <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_260px_auto] lg:items-end">
+                    <label className="flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                      Buscar
+                      <input
+                        value={reportLeadSearch}
+                        onChange={(event) => setReportLeadSearch(event.target.value)}
+                        placeholder="Nome, empresa, email, telefone..."
+                        className="h-11 rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm font-normal tracking-normal text-[#2b2334] shadow-sm"
+                      />
+                    </label>
+
+                    <label className="flex flex-col gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                      Interesse
+                      <select
+                        value={reportLeadInterestFilter}
+                        onChange={(event) => setReportLeadInterestFilter(event.target.value)}
+                        className="h-11 rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm font-normal tracking-normal text-[#2b2334] shadow-sm"
+                      >
+                        <option value="">Todos</option>
+                        {reportLeadInterestOptions.slice(0, 200).map((label) => (
+                          <option key={label} value={label}>
+                            {label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={exportReportLeadsCsv}
+                      className="h-11 rounded-2xl border border-[#730790]/25 bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
+                    >
+                      Exportar CSV
+                    </button>
+                  </div>
+
+                  {analyticsLoading ? (
+                    <p className="mt-6 text-xs text-[#6b6275]">Carregando leads...</p>
+                  ) : filteredReportLeads.length ? (
+                    <>
+                      <div className="mt-6 grid gap-3 sm:hidden">
+                        {filteredReportLeads.map((lead) => (
+                          <div
+                            key={lead.id}
+                            className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="min-w-0">
+                                <p className="truncate text-sm font-semibold text-[#2b2334]">
+                                  {lead.leadName || "Lead"}
+                                </p>
+                                <p className="truncate text-xs text-[#6b6275]">
+                                  {lead.leadCompany || lead.leadEmail || "-"}
+                                </p>
+                              </div>
+                              <span className="shrink-0 rounded-full border border-[#730790]/15 bg-white/80 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                                {lead.ts ? new Date(lead.ts).toLocaleDateString("pt-BR") : lead.day}
+                              </span>
+                            </div>
+
+                            <div className="mt-3 grid gap-1 text-xs text-[#5f5668]">
+                              <p>
+                                <span className="font-semibold text-[#2b2334]">Interesse:</span>{" "}
+                                {lead.itemName || lead.itemId || "Não informado"}
+                              </p>
+                              <p>
+                                <span className="font-semibold text-[#2b2334]">Contato:</span>{" "}
+                                {[lead.leadEmail, lead.leadPhone].filter(Boolean).join("  |  ") || "-"}
+                              </p>
+                              <p>
+                                <span className="font-semibold text-[#2b2334]">Cidade/UF:</span>{" "}
+                                {[lead.leadCity, lead.leadState].filter(Boolean).join(" - ") || "-"}
+                              </p>
+                              {lead.leadMessage ? (
+                                <p className="line-clamp-3">
+                                  <span className="font-semibold text-[#2b2334]">Mensagem:</span>{" "}
+                                  {lead.leadMessage}
+                                </p>
+                              ) : null}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+
+                      <div className="mt-6 hidden overflow-x-auto sm:block">
+                        <table className="min-w-[860px] w-full border-separate border-spacing-y-2 text-left text-xs">
+                          <thead>
+                            <tr className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#730790]">
+                              <th className="px-3">Data</th>
+                              <th className="px-3">Nome</th>
+                              <th className="px-3">Empresa</th>
+                              <th className="px-3">Email</th>
+                              <th className="px-3">Telefone</th>
+                              <th className="px-3">Cidade/UF</th>
+                              <th className="px-3">Interesse</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {filteredReportLeads.map((lead) => (
+                              <tr
+                                key={lead.id}
+                                className="rounded-2xl border border-[#730790]/10 bg-white/80 text-[#2b2334] shadow-sm"
+                              >
+                                <td className="px-3 py-3 font-semibold text-[#1d1824]">
+                                  {lead.ts ? new Date(lead.ts).toLocaleString("pt-BR") : lead.day}
+                                </td>
+                                <td className="px-3 py-3">{lead.leadName || "-"}</td>
+                                <td className="px-3 py-3">{lead.leadCompany || "-"}</td>
+                                <td className="px-3 py-3">{lead.leadEmail || "-"}</td>
+                                <td className="px-3 py-3">{lead.leadPhone || "-"}</td>
+                                <td className="px-3 py-3">
+                                  {[lead.leadCity, lead.leadState].filter(Boolean).join(" - ") || "-"}
+                                </td>
+                                <td className="px-3 py-3 font-semibold text-[#1d1824]">
+                                  {lead.itemName || lead.itemId || "Não informado"}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </>
+                  ) : (
+                    <p className="mt-6 text-xs text-[#6b6275]">
+                      Nenhum lead encontrado para o período/filtragens selecionadas.
+                    </p>
+                  )}
                 </div>
               ) : null}
             </>
@@ -5453,6 +5791,10 @@ export default function AdminPanelPage() {
                             <option value="/quem-somos">Quem Somos</option>
                             <option value="/produtos-e-servicos">Produtos e Serviços</option>
                             <option value="/cadastro/cliente">Cadastro (Cliente)</option>
+                            <option value="/login/vendedor">Login (Vendedor)</option>
+                            <option value="/login/cliente">Login (Cliente)</option>
+                            <option value="/login/recuperar">Recuperar senha</option>
+                            <option value="/login/administrador">Login (Administrador)</option>
                           </select>
                         </label>
                         <label className="flex flex-col gap-2">

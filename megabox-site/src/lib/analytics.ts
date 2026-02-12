@@ -28,6 +28,17 @@ export type AnalyticsEventInput = {
   itemId?: string;
   itemType?: string;
   itemName?: string;
+  lead?: {
+    name?: string;
+    company?: string;
+    phone?: string;
+    email?: string;
+    cnpj?: string;
+    state?: string;
+    city?: string;
+    message?: string;
+    attachmentsCount?: number;
+  };
   durationMs?: number;
   photoIndex?: number;
   clientX?: number;

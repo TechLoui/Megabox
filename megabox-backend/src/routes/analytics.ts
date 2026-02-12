@@ -28,6 +28,37 @@ const safeNumber = (value: unknown) => {
 
 const toDayStamp = (ts: number) => new Date(ts).toISOString().slice(0, 10);
 
+const safeLeadPayload = (body: any) => {
+  const lead = body?.lead ?? {};
+  const name = safeString(lead.name ?? body.leadName ?? body.name, 120);
+  const company = safeString(lead.company ?? body.leadCompany ?? body.company, 160);
+  const phone = safeString(lead.phone ?? body.leadPhone ?? body.phone, 40);
+  const email = safeString(lead.email ?? body.leadEmail ?? body.email, 200);
+  const cnpj = safeString(lead.cnpj ?? body.leadCnpj ?? body.cnpj, 32);
+  const state = safeString(lead.state ?? body.leadState ?? body.state, 64);
+  const city = safeString(lead.city ?? body.leadCity ?? body.city, 80);
+  const message = safeString(lead.message ?? body.leadMessage ?? body.message, 1200);
+  const attachmentsCountRaw = safeNumber(
+    lead.attachmentsCount ?? body.leadAttachmentsCount ?? body.attachmentsCount
+  );
+  const attachmentsCount =
+    typeof attachmentsCountRaw === "number"
+      ? Math.min(Math.max(Math.round(attachmentsCountRaw), 0), 20)
+      : undefined;
+
+  const payload: Record<string, unknown> = {};
+  if (name) payload.leadName = name;
+  if (company) payload.leadCompany = company;
+  if (phone) payload.leadPhone = phone;
+  if (email) payload.leadEmail = email;
+  if (cnpj) payload.leadCnpj = cnpj;
+  if (state) payload.leadState = state;
+  if (city) payload.leadCity = city;
+  if (message) payload.leadMessage = message;
+  if (typeof attachmentsCount === "number") payload.leadAttachmentsCount = attachmentsCount;
+  return payload;
+};
+
 const pageKeyFor = (page: string) => {
   if (page === "/") return "home";
   const trimmed = page.replace(/^\//, "").replace(/\/$/, "");
@@ -177,26 +208,12 @@ router.post("/analytics/events", async (req, res) => {
       },
       { merge: true }
     );
-
-    if (leadEventTypes.has(type)) {
-      await leadsCollection.add({
-        leadType: type,
-        itemId,
-        ...(itemType && { itemType }),
-        ...(itemName && { itemName }),
-        page,
-        device,
-        ts: now,
-        day,
-        ...(anonId && { anonId }),
-        ...(sessionId && { sessionId }),
-      });
-    }
   }
 
-  if (!itemId && leadEventTypes.has(type)) {
+  if (leadEventTypes.has(type)) {
     await leadsCollection.add({
       leadType: type,
+      ...(itemId && { itemId }),
       ...(itemType && { itemType }),
       ...(itemName && { itemName }),
       page,
@@ -205,6 +222,7 @@ router.post("/analytics/events", async (req, res) => {
       day,
       ...(anonId && { anonId }),
       ...(sessionId && { sessionId }),
+      ...safeLeadPayload(body),
     });
   }
 
@@ -327,6 +345,15 @@ router.get(
       itemId?: string;
       itemType?: string;
       itemName?: string;
+      leadName?: string;
+      leadCompany?: string;
+      leadPhone?: string;
+      leadEmail?: string;
+      leadCnpj?: string;
+      leadState?: string;
+      leadCity?: string;
+      leadMessage?: string;
+      leadAttachmentsCount?: number;
     };
 
     type ItemEntry = {
@@ -361,7 +388,7 @@ router.get(
     let detailsCloseDurationTotal = 0;
 
     const itemMap = new Map<string, ItemEntry>();
-    const leads: LeadEntry[] = [];
+    let limitedLeads: LeadEntry[] = [];
 
     const eventsSnapshot = await eventsCollection
       .where("day", ">=", fromDay)
@@ -440,20 +467,6 @@ router.get(
         itemMap.set(itemId, existing);
       }
 
-      if (leadEventTypes.has(type)) {
-        const ts = typeof data.ts === "number" ? data.ts : safeNumber(data.ts) ?? now;
-        leads.push({
-          id: doc.id,
-          leadType: type,
-          page,
-          device,
-          ts,
-          day,
-          ...(itemId && { itemId }),
-          ...(itemType && { itemType }),
-          ...(itemName && { itemName }),
-        });
-      }
     });
 
     // Add heat click totals from aggregated bins.
@@ -482,8 +495,70 @@ router.get(
       if (page === "/catalogo") entry.heatClicksCatalog += hits;
     });
 
-    leads.sort((a, b) => (b.ts ?? 0) - (a.ts ?? 0));
-    const limitedLeads = leadLimit ? leads.slice(0, leadLimit) : [];
+    if (leadLimit) {
+      const startRangeTs = Date.parse(`${fromDay}T00:00:00Z`);
+      const endRangeTs = Date.parse(`${toDay}T00:00:00Z`) + MS_PER_DAY - 1;
+
+      if (Number.isFinite(startRangeTs) && Number.isFinite(endRangeTs)) {
+        const leadsSnapshot = await leadsCollection
+          .where("ts", ">=", startRangeTs)
+          .where("ts", "<=", endRangeTs)
+          .orderBy("ts", "desc")
+          .limit(leadLimit)
+          .get();
+
+        limitedLeads = leadsSnapshot.docs
+          .map((doc) => {
+            const data = doc.data() as any;
+            const leadType = safeString(data.leadType, 64);
+            const page = safeString(data.page, 200);
+            const day = safeString(data.day, 16);
+            const device = deviceFor(safeString(data.device, 16), undefined);
+            const ts = typeof data.ts === "number" ? data.ts : safeNumber(data.ts) ?? now;
+            const itemId = safeString(data.itemId, 200);
+            const itemType = safeString(data.itemType, 32);
+            const itemName = safeString(data.itemName, 140);
+
+            const leadName = safeString(data.leadName, 120);
+            const leadCompany = safeString(data.leadCompany, 160);
+            const leadPhone = safeString(data.leadPhone, 40);
+            const leadEmail = safeString(data.leadEmail, 200);
+            const leadCnpj = safeString(data.leadCnpj, 32);
+            const leadState = safeString(data.leadState, 64);
+            const leadCity = safeString(data.leadCity, 80);
+            const leadMessage = safeString(data.leadMessage, 1200);
+            const leadAttachmentsCount = safeNumber(data.leadAttachmentsCount);
+
+            if (!leadType) return null;
+
+            const entry: LeadEntry = {
+              id: doc.id,
+              leadType,
+              page,
+              device,
+              ts,
+              day: day || toDayStamp(ts),
+              ...(itemId && { itemId }),
+              ...(itemType && { itemType }),
+              ...(itemName && { itemName }),
+              ...(leadName && { leadName }),
+              ...(leadCompany && { leadCompany }),
+              ...(leadPhone && { leadPhone }),
+              ...(leadEmail && { leadEmail }),
+              ...(leadCnpj && { leadCnpj }),
+              ...(leadState && { leadState }),
+              ...(leadCity && { leadCity }),
+              ...(leadMessage && { leadMessage }),
+              ...(typeof leadAttachmentsCount === "number" && {
+                leadAttachmentsCount,
+              }),
+            };
+
+            return entry;
+          })
+          .filter(Boolean) as LeadEntry[];
+      }
+    }
 
     const series = dayStamps.map((day) => seriesMap.get(day)!);
 

@@ -200,11 +200,21 @@ export function QuoteForm({
 
         const page = typeof window !== "undefined" ? window.location.pathname : "/";
 
-        // Metrics only (no PII). The contact details remain only in the WhatsApp message.
         trackEvent({
           type: "quote_form_submit",
           page,
           itemName: produto,
+          lead: {
+            name: nome,
+            company: empresa,
+            phone: telefone,
+            email,
+            cnpj,
+            state: estado,
+            city: cidade,
+            message: mensagem,
+            attachmentsCount: anexos.length,
+          },
         });
 
         const message = [

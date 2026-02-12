@@ -6,6 +6,7 @@ type SectionMedia = {
   src?: string;
   alt?: string;
   label?: string;
+  fit?: "cover" | "contain";
   rotate?: {
     items: Array<{
       src: string;
@@ -152,7 +153,7 @@ export function MarkdownTopicSections({
                         alt={mediaItem.alt ?? "Imagem ilustrativa"}
                         fill
                         sizes="(max-width: 1024px) 100vw, 440px"
-                        className="object-cover"
+                        className={mediaItem.fit === "contain" ? "object-contain" : "object-cover"}
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/15" />
                     </div>

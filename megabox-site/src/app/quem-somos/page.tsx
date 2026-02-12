@@ -179,6 +179,7 @@ export default async function QuemSomosPage() {
                   src: "/imagens_megabox/quem-e-o-grupo-megabox.webp",
                   alt: "Grupo Megabox e atuação nacional",
                   label: "Grupo Megabox",
+                  fit: "contain",
                 },
                 {
                   src: "/imagens_megabox/diferenciais.png",
