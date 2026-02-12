@@ -9,6 +9,22 @@ type QuoteFormProps = {
   selectedProduct?: string;
 };
 
+const maskCnpj = (value: string) => {
+  const digits = value.replace(/\D/g, "").slice(0, 14);
+  if (!digits) return "";
+  const part1 = digits.slice(0, 2);
+  const part2 = digits.slice(2, 5);
+  const part3 = digits.slice(5, 8);
+  const part4 = digits.slice(8, 12);
+  const part5 = digits.slice(12, 14);
+  let result = part1;
+  if (part2) result += `.${part2}`;
+  if (part3) result += `.${part3}`;
+  if (part4) result += `/${part4}`;
+  if (part5) result += `-${part5}`;
+  return result;
+};
+
 const brazilStates = [
   {
     code: "AC",
@@ -297,7 +313,12 @@ export function QuoteForm({
           type="text"
           name="cnpj"
           required
+          inputMode="numeric"
+          maxLength={18}
           placeholder="00.000.000/0000-00"
+          onChange={(event) => {
+            event.currentTarget.value = maskCnpj(event.currentTarget.value);
+          }}
           className="h-12 rounded-2xl border border-white/60 bg-white/70 px-4 text-sm text-[#1f1827] shadow-sm focus:border-[#730790] focus:outline-none focus:ring-2 focus:ring-[#730790]/20"
         />
       </label>

@@ -65,7 +65,7 @@ export default async function QuemSomosPage() {
         >
           <div className="absolute inset-0">
             <Image
-              src="/imagens_megabox/galpao_logistica.webp"
+              src="/imagens_megabox/hero-2.png"
               alt="Estrutura logística do Grupo Megabox"
               fill
               priority
@@ -176,8 +176,8 @@ export default async function QuemSomosPage() {
               skip={1}
               media={[
                 {
-                  src: "/imagens_megabox/quem-e-o-grupo-megabox.webp",
-                  alt: "Grupo Megabox e atuação nacional",
+                  src: "/imagens_megabox/gestao.png",
+                  alt: "Gestão comercial do Grupo Megabox",
                   label: "Grupo Megabox",
                   fit: "contain",
                 },

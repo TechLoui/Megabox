@@ -102,7 +102,7 @@ export default function SellerLoginPage() {
       <IntroOverlay />
       <div className="pointer-events-none absolute inset-0">
         <Image
-          src="/imagens_megabox/galpao_logistica.webp"
+          src="/imagens_megabox/hero-2.png"
           alt=""
           fill
           sizes="100vw"

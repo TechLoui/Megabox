@@ -5047,7 +5047,7 @@ export default function AdminPanelPage() {
                     >
                       <div className="relative h-40 w-full bg-[#f4f0f8]">
                         <Image
-                          src={imageUrl || "/imagens_megabox/galpao_logistica.webp"}
+                          src={imageUrl || "/imagens_megabox/palete_madeira.png"}
                           alt={item.name}
                           fill
                           className="object-cover"

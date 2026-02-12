@@ -43,6 +43,13 @@ type CatalogItem = {
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
+const isWebp = (value: string) => value.toLowerCase().includes(".webp");
+
+const fallbackImageFor = (type?: string) =>
+  type === "servico"
+    ? "/imagens_megabox/empilhadeira.png"
+    : "/imagens_megabox/palete_madeira.png";
+
 const formatCurrency = (value?: number) => {
   if (!Number.isFinite(value)) return null;
   return value?.toLocaleString("pt-BR", {
@@ -52,9 +59,9 @@ const formatCurrency = (value?: number) => {
 };
 
 const getItemImage = (item: CatalogItem) =>
-  item.imageUrls?.[0] ??
-  (item.images?.[0]?.startsWith("http") ? item.images?.[0] : undefined) ??
-  "/imagens_megabox/galpao_logistica.webp";
+  item.imageUrls?.find((value) => value && !isWebp(value)) ??
+  item.images?.find((value) => value.startsWith("http") && !isWebp(value)) ??
+  fallbackImageFor(item.type);
 
 const buildHighlights = (item: CatalogItem) => {
   const highlights: string[] = [];
@@ -206,7 +213,7 @@ export default function HomeClient({
     (catalogLoaded
       ? "Adicione descricoes detalhadas para destacar seus produtos."
       : "Buscando produtos cadastrados...");
-  const featuredImage = featuredItem ? getItemImage(featuredItem) : "/imagens_megabox/galpao_logistica.webp";
+  const featuredImage = featuredItem ? getItemImage(featuredItem) : "/imagens_megabox/palete_madeira.png";
   const whatsappQuoteHref = marketingWhatsAppWithText(
     "Olá! Quero uma cotação rápida de paletes, racks e chapatex.",
   );

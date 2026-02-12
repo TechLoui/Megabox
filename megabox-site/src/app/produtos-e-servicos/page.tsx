@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { CatalogMarqueeSection } from "@/components/catalog-marquee-section";
+import { CatalogPhotoMosaic } from "@/components/catalog-photo-mosaic";
 import { FloatingActions } from "@/components/floating-actions";
 import { MarketingHeader } from "@/components/marketing-header";
 import { MarkdownTopicSections } from "@/components/markdown-topic-sections";
-import { RotatingPhotoMosaic } from "@/components/rotating-photo-mosaic";
 import { parseCopysBoldKeyValue, readCopysTopLevelSection } from "@/lib/copys.server";
 import { marketingNavItems, marketingWhatsAppWithText } from "@/lib/marketing-nav";
 import { siteContent } from "@/lib/site-content";
@@ -44,51 +44,6 @@ export default async function ProdutosEServicosPage() {
         "Operação comercial estruturada para apoiar empresas com unidades em diferentes regiões do Brasil.",
     },
   ];
-
-  const organizationMosaicPool = [
-    {
-      src: "/imagens_megabox/palete_metal.webp",
-      alt: "Paletes e estruturas metálicas para armazenagem",
-      label: "Armazenagem",
-      kind: "product",
-    },
-    {
-      src: "/imagens_megabox/palete_plastico.webp",
-      alt: "Paletes de plástico para operações industriais",
-      label: "Paletes",
-      kind: "product",
-    },
-    {
-      src: "/imagens_megabox/chapatex.webp",
-      alt: "Chapatex e materiais de proteção de carga",
-      label: "Proteção de carga",
-      kind: "product",
-    },
-    {
-      src: "/imagens_megabox/film_stretch.webp",
-      alt: "Filme stretch para proteção e amarração",
-      label: "Embalagens",
-      kind: "product",
-    },
-    {
-      src: "/imagens_megabox/estrado_plastico.jpeg",
-      alt: "Estrados plásticos para armazenagem",
-      label: "Estrados",
-      kind: "product",
-    },
-    {
-      src: "/imagens_megabox/paleteira.webp",
-      alt: "Paleteira para movimentação de carga",
-      label: "Paleteira",
-      kind: "service",
-    },
-    {
-      src: "/imagens_megabox/empilhadeira.png",
-      alt: "Empilhadeira para movimentação de carga",
-      label: "Empilhadeira",
-      kind: "service",
-    },
-  ] as const;
 
   return (
     <div className="mesh-bg text-[#1a1822]">
@@ -161,10 +116,7 @@ export default async function ProdutosEServicosPage() {
 
         <section className="pb-10 sm:pb-12 md:pb-14">
           <div className="mx-auto grid max-w-6xl gap-6 px-4 sm:gap-8 sm:px-6 lg:grid-cols-[460px_minmax(0,1fr)] lg:items-start">
-            <RotatingPhotoMosaic
-              className="order-2 lg:order-1"
-              pool={[...organizationMosaicPool]}
-            />
+            <CatalogPhotoMosaic className="order-2 lg:order-1" />
 
             <div className="order-1 rounded-[28px] border border-white/60 bg-white/90 p-5 shadow-xl shadow-[#2f173f]/10 sm:p-6 md:p-10 lg:order-2">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">Organização comercial</p>
@@ -198,63 +150,32 @@ export default async function ProdutosEServicosPage() {
               skip={1}
               media={[
                 {
-                  rotate: {
-                    items: [
-                      {
-                        src: "/imagens_megabox/palete_plastico.webp",
-                        alt: "Paletes de plástico",
-                        label: "Paletes de plástico",
-                      },
-                      {
-                        src: "/imagens_megabox/palete_metal.webp",
-                        alt: "Paletes de metal",
-                        label: "Paletes de metal",
-                      },
-                      {
-                        src: "/imagens_megabox/chapatex.webp",
-                        alt: "Chapatex e proteção de carga",
-                        label: "Chapatex",
-                      },
-                      {
-                        src: "/imagens_megabox/film_stretch.webp",
-                        alt: "Filme stretch para proteção",
-                        label: "Filme stretch",
-                      },
-                      {
-                        src: "/imagens_megabox/estrado_plastico.jpeg",
-                        alt: "Estrado plástico para armazenagem",
-                        label: "Estrado plástico",
-                      },
-                    ],
+                  catalogRotate: {
+                    type: "produto",
                     intervalMs: 3400,
                     transitionMs: 650,
+                    maxItems: 48,
                   },
-                  alt: "Produtos para otimizar sua logística",
-                  label: "Produtos",
+                  label: "Produtos cadastrados",
                 },
                 {
-                  src: "/imagens_megabox/hero-1.jpg",
-                  alt: "Paletes para operação logística",
-                  label: "Paletes de madeira",
-                },
-                {
-                  rotate: {
-                    items: [
-                      {
-                        src: "/imagens_megabox/paleteira.webp",
-                        alt: "Paleteira para movimentação de carga",
-                        label: "Paleteira",
-                      },
-                      {
-                        src: "/imagens_megabox/empilhadeira.png",
-                        alt: "Empilhadeira para movimentação de carga",
-                        label: "Empilhadeira",
-                      },
-                    ],
+                  catalogRotate: {
+                    type: "produto",
+                    search: "palete",
                     intervalMs: 3600,
                     transitionMs: 650,
+                    maxItems: 48,
                   },
-                  label: "Serviços e equipamentos",
+                  label: "Paletes (catálogo)",
+                },
+                {
+                  catalogRotate: {
+                    type: "servico",
+                    intervalMs: 3600,
+                    transitionMs: 650,
+                    maxItems: 48,
+                  },
+                  label: "Serviços cadastrados",
                 },
               ]}
             />

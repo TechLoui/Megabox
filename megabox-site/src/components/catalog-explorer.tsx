@@ -20,7 +20,7 @@ type CatalogExplorerProps = {
 const categoryImages: Record<string, string> = {
   Paletes: "/imagens_megabox/palete_madeira.png",
   "Embalagens e Proteção": "/imagens_megabox/chapatex.png",
-  Armazenagem: "/imagens_megabox/palete_metal.webp",
+  Armazenagem: "/imagens_megabox/palete_madeira.png",
   "Serviços e Equipamentos": "/imagens_megabox/empilhadeira.png",
 };
 
@@ -28,16 +28,16 @@ const productImages: Record<string, string> = {
   "Palete de madeira (Novos, usados e seminovos)":
     "/imagens_megabox/palete_madeira.png",
   "Chapatex (Novas, usadas e seminovas)": "/imagens_megabox/chapatex.png",
-  "Palete de plástico": "/imagens_megabox/palete_plastico.webp",
-  "Palete de Metal": "/imagens_megabox/palete_metal.webp",
-  "Porta Palete": "/imagens_megabox/palete_metal.webp",
-  "Rack Metálico": "/imagens_megabox/palete_metal.webp",
-  "Rack Aramado": "/imagens_megabox/palete_metal.webp",
-  "Gaiola Aramada": "/imagens_megabox/palete_metal.webp",
+  "Palete de plástico": "/imagens_megabox/palete_madeira.png",
+  "Palete de Metal": "/imagens_megabox/palete_madeira.png",
+  "Porta Palete": "/imagens_megabox/palete_madeira.png",
+  "Rack Metálico": "/imagens_megabox/palete_madeira.png",
+  "Rack Aramado": "/imagens_megabox/palete_madeira.png",
+  "Gaiola Aramada": "/imagens_megabox/palete_madeira.png",
   "Serviços (Reforma de paletes + Compra de paletes)":
-    "/imagens_megabox/paleteira.webp",
-  "Reforma de paletes": "/imagens_megabox/paleteira.webp",
-  "Compra de paletes": "/imagens_megabox/paleteira.webp",
+    "/imagens_megabox/empilhadeira.png",
+  "Reforma de paletes": "/imagens_megabox/empilhadeira.png",
+  "Compra de paletes": "/imagens_megabox/empilhadeira.png",
 };
 
 const productDetails: Record<string, string[]> = {

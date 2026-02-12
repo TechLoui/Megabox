@@ -16,10 +16,12 @@ type CatalogItem = {
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
+const isWebp = (value: string) => value.toLowerCase().includes(".webp");
+
 const getItemImage = (item: CatalogItem) =>
-  item.imageUrls?.[0] ??
-  (item.images?.[0]?.startsWith("http") ? item.images?.[0] : undefined) ??
-  "/imagens_megabox/galpao_logistica.webp";
+  item.imageUrls?.find((value) => value && !isWebp(value)) ??
+  item.images?.find((value) => value.startsWith("http") && !isWebp(value)) ??
+  null;
 
 type MarqueeCard = {
   name: string;
@@ -111,7 +113,11 @@ export function CatalogMarqueeSection({
     () =>
       items
         .filter((item) => item.type === "produto" && item.status !== "Inativo" && item.name)
-        .map((item) => ({ name: item.name, image: getItemImage(item) })),
+        .map((item) => {
+          const image = getItemImage(item);
+          return image ? { name: item.name, image } : null;
+        })
+        .filter(Boolean) as MarqueeCard[],
     [items],
   );
 
@@ -119,7 +125,11 @@ export function CatalogMarqueeSection({
     () =>
       items
         .filter((item) => item.type === "servico" && item.status !== "Inativo" && item.name)
-        .map((item) => ({ name: item.name, image: getItemImage(item) })),
+        .map((item) => {
+          const image = getItemImage(item);
+          return image ? { name: item.name, image } : null;
+        })
+        .filter(Boolean) as MarqueeCard[],
     [items],
   );
 
@@ -143,7 +153,7 @@ export function CatalogMarqueeSection({
               <Marquee label="Produtos" items={products} />
             ) : (
               <div className="rounded-3xl border border-white/60 bg-white/80 p-6 text-sm text-[#5f5668]">
-                {loaded ? "Nenhum produto cadastrado no catálogo." : "Carregando produtos..."}
+                {loaded ? "Nenhum produto com foto cadastrado no catálogo." : "Carregando produtos..."}
               </div>
             )}
           </Reveal>
@@ -153,7 +163,7 @@ export function CatalogMarqueeSection({
               <Marquee label="Serviços" items={services} reverse />
             ) : (
               <div className="rounded-3xl border border-white/60 bg-white/80 p-6 text-sm text-[#5f5668]">
-                {loaded ? "Nenhum serviço cadastrado no catálogo." : "Carregando serviços..."}
+                {loaded ? "Nenhum serviço com foto cadastrado no catálogo." : "Carregando serviços..."}
               </div>
             )}
           </Reveal>

@@ -21,18 +21,25 @@ type CatalogItem = {
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
+const isWebp = (value: string) => value.toLowerCase().includes(".webp");
+
+const fallbackImageFor = (type?: string) =>
+  type === "servico"
+    ? "/imagens_megabox/empilhadeira.png"
+    : "/imagens_megabox/palete_madeira.png";
+
 const getItemImage = (item: CatalogItem) =>
-  item.imageUrls?.[0] ??
-  (item.images?.[0]?.startsWith("http") ? item.images?.[0] : undefined) ??
-  "/imagens_megabox/galpao_logistica.webp";
+  item.imageUrls?.find((value) => value && !isWebp(value)) ??
+  item.images?.find((value) => value.startsWith("http") && !isWebp(value)) ??
+  fallbackImageFor(item.type);
 
 const getItemImages = (item: CatalogItem) => {
   const urls = [
     ...(item.imageUrls ?? []),
     ...(item.images ?? []).filter((value) => value.startsWith("http")),
   ];
-  const unique = Array.from(new Set(urls));
-  return unique.length ? unique : ["/imagens_megabox/galpao_logistica.webp"];
+  const unique = Array.from(new Set(urls)).filter((value) => value && !isWebp(value));
+  return unique.length ? unique : [fallbackImageFor(item.type)];
 };
 
 const truncate = (text: string, max = 120) => {

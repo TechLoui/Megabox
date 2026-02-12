@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { MarkdownRenderer } from "@/components/markdown-renderer";
+import { CatalogRotatingImage } from "@/components/catalog-rotating-image";
 import { RotatingImage, type RotatingImageItem } from "@/components/rotating-image";
 
 type SectionMedia = {
@@ -7,6 +8,13 @@ type SectionMedia = {
   alt?: string;
   label?: string;
   fit?: "cover" | "contain";
+  catalogRotate?: {
+    type?: "produto" | "servico";
+    search?: string;
+    intervalMs?: number;
+    transitionMs?: number;
+    maxItems?: number;
+  };
   rotate?: {
     items: Array<{
       src: string;
@@ -137,6 +145,23 @@ export function MarkdownTopicSections({
                         )}
                         intervalMs={mediaItem.rotate.intervalMs}
                         transitionMs={mediaItem.rotate.transitionMs}
+                        sizes="(max-width: 1024px) 100vw, 440px"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/15" />
+                    </div>
+                     <div className="absolute bottom-4 left-4 max-w-[calc(100%-2rem)] rounded-full bg-black/45 px-4 py-2 text-center text-[9px] font-semibold uppercase leading-tight tracking-[0.2em] text-white backdrop-blur sm:text-[10px] sm:tracking-[0.25em]">
+                      {mediaItem.label ?? "Campo para foto"}
+                    </div>
+                  </>
+                ) : mediaItem?.catalogRotate ? (
+                  <>
+                    <div className="relative aspect-[3/2] w-full">
+                      <CatalogRotatingImage
+                        type={mediaItem.catalogRotate.type}
+                        search={mediaItem.catalogRotate.search}
+                        intervalMs={mediaItem.catalogRotate.intervalMs}
+                        transitionMs={mediaItem.catalogRotate.transitionMs}
+                        maxItems={mediaItem.catalogRotate.maxItems}
                         sizes="(max-width: 1024px) 100vw, 440px"
                       />
                       <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/10 to-black/15" />
