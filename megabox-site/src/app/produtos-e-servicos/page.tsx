@@ -259,7 +259,7 @@ export default async function ProdutosEServicosPage() {
               ]}
             />
 
-            <div className="mt-8 rounded-[28px] border border-white/60 bg-white/90 p-5 shadow-xl shadow-[#2f173f]/10 sm:mt-10 sm:p-6 md:p-10">
+            <div className="mt-8 rounded-[28px] border border-white/60 bg-white/90 p-5 text-center shadow-xl shadow-[#2f173f]/10 sm:mt-10 sm:p-6 sm:text-left md:p-10">
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">Cotação rápida</p>
               <h2 className="mt-3 font-display text-xl text-[#1d1824] sm:text-2xl md:text-3xl">Quer orçamento em minutos?</h2>
               <p className="mt-3 text-sm text-[#5f5668] sm:text-base">

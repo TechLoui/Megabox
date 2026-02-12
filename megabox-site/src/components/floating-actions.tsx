@@ -92,8 +92,28 @@ export function FloatingActions({
   return (
     <>
       <div
-        className={`fixed right-2 top-20 z-50 transition-opacity duration-300 sm:right-4 sm:top-4 lg:hidden ${visibilityClass}`}
+        className={`fixed bottom-20 right-2 z-50 flex flex-col items-end transition-opacity duration-300 sm:bottom-24 sm:right-4 lg:hidden ${visibilityClass}`}
       >
+        <div
+          className={`mb-3 origin-bottom-right rounded-3xl border border-white/60 bg-white/95 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#5f5668] shadow-xl shadow-[#2f173f]/10 backdrop-blur transition ${
+            open
+              ? "pointer-events-auto scale-100 opacity-100"
+              : "pointer-events-none scale-95 opacity-0"
+          }`}
+        >
+          <nav className="flex flex-col gap-3">
+            {navItems.map((item) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className="transition hover:text-[#730790]"
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+
         <button
           type="button"
           aria-expanded={open}
@@ -132,31 +152,12 @@ export function FloatingActions({
             </svg>
           )}
         </button>
-        <div
-          className={`mt-3 origin-top-right rounded-3xl border border-white/60 bg-white/95 px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#5f5668] shadow-xl shadow-[#2f173f]/10 backdrop-blur transition ${
-            open
-              ? "pointer-events-auto scale-100 opacity-100"
-              : "pointer-events-none scale-95 opacity-0"
-          }`}
-        >
-          <nav className="flex flex-col gap-3">
-            {navItems.map((item) => (
-              <a
-                key={item.label}
-                href={item.href}
-                className="transition hover:text-[#730790]"
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-        </div>
       </div>
 
       <a
         href={whatsappHref}
         onClick={() => trackEvent({ type: "site_whatsapp_click", page: window.location.pathname })}
-        className={`fixed right-2 top-2 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#1fb66b] text-white shadow-2xl shadow-[#1fb66b]/40 transition hover:scale-105 sm:right-4 sm:top-4 ${visibilityClass} lg:right-6 lg:top-auto lg:bottom-6 lg:opacity-100 lg:pointer-events-auto`}
+        className={`fixed bottom-2 right-2 z-40 flex h-14 w-14 items-center justify-center rounded-full bg-[#1fb66b] text-white shadow-2xl shadow-[#1fb66b]/40 transition hover:scale-105 sm:bottom-4 sm:right-4 ${visibilityClass} lg:bottom-6 lg:right-6 lg:opacity-100 lg:pointer-events-auto`}
         aria-label="WhatsApp Grupo Megabox"
       >
         <svg
