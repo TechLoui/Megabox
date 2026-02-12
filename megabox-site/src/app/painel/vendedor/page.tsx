@@ -170,7 +170,12 @@ type HeatmapResponse = {
   counts: Record<string, number>;
 };
 
-type HeatmapPage = "/" | "/catalogo" | "/quem-somos" | "/produtos-e-servicos" | "/cadastro";
+type HeatmapPage =
+  | "/"
+  | "/catalogo"
+  | "/quem-somos"
+  | "/produtos-e-servicos"
+  | "/cadastro/cliente";
 
 const statusPill: Record<string, string> = {
   "Em transito": "bg-[#730790]/10 text-[#730790]",
@@ -5875,7 +5880,7 @@ export default function AdminPanelPage() {
                             <option value="/catalogo">Catalogo</option>
                             <option value="/quem-somos">Quem Somos</option>
                             <option value="/produtos-e-servicos">Produtos e Servicos</option>
-                            <option value="/cadastro">Cadastro</option>
+                            <option value="/cadastro/cliente">Cadastro (Cliente)</option>
                           </select>
                         </label>
                         <label className="flex flex-col gap-2">

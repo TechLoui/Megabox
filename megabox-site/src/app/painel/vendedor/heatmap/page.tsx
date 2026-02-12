@@ -26,7 +26,7 @@ const pageOptions = [
   { label: "Catalogo", value: "/catalogo" },
   { label: "Quem Somos", value: "/quem-somos" },
   { label: "Produtos e Servicos", value: "/produtos-e-servicos" },
-  { label: "Cadastro", value: "/cadastro" },
+  { label: "Cadastro (Cliente)", value: "/cadastro/cliente" },
 ] as const;
 
 type HeatmapPage = (typeof pageOptions)[number]["value"];

@@ -9,7 +9,7 @@ const TRACKED_PAGES = new Set([
   "/catalogo",
   "/quem-somos",
   "/produtos-e-servicos",
-  "/cadastro",
+  "/cadastro/cliente",
 ]);
 
 const shouldTrackPath = (pathname: string) => TRACKED_PAGES.has(pathname);
