@@ -47,8 +47,11 @@ export default async function ProdutosEServicosPage() {
     <div className="mesh-bg text-[#1a1822]">
       <MarketingHeader navItems={marketingNavItems} />
 
-      <main className="pt-20 sm:pt-24">
-        <section className="relative overflow-hidden pb-12 pt-8 sm:pb-14 sm:pt-10 md:pb-16">
+      <main className="pt-0">
+        <section
+          id="produtos-servicos-hero"
+          className="relative overflow-hidden pb-12 pt-24 sm:pb-14 sm:pt-28 md:pb-16 lg:pt-32"
+        >
           <div className="absolute inset-0">
             <Image
               src="/imagens_megabox/hero-1.jpg"
@@ -214,7 +217,11 @@ export default async function ProdutosEServicosPage() {
         </section>
       </main>
 
-      <FloatingActions navItems={marketingNavItems} whatsappHref={whatsappHref} />
+      <FloatingActions
+        heroId="produtos-servicos-hero"
+        navItems={marketingNavItems}
+        whatsappHref={whatsappHref}
+      />
     </div>
   );
 }
