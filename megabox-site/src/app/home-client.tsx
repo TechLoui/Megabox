@@ -578,7 +578,7 @@ export default function HomeClient({
                     <div className="rounded-3xl border border-white/60 bg-white/80 p-6 text-sm text-[#5f5668]">
                       {catalogLoaded
                         ? "Nenhum servico cadastrado no painel."
-                        : "Carregando servicos..."}
+                        : "Carregando serviços..."}
                     </div>
                   )}
                 </div>

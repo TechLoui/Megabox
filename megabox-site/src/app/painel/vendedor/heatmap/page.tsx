@@ -23,9 +23,9 @@ type HeatmapResponse = {
 
 const pageOptions = [
   { label: "Home", value: "/" },
-  { label: "Catalogo", value: "/catalogo" },
+  { label: "Catálogo", value: "/catalogo" },
   { label: "Quem Somos", value: "/quem-somos" },
-  { label: "Produtos e Servicos", value: "/produtos-e-servicos" },
+  { label: "Produtos e Serviços", value: "/produtos-e-servicos" },
   { label: "Cadastro (Cliente)", value: "/cadastro/cliente" },
 ] as const;
 
@@ -262,7 +262,7 @@ export default function HeatmapViewerPage() {
       setHeatmap(data);
     } catch {
       setHeatmap(null);
-      setError("Nao foi possivel carregar o mapa de calor.");
+      setError("Não foi possível carregar o mapa de calor.");
     } finally {
       setLoading(false);
     }
@@ -439,7 +439,7 @@ export default function HeatmapViewerPage() {
         })}
       </div>
       <p className="text-[11px] text-[#6b6275]">
-        Cores relativas ao ponto mais clicado (pico) do periodo.
+        Cores relativas ao ponto mais clicado (pico) do período.
       </p>
     </div>
   );
@@ -511,7 +511,7 @@ export default function HeatmapViewerPage() {
               </div>
               <div className="flex flex-wrap items-end gap-3 text-xs text-[#5f5668]">
                 <label className="flex flex-col gap-2">
-                  Pagina
+                  Página
                   <select
                     value={page}
                     onChange={(event) =>
@@ -687,7 +687,7 @@ export default function HeatmapViewerPage() {
 
             <p className="mt-4 text-[11px] text-[#6b6275]">
               Dica: este preview e somente leitura. O mapa mostra distribuicao de cliques no
-              periodo selecionado.
+              período selecionado.
             </p>
             {fitScale < 0.995 ? (
               <p className="mt-1 text-[11px] text-[#6b6275]">
@@ -716,7 +716,7 @@ export default function HeatmapViewerPage() {
                     </>
                   ) : (
                     <span className="text-[#6b6275]">
-                      Passe o mouse sobre areas com cliques para ver as metricas.
+                      Passe o mouse sobre áreas com cliques para ver as métricas.
                     </span>
                   )}
                 </div>
@@ -760,7 +760,7 @@ export default function HeatmapViewerPage() {
               </div>
               <div className="rounded-2xl border border-[#730790]/10 bg-white/80 px-4 py-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                  Pagina
+                  Página
                 </p>
                 <p className="mt-2 text-sm font-semibold text-[#1d1824]">
                   {pageOptions.find((option) => option.value === page)?.label ?? page}
@@ -768,7 +768,7 @@ export default function HeatmapViewerPage() {
               </div>
               <div className="rounded-2xl border border-[#730790]/10 bg-white/80 px-4 py-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                  Dispositivo / Periodo
+                  Dispositivo / Período
                 </p>
                 <p className="mt-2 text-sm font-semibold text-[#1d1824]">
                   {device === "desktop" ? "Desktop" : "Mobile"} - {fromDay} a {toDay} ({rangeDays}d)

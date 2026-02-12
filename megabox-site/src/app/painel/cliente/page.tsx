@@ -228,7 +228,7 @@ export default function ClientPanelPage() {
       setActionMessage("Atualizado com sucesso.");
       return true;
     } catch {
-      setActionError("Nao foi possivel atualizar o envio.");
+      setActionError("Não foi possível atualizar o envio.");
       return false;
     } finally {
       setActionLoading(null);
@@ -369,7 +369,7 @@ export default function ClientPanelPage() {
       setReportDescription("");
       setReportFiles([]);
     } catch {
-      setActionError("Nao foi possivel registrar o problema.");
+      setActionError("Não foi possível registrar o problema.");
     } finally {
       setActionLoading(null);
     }
@@ -387,7 +387,7 @@ export default function ClientPanelPage() {
       const data = await res.json();
       window.open(data.url, "_blank", "noopener");
     } catch {
-      setActionError("Nao foi possivel baixar o documento.");
+      setActionError("Não foi possível baixar o documento.");
     }
   };
 
@@ -435,7 +435,7 @@ export default function ClientPanelPage() {
         })),
       });
     } catch {
-      setActionError("Nao foi possivel carregar os anexos.");
+      setActionError("Não foi possível carregar os anexos.");
     } finally {
       setDetailLoading(false);
     }
@@ -941,12 +941,12 @@ export default function ClientPanelPage() {
               </p>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 {[
-                  { label: "Razao social", value: clientProfile.razaoSocial },
+                  { label: "Razão social", value: clientProfile.razaoSocial },
                   { label: "CNPJ", value: clientProfile.cnpj },
-                  { label: "Responsavel", value: clientProfile.responsavel },
+                  { label: "Responsável", value: clientProfile.responsavel },
                   { label: "E-mail", value: clientProfile.email },
                   { label: "Telefone", value: clientProfile.telefone },
-                  { label: "Endereco", value: clientProfile.endereco },
+                  { label: "Endereço", value: clientProfile.endereco },
                   { label: "Status", value: clientProfile.status },
                 ].map((item) => (
                   <div

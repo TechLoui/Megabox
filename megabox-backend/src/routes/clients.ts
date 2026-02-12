@@ -234,7 +234,7 @@ router.post(
         ? await firebaseAuth.generatePasswordResetLink(email, { url: continueUrl })
         : await firebaseAuth.generatePasswordResetLink(email);
     } catch {
-      // Fallback sem continue URL caso o dominio nao esteja autorizado no Firebase.
+      // Fallback sem continue URL caso o domínio não esteja autorizado no Firebase.
       passwordLink = await firebaseAuth.generatePasswordResetLink(email);
     }
 

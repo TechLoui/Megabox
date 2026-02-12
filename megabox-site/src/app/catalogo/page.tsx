@@ -53,8 +53,8 @@ export default function CatalogoPage() {
   const detailsItemRef = useRef<CatalogItem | null>(null);
 
   const buildWhatsAppQuoteHref = (item: CatalogItem) => {
-    const message = `Ola! Gostaria de uma cotacao para ${
-      item.type === "servico" ? "o servico" : "o produto"
+    const message = `Olá! Gostaria de uma cotação para ${
+      item.type === "servico" ? "o serviço" : "o produto"
     }: ${item.name}.`;
     return `https://wa.me/5562993837165?text=${encodeURIComponent(message)}`;
   };

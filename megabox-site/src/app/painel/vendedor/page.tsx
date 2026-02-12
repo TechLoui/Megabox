@@ -313,8 +313,8 @@ const navItems = [
   "Envios",
   "Clientes",
   "Vendedores",
-  "Produtos e Servicos",
-  "Relatorios",
+  "Produtos e Serviços",
+  "Relatórios",
   "Mapa de Calor",
 ];
 
@@ -324,8 +324,8 @@ const navIconPaths: Record<string, string> = {
   Clientes: "M7 14a4 4 0 1 1 8 0v1H7v-1Zm-3 8a6 6 0 0 1 16 0",
   Vendedores:
     "M16 11a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21a8 8 0 0 1 16 0",
-  "Produtos e Servicos": "M5 6h6v5H5V6Zm8 0h6v5h-6V6ZM5 13h6v5H5v-5Zm8 0h6v5h-6v-5Z",
-  Relatorios: "M4 18V6m0 12h16M8 14v-4m4 6V8m4 8v-6",
+  "Produtos e Serviços": "M5 6h6v5H5V6Zm8 0h6v5h-6V6ZM5 13h6v5H5v-5Zm8 0h6v5h-6v-5Z",
+  "Relatórios": "M4 18V6m0 12h16M8 14v-4m4 6V8m4 8v-6",
   "Mapa de Calor": "M4 5h6v6H4V5Zm10 0h6v6h-6V5ZM4 13h6v6H4v-6Zm10 3h6v3h-6v-3Z",
 };
 
@@ -719,10 +719,10 @@ export default function AdminPanelPage() {
           });
           setClients(items);
         } else {
-          setActionError("Nao foi possivel carregar os clientes.");
+          setActionError("Não foi possível carregar os clientes.");
         }
       } else {
-        setActionError("Nao foi possivel carregar os clientes.");
+        setActionError("Não foi possível carregar os clientes.");
       }
       if (shipmentsRes.ok) {
         const data = await shipmentsRes.json();
@@ -762,7 +762,7 @@ export default function AdminPanelPage() {
         setInviteItems((data.items ?? []).slice(0, 50));
       }
     } catch {
-      setActionError("Nao foi possivel carregar os dados.");
+      setActionError("Não foi possível carregar os dados.");
     } finally {
       setLoading(false);
     }
@@ -821,7 +821,7 @@ export default function AdminPanelPage() {
       const data = (await res.json()) as AnalyticsReport;
       setAnalyticsReport(data);
     } catch {
-      setAnalyticsError("Nao foi possivel carregar os relatorios.");
+      setAnalyticsError("Não foi possível carregar os relatórios.");
       setAnalyticsReport(null);
     } finally {
       setAnalyticsLoading(false);
@@ -849,7 +849,7 @@ export default function AdminPanelPage() {
       const data = await res.json();
       setHeatmapData(data as HeatmapResponse);
     } catch {
-      setHeatmapError("Nao foi possivel carregar o mapa de calor.");
+      setHeatmapError("Não foi possível carregar o mapa de calor.");
       setHeatmapData(null);
     } finally {
       setHeatmapLoading(false);
@@ -894,7 +894,7 @@ export default function AdminPanelPage() {
           .filter((seller) => seller.uid)
       );
     } catch {
-      setSellerUsersError("Nao foi possivel carregar os vendedores.");
+      setSellerUsersError("Não foi possível carregar os vendedores.");
       setSellerUsers([]);
     } finally {
       setSellerUsersLoading(false);
@@ -906,7 +906,7 @@ export default function AdminPanelPage() {
     const uid = sellerRoleUid.trim();
 
     if (!email && !uid) {
-      setActionError("Informe o e-mail ou o UID do usuario.");
+      setActionError("Informe o e-mail ou o UID do usuário.");
       return;
     }
 
@@ -936,14 +936,14 @@ export default function AdminPanelPage() {
 
       setActionMessage(
         sellerRoleValue === "seller"
-          ? "Permissao de vendedor concedida."
-          : "Permissao atualizada para cliente."
+          ? "Permissão de vendedor concedida."
+          : "Permissão atualizada para cliente."
       );
       setSellerRoleEmail("");
       setSellerRoleUid("");
       await loadSellerUsers();
     } catch {
-      setActionError("Nao foi possivel atualizar a permissao do usuario.");
+      setActionError("Não foi possível atualizar a permissão do usuário.");
     } finally {
       setSellerRoleSubmitting(false);
     }
@@ -964,7 +964,7 @@ export default function AdminPanelPage() {
   }, [heatmapDevice, heatmapFromDay, heatmapPage, heatmapToDay]);
 
   useEffect(() => {
-    if (activeTab === "Relatorios") {
+    if (activeTab === "Relatórios") {
       loadAnalytics();
     }
   }, [activeTab, loadAnalytics]);
@@ -1173,7 +1173,7 @@ export default function AdminPanelPage() {
 
     reportFormLeads.forEach((lead) => {
       const raw = lead.itemName ?? lead.itemId ?? "";
-      const label = String(raw).trim() || "Nao informado";
+      const label = String(raw).trim() || "Não informado";
       counts.set(label, (counts.get(label) ?? 0) + 1);
     });
 
@@ -1435,7 +1435,7 @@ export default function AdminPanelPage() {
         }),
       });
       if (!res.ok) {
-        setInviteError("Nao foi possivel gerar o convite.");
+        setInviteError("Não foi possível gerar o convite.");
         return;
       }
       const data = await res.json();
@@ -1450,7 +1450,7 @@ export default function AdminPanelPage() {
       setInviteLink(computedLink);
       await loadData();
     } catch {
-      setInviteError("Nao foi possivel gerar o convite.");
+      setInviteError("Não foi possível gerar o convite.");
     } finally {
       setInviteLoading(false);
     }
@@ -1471,7 +1471,7 @@ export default function AdminPanelPage() {
       setActionMessage("Link excluido.");
       await loadData();
     } catch {
-      setActionError("Nao foi possivel excluir o link.");
+      setActionError("Não foi possível excluir o link.");
     }
   };
 
@@ -1652,7 +1652,7 @@ export default function AdminPanelPage() {
       await loadData();
     } catch {
       setActionError(
-        editingShipmentId ? "Nao foi possivel atualizar o envio." : "Nao foi possivel registrar o envio."
+        editingShipmentId ? "Não foi possível atualizar o envio." : "Não foi possível registrar o envio."
       );
     } finally {
       setIsSubmitting(false);
@@ -1751,7 +1751,7 @@ export default function AdminPanelPage() {
       await loadData();
     } catch {
       setActionError(
-        editingDocumentId ? "Nao foi possivel atualizar o documento." : "Nao foi possivel anexar o documento."
+        editingDocumentId ? "Não foi possível atualizar o documento." : "Não foi possível anexar o documento."
       );
     } finally {
       setIsSubmitting(false);
@@ -1874,12 +1874,12 @@ export default function AdminPanelPage() {
       setEditingCatalogId(null);
       setShowCatalogForm(false);
       setActionMessage(
-        editingCatalogId ? "Item atualizado no catalogo." : "Item cadastrado no catalogo."
+        editingCatalogId ? "Item atualizado no catálogo." : "Item cadastrado no catálogo."
       );
       await loadData();
     } catch {
       setActionError(
-        editingCatalogId ? "Nao foi possivel atualizar o item." : "Nao foi possivel cadastrar o item."
+        editingCatalogId ? "Não foi possível atualizar o item." : "Não foi possível cadastrar o item."
       );
     } finally {
       setIsSubmitting(false);
@@ -1906,7 +1906,7 @@ export default function AdminPanelPage() {
       setActionMessage("Categoria criada.");
       await loadData();
     } catch {
-      setActionError("Nao foi possivel criar a categoria.");
+      setActionError("Não foi possível criar a categoria.");
     } finally {
       setIsSubmitting(false);
     }
@@ -1930,7 +1930,7 @@ export default function AdminPanelPage() {
       setActionMessage("Categoria atualizada.");
       await loadData();
     } catch {
-      setActionError("Nao foi possivel atualizar a categoria.");
+      setActionError("Não foi possível atualizar a categoria.");
     } finally {
       setIsSubmitting(false);
     }
@@ -1946,7 +1946,7 @@ export default function AdminPanelPage() {
       setActionMessage("Categoria removida.");
       await loadData();
     } catch {
-      setActionError("Nao foi possivel remover a categoria.");
+      setActionError("Não foi possível remover a categoria.");
     } finally {
       setIsSubmitting(false);
     }
@@ -2001,7 +2001,7 @@ export default function AdminPanelPage() {
 
   const exportReportPdf = async () => {
     if (!analyticsReport) {
-      setActionError("Carregue um periodo para exportar o relatorio.");
+      setActionError("Carregue um período para exportar o relatório.");
       return;
     }
 
@@ -2060,10 +2060,10 @@ export default function AdminPanelPage() {
       doc.setTextColor(255, 255, 255);
       doc.setFont("helvetica", "bold");
       doc.setFontSize(16);
-      doc.text("Relatorio do Formulario", margin + 56, 36);
+      doc.text("Relatório do Formulário", margin + 56, 36);
       doc.setFont("helvetica", "normal");
       doc.setFontSize(10);
-      const generatedLabel = `Periodo: ${analyticsReport.fromDay} a ${analyticsReport.toDay}  |  Gerado em ${new Date().toLocaleDateString(
+      const generatedLabel = `Período: ${analyticsReport.fromDay} a ${analyticsReport.toDay}  |  Gerado em ${new Date().toLocaleDateString(
         "pt-BR"
       )}`;
       doc.text(generatedLabel, margin + 56, 54);
@@ -2071,12 +2071,12 @@ export default function AdminPanelPage() {
       doc.setTextColor(29, 24, 36);
 
       const summaryRows: Array<[string, string]> = [
-        ["Formularios enviados", String(reportTotals.quoteFormSubmits)],
-        ["Interesses unicos", String(reportInterests.unique)],
-        ["Visitantes unicos", String(reportTotals.uniqueVisitors)],
-        ["Sessoes unicas", String(reportTotals.uniqueSessions)],
+        ["Formulários enviados", String(reportTotals.quoteFormSubmits)],
+        ["Interesses únicos", String(reportInterests.unique)],
+        ["Visitantes únicos", String(reportTotals.uniqueVisitors)],
+        ["Sessões únicas", String(reportTotals.uniqueSessions)],
         [
-          "Visualizacoes (Home + Catalogo)",
+          "Visualizações (Home + Catálogo)",
           String(reportTotals.pageViewsHome + reportTotals.pageViewsCatalog),
         ],
       ];
@@ -2107,7 +2107,7 @@ export default function AdminPanelPage() {
 
       autoTable(doc, {
         startY: afterSummaryY + 24,
-        head: [["Interesse (produto/servico)", "Qtd", "%"]],
+        head: [["Interesse (produto/serviço)", "Qtd", "%"]],
         body: interestRows.length
           ? interestRows
           : [["-", "0", "-"]],
@@ -2133,7 +2133,7 @@ export default function AdminPanelPage() {
 
       autoTable(doc, {
         startY: afterInterestsY + 24,
-        head: [["Pagina", "Qtd", "%"]],
+        head: [["Página", "Qtd", "%"]],
         body: pageRows.length ? pageRows : [["-", "0", "-"]],
         margin: { left: margin, right: margin },
         styles: { fontSize: 8, cellPadding: 6, textColor: [45, 36, 54] },
@@ -2182,7 +2182,7 @@ export default function AdminPanelPage() {
         doc.setFontSize(9);
         doc.setTextColor(107, 98, 117);
         doc.text("Grupo Megabox", margin, pageHeight - 18);
-        doc.text(`Pagina ${page} de ${pageCount}`, pageWidth - margin, pageHeight - 18, {
+        doc.text(`Página ${page} de ${pageCount}`, pageWidth - margin, pageHeight - 18, {
           align: "right",
         });
       }
@@ -2191,7 +2191,7 @@ export default function AdminPanelPage() {
       doc.save(filename);
       setShowReportExport(false);
     } catch {
-      setActionError("Nao foi possivel exportar o PDF do relatorio.");
+      setActionError("Não foi possível exportar o PDF do relatório.");
     } finally {
       setReportExporting(false);
     }
@@ -2227,7 +2227,7 @@ export default function AdminPanelPage() {
       setActionMessage("Envio removido.");
       await loadData();
     } catch {
-      setActionError("Nao foi possivel remover o envio.");
+      setActionError("Não foi possível remover o envio.");
     }
   };
 
@@ -2246,7 +2246,7 @@ export default function AdminPanelPage() {
       );
       setActionMessage("Status atualizado.");
     } catch {
-      setActionError("Nao foi possivel atualizar o status.");
+      setActionError("Não foi possível atualizar o status.");
     }
   };
 
@@ -2267,7 +2267,7 @@ export default function AdminPanelPage() {
       const data = await res.json();
       window.open(data.url, "_blank", "noopener");
     } catch {
-      setActionError("Nao foi possivel gerar o link de download.");
+      setActionError("Não foi possível gerar o link de download.");
     }
   };
 
@@ -2315,7 +2315,7 @@ export default function AdminPanelPage() {
       setNewShipmentStatusColor("#730790");
       setActionMessage("Status adicionado.");
     } catch {
-      setActionError("Nao foi possivel adicionar o status.");
+      setActionError("Não foi possível adicionar o status.");
     } finally {
       setIsSubmitting(false);
     }
@@ -2332,7 +2332,7 @@ export default function AdminPanelPage() {
       setShipmentStatusItems((prev) => prev.filter((item) => item.id !== statusId));
       setActionMessage("Status removido.");
     } catch {
-      setActionError("Nao foi possivel remover o status.");
+      setActionError("Não foi possível remover o status.");
     }
   };
 
@@ -2389,7 +2389,7 @@ export default function AdminPanelPage() {
       setEditingShipmentStatusColor("#730790");
       setActionMessage("Status atualizado.");
     } catch {
-      setActionError("Nao foi possivel atualizar o status.");
+      setActionError("Não foi possível atualizar o status.");
     } finally {
       setIsSubmitting(false);
     }
@@ -2415,7 +2415,7 @@ export default function AdminPanelPage() {
       setActionMessage("Documento removido.");
       await loadData();
     } catch {
-      setActionError("Nao foi possivel remover o documento.");
+      setActionError("Não foi possível remover o documento.");
     }
   };
 
@@ -2440,7 +2440,7 @@ export default function AdminPanelPage() {
       const data = await res.json();
       window.open(data.url, "_blank", "noopener");
     } catch {
-      setActionError("Nao foi possivel gerar o link de download.");
+      setActionError("Não foi possível gerar o link de download.");
     }
   };
 
@@ -2463,15 +2463,15 @@ export default function AdminPanelPage() {
   };
 
   const handleDeleteCatalogItem = async (id: string) => {
-    if (!window.confirm("Deseja remover este item do catalogo?")) return;
+    if (!window.confirm("Deseja remover este item do catálogo?")) return;
     setActionError(null);
     setActionMessage(null);
     try {
       await fetchWithToken(`${apiBase}/api/catalog/${id}`, { method: "DELETE" });
-      setActionMessage("Item removido do catalogo.");
+      setActionMessage("Item removido do catálogo.");
       await loadData();
     } catch {
-      setActionError("Nao foi possivel remover o item.");
+      setActionError("Não foi possível remover o item.");
     }
   };
 
@@ -2543,7 +2543,7 @@ export default function AdminPanelPage() {
           }),
         });
         if (!res.ok) {
-          let message = "Nao foi possivel gerar o link.";
+          let message = "Não foi possível gerar o link.";
           try {
             const data = await res.json();
             if (data?.message) message = data.message;
@@ -2564,8 +2564,8 @@ export default function AdminPanelPage() {
       }
       setActionError(
         editingClientId
-          ? "Nao foi possivel atualizar o Cliente."
-          : "Nao foi possivel gerar o link."
+          ? "Não foi possível atualizar o cliente."
+          : "Não foi possível gerar o link."
       );
     } finally {
       setIsSubmitting(false);
@@ -2585,7 +2585,7 @@ export default function AdminPanelPage() {
       setActionMessage("Cliente desativado.");
       await loadData();
     } catch {
-      setActionError("Nao foi possivel desativar o Cliente.");
+      setActionError("Não foi possível desativar o cliente.");
     }
   };
 
@@ -2598,7 +2598,7 @@ export default function AdminPanelPage() {
       setActionMessage("Cliente removido.");
       await loadData();
     } catch {
-      setActionError("Nao foi possivel remover o Cliente.");
+      setActionError("Não foi possível remover o cliente.");
     }
   };
 
@@ -2672,7 +2672,7 @@ export default function AdminPanelPage() {
             </button>
           </>
         ) : null}
-        {activeTab === "Produtos e Servicos" ? (
+        {activeTab === "Produtos e Serviços" ? (
           <>
             <button
               type="button"
@@ -2710,17 +2710,17 @@ export default function AdminPanelPage() {
               rel="noopener noreferrer"
               className="rounded-full border border-[#730790]/25 bg-white/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
             >
-              Acessar catalogo
+              Acessar catálogo
             </Link>
           </>
         ) : null}
-        {activeTab === "Relatorios" ? (
+        {activeTab === "Relatórios" ? (
           <button
             type="button"
             onClick={() => setShowReportExport(true)}
             className="rounded-full border border-[#730790]/25 bg-white/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
           >
-            Exportar relatorio
+            Exportar relatório
           </button>
         ) : null}
         {activeTab === "Mapa de Calor" ? (
@@ -2836,7 +2836,7 @@ export default function AdminPanelPage() {
       ] as const;
     }
 
-    if (activeTab === "Produtos e Servicos") {
+    if (activeTab === "Produtos e Serviços") {
       return [
         {
           id: "catalog_new",
@@ -2866,13 +2866,13 @@ export default function AdminPanelPage() {
         },
         {
           id: "catalog_open",
-          label: "Acessar catalogo",
+          label: "Acessar catálogo",
           onClick: () => window.open("/catalogo", "_blank", "noopener"),
         },
       ] as const;
     }
 
-    if (activeTab === "Relatorios") {
+    if (activeTab === "Relatórios") {
       return [
         { id: "reports_refresh", label: "Atualizar", onClick: () => loadAnalytics() },
         { id: "reports_export", label: "Exportar PDF", onClick: () => setShowReportExport(true) },
@@ -2905,7 +2905,7 @@ export default function AdminPanelPage() {
               <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
                 Painel Administrativo
               </p>
-              <p className="text-[11px] text-[#5f5668]">Gestao centralizada</p>
+              <p className="text-[11px] text-[#5f5668]">Gestão centralizada</p>
             </div>
           </Link>
         </div>
@@ -3050,10 +3050,10 @@ export default function AdminPanelPage() {
               <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
                 <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
                   <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
-                    Conceder permissao
+                    Conceder permissão
                   </h2>
                   <p className="mt-2 text-sm text-[#5f5668]">
-                    Crie o usuario no Firebase Auth e depois libere o papel de vendedor aqui.
+                    Crie o usuário no Firebase Auth e depois libere o papel de vendedor aqui.
                   </p>
 
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -3076,7 +3076,7 @@ export default function AdminPanelPage() {
                       />
                     </label>
                     <label className="flex flex-col gap-2 text-xs text-[#5f5668] sm:col-span-2">
-                      Permissao
+                      Permissão
                       <select
                         value={sellerRoleValue}
                         onChange={(event) =>
@@ -4222,7 +4222,7 @@ export default function AdminPanelPage() {
                       </select>
                     </label>
                     <label className="flex flex-col gap-2 md:col-span-2">
-                      Observacoes
+                      Observações
                       <textarea
                         value={clientForm.notes}
                         onChange={(event) =>
@@ -4395,7 +4395,7 @@ export default function AdminPanelPage() {
                               ? "Expirado"
                               : invite.openedAt
                               ? "Aberto"
-                              : "Nao aberto";
+                              : "Não aberto";
                           const stageStyle =
                             stage === "Cadastro concluido"
                               ? "bg-[#2ecc71]/15 text-[#217a46]"
@@ -4468,11 +4468,11 @@ export default function AdminPanelPage() {
             </>
           )}
 
-          {activeTab === "Produtos e Servicos" && (
+          {activeTab === "Produtos e Serviços" && (
             <>
               {renderHeader(
-                "Produtos e Servicos",
-                "Gerencie produtos e servicos cadastrados com filtros e busca."
+                "Produtos e Serviços",
+                "Gerencie produtos e serviços cadastrados com filtros e busca."
               )}
               {renderFeedback()}
               {showCatalogForm ? (
@@ -4485,7 +4485,7 @@ export default function AdminPanelPage() {
                           {editingCatalogId ? "Editar item" : "Criar novo item"}
                         </p>
                         <p className="mt-2 text-sm text-[#5f5668]">
-                          Cadastre produto ou servico com fotos e detalhes.
+                          Cadastre produto ou serviço com fotos e detalhes.
                         </p>
                       </div>
                       <button
@@ -4533,7 +4533,7 @@ export default function AdminPanelPage() {
                             className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
                           >
                             <option value="produto">Produto</option>
-                            <option value="servico">Servico</option>
+                              <option value="servico">Serviço</option>
                           </select>
                         </label>
                         <label className="flex flex-col gap-2">
@@ -4609,7 +4609,7 @@ export default function AdminPanelPage() {
                             }}
                             className="h-4 w-4 accent-[#730790]"
                           />
-                          Nao aplicar preco
+                          Não aplicar preço
                         </label>
                         <label className="flex flex-col gap-2 md:col-span-2">
                           Tipos de material (separados por virgula)
@@ -4978,7 +4978,7 @@ export default function AdminPanelPage() {
                 })}
                 {!loading && catalogDetailItems.length === 0 ? (
                   <p className="text-xs text-[#6b6275]">
-                    Nenhum produto ou servico encontrado.
+                    Nenhum produto ou serviço encontrado.
                   </p>
                 ) : null}
               </div>
@@ -5008,7 +5008,7 @@ export default function AdminPanelPage() {
                 </div>
                   <div className="flex-1 overflow-y-auto px-4 py-6 text-xs text-[#5f5668] sm:px-6">
                     <p className="text-xs text-[#5f5668]">
-                      Crie, edite ou remova categorias para atribuir aos itens do catalogo.
+                      Crie, edite ou remova categorias para atribuir aos itens do catálogo.
                     </p>
                     <div className="mt-4 flex flex-wrap gap-2">
                   {categoryCatalogItems.length === 0 ? (
@@ -5105,11 +5105,11 @@ export default function AdminPanelPage() {
         </div>
           ) : null}
 
-          {activeTab === "Relatorios" && (
+          {activeTab === "Relatórios" && (
             <>
               {renderHeader(
-                "Relatorios",
-                "Envios do formulario: volume por periodo e interesses por produto/servico."
+                "Relatórios",
+                "Envios do formulário: volume por período e interesses por produto/serviço."
               )}
               {renderFeedback()}
               {analyticsError ? (
@@ -5122,12 +5122,12 @@ export default function AdminPanelPage() {
                 <div className="grid gap-4 lg:grid-cols-[1fr_auto] text-xs text-[#5f5668]">
                   <div>
                     <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
-                      Periodo
+                      Período
                     </p>
                     <p className="mt-2 text-sm text-[#5f5668]">
                       {analyticsReport
                         ? `${analyticsReport.fromDay} a ${analyticsReport.toDay}`
-                        : "Selecione um periodo para carregar os dados."}
+                        : "Selecione um período para carregar os dados."}
                     </p>
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 lg:items-end">
@@ -5150,7 +5150,7 @@ export default function AdminPanelPage() {
                       />
                     </label>
                     <label className="flex flex-col gap-2">
-                      Periodo (dias)
+                      Período (dias)
                       <select
                         value={reportDays}
                         onChange={(event) => {
@@ -5215,15 +5215,15 @@ export default function AdminPanelPage() {
                       value: analyticsLoading ? "..." : String(reportTotals.quoteFormSubmits),
                     },
                     {
-                      label: "Interesses unicos",
+                      label: "Interesses únicos",
                       value: analyticsLoading ? "..." : String(reportInterests.unique),
                     },
                     {
-                      label: "Visitantes unicos",
+                      label: "Visitantes únicos",
                       value: analyticsLoading ? "..." : String(reportTotals.uniqueVisitors),
                     },
                     {
-                      label: "Sessoes unicas",
+                      label: "Sessões únicas",
                       value: analyticsLoading ? "..." : String(reportTotals.uniqueSessions),
                     },
                   ].map((item) => (
@@ -5244,7 +5244,7 @@ export default function AdminPanelPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#730790]">
-                  Graficos
+                  Gráficos
                 </p>
                 <button
                   type="button"
@@ -5271,12 +5271,12 @@ export default function AdminPanelPage() {
               {!isDashboardCollapsed("admin_relatorios_charts") ? (
                 <div className="mt-4 grid gap-6 xl:grid-cols-2">
                   <StackedBarChart
-                    title="Formularios por dia"
-                    subtitle="Envios do formulario"
+                    title="Formulários por dia"
+                    subtitle="Envios do formulário"
                     series={reportSeries}
                     stacks={[
                       {
-                        label: "Formulario",
+                        label: "Formulário",
                         color: "rgba(115, 7, 144, 0.6)",
                         value: (entry) => entry.quoteFormSubmits,
                       },
@@ -5286,11 +5286,11 @@ export default function AdminPanelPage() {
                   <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
                     <div className="flex flex-wrap items-end justify-between gap-3">
                       <div>
-                        <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
-                          Interesses do formulario
+                          <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                          Interesses do formulário
                         </h2>
                         <p className="mt-2 text-sm text-[#5f5668]">
-                          Produtos/servicos mais solicitados no periodo.
+                          Produtos/serviços mais solicitados no período.
                         </p>
                       </div>
                       <span className="rounded-full border border-[#730790]/15 bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
@@ -5326,7 +5326,7 @@ export default function AdminPanelPage() {
                       </div>
                     ) : (
                       <p className="mt-6 text-xs text-[#6b6275]">
-                        Nenhum formulario enviado neste periodo.
+                        Nenhum formulário enviado neste período.
                       </p>
                     )}
 
@@ -5389,7 +5389,7 @@ export default function AdminPanelPage() {
             <>
               {renderHeader(
                 "Mapa de Calor",
-                "Visualize cliques nas paginas do site para identificar areas de maior interesse."
+                "Visualize cliques nas páginas do site para identificar áreas de maior interesse."
               )}
               {renderFeedback()}
               {heatmapError ? (
@@ -5434,13 +5434,13 @@ export default function AdminPanelPage() {
                           Heatmap de cliques
                         </h2>
                          <p className="mt-2 text-sm text-[#5f5668]">
-                           Baseado em cliques nas paginas do site (marketing e catalogo).
+                           Baseado em cliques nas páginas do site (marketing e catálogo).
                          </p>
                       </div>
 
                       <div className="flex flex-wrap items-end gap-3 text-xs text-[#5f5668]">
                         <label className="flex flex-col gap-2">
-                          Pagina
+                          Página
                           <select
                             value={heatmapPage}
                             onChange={(event) =>
@@ -5449,9 +5449,9 @@ export default function AdminPanelPage() {
                             className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
                           >
                             <option value="/">Home</option>
-                            <option value="/catalogo">Catalogo</option>
+                            <option value="/catalogo">Catálogo</option>
                             <option value="/quem-somos">Quem Somos</option>
-                            <option value="/produtos-e-servicos">Produtos e Servicos</option>
+                            <option value="/produtos-e-servicos">Produtos e Serviços</option>
                             <option value="/cadastro/cliente">Cadastro (Cliente)</option>
                           </select>
                         </label>
@@ -5544,20 +5544,20 @@ export default function AdminPanelPage() {
                     </h2>
                     <div className="mt-4 space-y-3 text-xs text-[#5f5668]">
                       <div className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
-                        Clique em areas quentes para ajustar CTAs e ordem do conteudo.
+                        Clique em áreas quentes para ajustar CTAs e ordem do conteúdo.
                       </div>
                       <div className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
                         Compare desktop vs mobile para otimizar a dobra do site.
                       </div>
                       <div className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
-                        Combine com os envios do formulario para priorizar paginas e itens com maior demanda.
+                        Combine com os envios do formulário para priorizar páginas e itens com maior demanda.
                       </div>
                     </div>
                   </div>
                 </div>
               ) : (
                 <p className="mt-4 text-xs text-[#6b6275]">
-                  Conteudo recolhido. Clique em "Mostrar" para ver o dashboard.
+                  Conteúdo recolhido. Clique em "Mostrar" para ver o dashboard.
                 </p>
               )}
             </>
@@ -5573,7 +5573,7 @@ export default function AdminPanelPage() {
           setMobileActionsOpen(true);
         }}
         className="fixed bottom-6 right-24 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full border border-white/70 bg-white/90 text-[#730790] shadow-2xl shadow-[#2f173f]/20 transition hover:scale-105 md:hidden"
-        aria-label="Abrir acoes"
+        aria-label="Abrir ações"
       >
         <svg
           viewBox="0 0 24 24"
@@ -5730,7 +5730,7 @@ export default function AdminPanelPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
-                  Acoes
+                  Ações
                 </p>
                 <p className="mt-1 text-sm text-[#5f5668]">{activeTab}</p>
               </div>
@@ -5784,15 +5784,15 @@ export default function AdminPanelPage() {
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
-                  Relatorios
+                  Relatórios
                 </p>
                 <h2 className="text-2xl font-semibold text-[#1d1824]">
-                  Exportar relatorio
+                  Exportar relatório
                 </h2>
                 <p className="mt-2 text-sm text-[#5f5668]">
                   {analyticsReport
                     ? `${analyticsReport.fromDay} a ${analyticsReport.toDay}`
-                    : "Carregue um periodo para exportar."}
+                    : "Carregue um período para exportar."}
                 </p>
               </div>
               <button
@@ -5816,7 +5816,7 @@ export default function AdminPanelPage() {
             </div>
 
             <div className="mt-6 rounded-2xl border border-[#730790]/10 bg-white/80 p-4 text-xs text-[#6b6275]">
-              O PDF respeita o periodo selecionado.
+              O PDF respeita o período selecionado.
             </div>
           </div>
         </div>

@@ -72,7 +72,7 @@ export default function SellerLoginPage() {
       const meRes = await getProfile(token);
 
       if (!meRes.ok) {
-        throw new Error("Nao foi possivel validar o acesso (API em atualizacao).");
+        throw new Error("Não foi possível validar o acesso (API em atualização).");
       }
 
       const me = await meRes.json();
@@ -80,7 +80,7 @@ export default function SellerLoginPage() {
       if (normalizedRole !== "seller") {
         await signOutUser();
         setError(
-          "Seu usuario nao possui permissao de vendedor."
+          "Seu usuário não possui permissão de vendedor."
         );
         return;
       }

@@ -12,7 +12,7 @@ import { siteContent } from "@/lib/site-content";
 export const metadata: Metadata = {
   title: "Quem Somos | Grupo Megabox",
   description:
-    "Conheca o Grupo Megabox: atendimento consultivo, solucoes logisticas e suporte comercial para produtos industriais em todo o Brasil.",
+    "Conheça o Grupo Megabox: atendimento consultivo, soluções logísticas e suporte comercial para produtos industriais em todo o Brasil.",
 };
 
 export default async function QuemSomosPage() {
@@ -24,7 +24,7 @@ export default async function QuemSomosPage() {
     {
       title: "Atendimento consultivo",
       description:
-        "Equipe comercial preparada para entender o contexto da operacao e indicar a melhor alternativa para cada necessidade.",
+        "Equipe comercial preparada para entender o contexto da operação e indicar a melhor alternativa para cada necessidade.",
     },
     {
       title: "Cobertura nacional",
@@ -32,9 +32,9 @@ export default async function QuemSomosPage() {
         "Rede de fabricantes e distribuidores homologados para garantir escala, prazo e competitividade em todo o Brasil.",
     },
     {
-      title: "Gestao ponta a ponta",
+      title: "Gestão ponta a ponta",
       description:
-        "Acompanhamento da cotacao ao pos-venda com foco em previsibilidade, relacionamento e qualidade de entrega.",
+        "Acompanhamento da cotação ao pós-venda com foco em previsibilidade, relacionamento e qualidade de entrega.",
     },
   ];
 
@@ -47,7 +47,7 @@ export default async function QuemSomosPage() {
           <div className="absolute inset-0">
             <Image
               src="/imagens_megabox/galpao_logistica.webp"
-              alt="Estrutura logistica do Grupo Megabox"
+              alt="Estrutura logística do Grupo Megabox"
               fill
               priority
               sizes="100vw"
@@ -63,7 +63,7 @@ export default async function QuemSomosPage() {
               </span>
               <h1 className="mt-4 font-display text-3xl leading-tight sm:text-4xl md:text-5xl">{heroTitle}</h1>
               <p className="mx-auto mt-4 max-w-2xl text-sm text-white/80 sm:mt-5 sm:text-base md:text-lg">
-                Solucoes comerciais estrategicas para produtos logisticos, com agilidade na cotacao e relacionamento
+                Soluções comerciais estratégicas para produtos logísticos, com agilidade na cotação e relacionamento
                 de longo prazo.
               </p>
 
@@ -72,10 +72,10 @@ export default async function QuemSomosPage() {
                   href="/#cotacao"
                   className="inline-flex w-full justify-center rounded-full bg-[#730790] px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white shadow-xl shadow-[#730790]/30 transition hover:translate-y-[-1px] hover:bg-[#5c0576] sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
                 >
-                  Solicitar cotacao
+                  Solicitar cotação
                 </Link>
                 <a
-                  href={marketingWhatsAppWithText("Ola! Quero falar com um especialista Megabox.")}
+                  href={marketingWhatsAppWithText("Olá! Quero falar com um especialista Megabox.")}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex w-full justify-center rounded-full border border-white/50 bg-white/10 px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white shadow-xl shadow-black/10 backdrop-blur transition hover:bg-white/15 sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
@@ -105,7 +105,7 @@ export default async function QuemSomosPage() {
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#5f5668] sm:text-base">
                 Nosso time organiza cada atendimento para reduzir o tempo de resposta, aumentar a assertividade da
-                proposta e manter previsibilidade na operacao do cliente.
+                proposta e manter previsibilidade na operação do cliente.
               </p>
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -151,17 +151,17 @@ export default async function QuemSomosPage() {
               media={[
                 {
                   src: "/imagens_megabox/hero-2.png",
-                  alt: "Escritorio comercial e suporte nacional",
-                  label: "Escritorio",
+                  alt: "Escritório comercial e suporte nacional",
+                  label: "Escritório",
                 },
                 {
                   src: "/imagens_megabox/hero-1.jpg",
-                  alt: "Atendimento e negociacao logistica",
+                  alt: "Atendimento e negociação logística",
                   label: "Atendimento",
                 },
                 {
                   src: "/imagens_megabox/galpao_logistica.webp",
-                  alt: "Resultados e operacao logistica",
+                  alt: "Resultados e operação logística",
                   label: "Resultados",
                 },
                 {
@@ -173,23 +173,23 @@ export default async function QuemSomosPage() {
             />
 
             <div className="mt-8 rounded-[28px] border border-white/60 bg-white/90 p-5 shadow-xl shadow-[#2f173f]/10 sm:mt-10 sm:p-6 md:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">Proximo passo</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">Próximo passo</p>
               <h2 className="mt-3 font-display text-xl text-[#1d1824] sm:text-2xl md:text-3xl">
-                Precisa de cotacao rapida?
+                Precisa de cotação rápida?
               </h2>
               <p className="mt-3 text-sm text-[#5f5668] sm:text-base">
-                Envie produto, quantidade e local de entrega. Se tiver fotos ou especificacoes, melhor ainda.
+                Envie produto, quantidade e local de entrega. Se tiver fotos ou especificações, melhor ainda.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/#cotacao"
                   className="inline-flex w-full justify-center rounded-full bg-[#730790] px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white shadow-xl shadow-[#730790]/30 transition hover:translate-y-[-1px] hover:bg-[#5c0576] sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
                 >
-                  Ir para cotacao
+                  Ir para cotação
                 </Link>
                 <a
                   href={marketingWhatsAppWithText(
-                    "Ola! Quero uma cotacao (paletes / chapatex / racks). Posso enviar as medidas e fotos?",
+                    "Olá! Quero uma cotação (paletes / chapatex / racks). Posso enviar as medidas e fotos?",
                   )}
                   target="_blank"
                   rel="noreferrer"
@@ -201,7 +201,7 @@ export default async function QuemSomosPage() {
                   href="/produtos-e-servicos/"
                   className="inline-flex w-full justify-center rounded-full border border-[#730790]/20 bg-white/80 px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#730790] shadow-xl shadow-[#2f173f]/10 transition hover:translate-y-[-1px] hover:border-[#730790] sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
                 >
-                  Ver produtos e servicos
+                  Ver produtos e serviços
                 </Link>
               </div>
             </div>
@@ -212,7 +212,7 @@ export default async function QuemSomosPage() {
       <FloatingActions
         navItems={marketingNavItems}
         whatsappHref={marketingWhatsAppWithText(
-          "Ola! Quero uma cotacao rapida de paletes, racks e chapatex.",
+          "Olá! Quero uma cotação rápida de paletes, racks e chapatex.",
         )}
       />
     </div>

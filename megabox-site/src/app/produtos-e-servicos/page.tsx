@@ -11,35 +11,35 @@ import { marketingNavItems, marketingWhatsAppWithText } from "@/lib/marketing-na
 import { siteContent } from "@/lib/site-content";
 
 export const metadata: Metadata = {
-  title: "Produtos e Servicos | Grupo Megabox",
+  title: "Produtos e Serviços | Grupo Megabox",
   description:
-    "Paletes industriais, racks metalicos, gaiolas aramadas, chapatex e solucoes para armazenagem e movimentacao com atendimento nacional.",
+    "Paletes industriais, racks metálicos, gaiolas aramadas, chapatex e soluções para armazenagem e movimentação com atendimento nacional.",
 };
 
 export default async function ProdutosEServicosPage() {
   const rawMarkdown = await readCopysTopLevelSection("Produtos e Servicos");
   const heroTitleMatch = rawMarkdown.match(/\*\*Titulo:\*\*\s*(.+)\s*$/im);
-  const heroTitle = heroTitleMatch?.[1]?.trim() || "Produtos e Servicos";
+  const heroTitle = heroTitleMatch?.[1]?.trim() || "Produtos e Serviços";
 
   const whatsappHref = marketingWhatsAppWithText(
-    "Ola! Quero uma cotacao de paletes, racks e chapatex. Pode me ajudar?",
+    "Olá! Quero uma cotação de paletes, racks e chapatex. Pode me ajudar?",
   );
 
   const highlights = [
     {
       title: "Mix completo de itens",
       description:
-        "Paletes, embalagens, armazenagem e servicos complementares para atender diferentes etapas da cadeia logistica.",
+        "Paletes, embalagens, armazenagem e serviços complementares para atender diferentes etapas da cadeia logística.",
     },
     {
-      title: "Cotacao com agilidade",
+      title: "Cotação com agilidade",
       description:
-        "Resposta rapida com alternativas de produto, prazo e condicoes para acelerar a tomada de decisao.",
+        "Resposta rápida com alternativas de produto, prazo e condições para acelerar a tomada de decisão.",
     },
     {
       title: "Atendimento nacional",
       description:
-        "Operacao comercial estruturada para apoiar empresas com unidades em diferentes regioes do Brasil.",
+        "Operação comercial estruturada para apoiar empresas com unidades em diferentes regiões do Brasil.",
     },
   ];
 
@@ -52,7 +52,7 @@ export default async function ProdutosEServicosPage() {
           <div className="absolute inset-0">
             <Image
               src="/imagens_megabox/hero-1.jpg"
-              alt="Portfolio de produtos e servicos do Grupo Megabox"
+              alt="Portfólio de produtos e serviços do Grupo Megabox"
               fill
               priority
               sizes="100vw"
@@ -64,11 +64,11 @@ export default async function ProdutosEServicosPage() {
           <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
             <div className="mx-auto max-w-3xl text-center text-white">
               <span className="text-[11px] font-semibold uppercase tracking-[0.24em] text-white/80 sm:text-xs sm:tracking-[0.3em]">
-                Portfolio
+                Portfólio
               </span>
               <h1 className="mt-4 font-display text-3xl leading-tight sm:text-4xl md:text-5xl">{heroTitle}</h1>
               <p className="mx-auto mt-4 max-w-2xl text-sm text-white/80 sm:mt-5 sm:text-base md:text-lg">
-                Produtos para otimizar sua logistica e manter a operacao eficiente, com apoio consultivo e atendimento
+                Produtos para otimizar sua logística e manter a operação eficiente, com apoio consultivo e atendimento
                 nacional.
               </p>
 
@@ -77,7 +77,7 @@ export default async function ProdutosEServicosPage() {
                   href="/#cotacao"
                   className="inline-flex w-full justify-center rounded-full bg-[#730790] px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white shadow-xl shadow-[#730790]/30 transition hover:translate-y-[-1px] hover:bg-[#5c0576] sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
                 >
-                  Solicitar cotacao
+                  Solicitar cotação
                 </Link>
                 <a
                   href={whatsappHref}
@@ -85,13 +85,13 @@ export default async function ProdutosEServicosPage() {
                   rel="noreferrer"
                   className="inline-flex w-full justify-center rounded-full border border-white/50 bg-white/10 px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white shadow-xl shadow-black/10 backdrop-blur transition hover:bg-white/15 sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
                 >
-                  Cotacao no WhatsApp
+                  Cotação no WhatsApp
                 </a>
                 <Link
                   href="/catalogo/"
                   className="inline-flex w-full justify-center rounded-full border border-white/50 bg-white/10 px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white shadow-xl shadow-black/10 backdrop-blur transition hover:bg-white/15 sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
                 >
-                  Ver catalogo
+                  Ver catálogo
                 </Link>
               </div>
             </div>
@@ -116,30 +116,30 @@ export default async function ProdutosEServicosPage() {
               items={[
                 {
                   src: "/imagens_megabox/palete_madeira.png",
-                  alt: "Paletes de madeira para operacao logistica",
+                  alt: "Paletes de madeira para operação logística",
                   label: "Paletes",
                 },
                 {
                   src: "/imagens_megabox/palete_metal.webp",
-                  alt: "Solucoes metalicas para armazenagem",
+                  alt: "Soluções metálicas para armazenagem",
                   label: "Armazenagem",
                 },
                 {
                   src: "/imagens_megabox/chapatex.webp",
-                  alt: "Linhas de chapatex e materiais de protecao",
-                  label: "Protecao de carga",
+                  alt: "Linhas de chapatex e materiais de proteção",
+                  label: "Proteção de carga",
                 },
               ]}
             />
 
             <div className="order-1 rounded-[28px] border border-white/60 bg-white/90 p-5 shadow-xl shadow-[#2f173f]/10 sm:p-6 md:p-10 lg:order-2">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">Organizacao comercial</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">Organização comercial</p>
               <h2 className="mt-3 font-display text-xl text-[#1d1824] sm:text-2xl md:text-3xl">
-                Conteudo objetivo com foco no que sua operacao precisa
+                Conteúdo objetivo com foco no que sua operação precisa
               </h2>
               <p className="mt-4 text-sm leading-relaxed text-[#5f5668] sm:text-base">
-                Estruturamos o portfolio para facilitar comparacao de opcoes, entendimento tecnico e tomada de decisao
-                rapida, sem perder profundidade nas informacoes.
+                Estruturamos o portfólio para facilitar comparação de opções, entendimento técnico e tomada de decisão
+                rápida, sem perder profundidade nas informações.
               </p>
 
               <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -165,7 +165,7 @@ export default async function ProdutosEServicosPage() {
               media={[
                 {
                   src: "/imagens_megabox/palete_plastico.webp",
-                  alt: "Categorias de produtos logisticos",
+                  alt: "Categorias de produtos logísticos",
                   label: "Categorias",
                 },
                 {
@@ -175,24 +175,24 @@ export default async function ProdutosEServicosPage() {
                 },
                 {
                   src: "/imagens_megabox/empilhadeira.png",
-                  alt: "Servicos e equipamentos para movimentacao",
-                  label: "Servicos e equipamentos",
+                  alt: "Serviços e equipamentos para movimentação",
+                  label: "Serviços e equipamentos",
                 },
               ]}
             />
 
             <div className="mt-8 rounded-[28px] border border-white/60 bg-white/90 p-5 shadow-xl shadow-[#2f173f]/10 sm:mt-10 sm:p-6 md:p-10">
-              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">Cotacao rapida</p>
-              <h2 className="mt-3 font-display text-xl text-[#1d1824] sm:text-2xl md:text-3xl">Quer orcamento em minutos?</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">Cotação rápida</p>
+              <h2 className="mt-3 font-display text-xl text-[#1d1824] sm:text-2xl md:text-3xl">Quer orçamento em minutos?</h2>
               <p className="mt-3 text-sm text-[#5f5668] sm:text-base">
-                Envie produto, quantidade e local de entrega. Se tiver fotos ou especificacao tecnica, melhor ainda.
+                Envie produto, quantidade e local de entrega. Se tiver fotos ou especificação técnica, melhor ainda.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
                 <Link
                   href="/#cotacao"
                   className="inline-flex w-full justify-center rounded-full bg-[#730790] px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-white shadow-xl shadow-[#730790]/30 transition hover:translate-y-[-1px] hover:bg-[#5c0576] sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
                 >
-                  Ir para cotacao
+                  Ir para cotação
                 </Link>
                 <a
                   href={whatsappHref}
@@ -206,7 +206,7 @@ export default async function ProdutosEServicosPage() {
                   href="/catalogo/"
                   className="inline-flex w-full justify-center rounded-full border border-[#730790]/20 bg-white/80 px-6 py-3.5 text-[11px] font-semibold uppercase tracking-[0.2em] text-[#730790] shadow-xl shadow-[#2f173f]/10 transition hover:translate-y-[-1px] hover:border-[#730790] sm:w-auto sm:px-7 sm:py-4 sm:text-xs sm:tracking-[0.25em]"
                 >
-                  Ver catalogo
+                  Ver catálogo
                 </Link>
               </div>
             </div>

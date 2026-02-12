@@ -77,7 +77,7 @@ export default function ClientRegisterForm() {
     setError(null);
 
     if (!token) {
-      setError("Convite invalido. Solicite um novo link ao vendedor.");
+      setError("Convite inválido. Solicite um novo link ao vendedor.");
       return;
     }
     if (form.password.length < 6) {
@@ -85,7 +85,7 @@ export default function ClientRegisterForm() {
       return;
     }
     if (form.password !== form.confirmPassword) {
-      setError("As senhas nao conferem.");
+      setError("As senhas não conferem.");
       return;
     }
 
@@ -115,7 +115,7 @@ export default function ClientRegisterForm() {
       });
 
       if (!response.ok) {
-        let message = "Nao foi possivel concluir o cadastro.";
+        let message = "Não foi possível concluir o cadastro.";
         try {
           const data = await response.json();
           if (data?.message) {
@@ -134,11 +134,11 @@ export default function ClientRegisterForm() {
     } catch (err) {
       if (err instanceof FirebaseError) {
         if (err.code === "auth/email-already-in-use") {
-          setError("Este e-mail ja possui cadastro.");
+          setError("Este e-mail já possui cadastro.");
           return;
         }
         if (err.code === "auth/invalid-email") {
-          setError("Informe um e-mail valido.");
+          setError("Informe um e-mail válido.");
           return;
         }
         if (err.code === "auth/weak-password") {
@@ -150,7 +150,7 @@ export default function ClientRegisterForm() {
         setError(err.message);
         return;
       }
-      setError("Nao foi possivel concluir o cadastro.");
+      setError("Não foi possível concluir o cadastro.");
     } finally {
       setLoading(false);
     }
@@ -219,11 +219,11 @@ export default function ClientRegisterForm() {
               <div className="w-full rounded-3xl border border-[#730790]/10 bg-white/80 p-6 text-sm text-[#4f475b]">
                 <p className="font-semibold text-[#2b2334]">Importante</p>
                 <p className="mt-2 text-xs text-[#5f5668]">
-                  Este link e temporario e funciona uma unica vez.
+                  Este link é temporário e funciona uma única vez.
                 </p>
                 {!token ? (
                   <p className="mt-3 text-xs font-semibold text-red-600">
-                    Convite invalido. Solicite um novo link ao vendedor.
+                    Convite inválido. Solicite um novo link ao vendedor.
                   </p>
                 ) : null}
               </div>
@@ -232,7 +232,7 @@ export default function ClientRegisterForm() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
-                  Responsavel
+                  Responsável
                   <input
                     type="text"
                     placeholder="Nome do responsavel"
@@ -263,10 +263,10 @@ export default function ClientRegisterForm() {
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
-                  Razao social
+                  Razão social
                   <input
                     type="text"
-                    placeholder="Razao social"
+                    placeholder="Razão social"
                     value={form.razaoSocial}
                     onChange={(event) =>
                       setForm((prev) => ({
@@ -315,10 +315,10 @@ export default function ClientRegisterForm() {
                   />
                 </label>
                 <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
-                  Endereco
+                  Endereço
                   <input
                     type="text"
-                    placeholder="Endereco completo"
+                    placeholder="Endereço completo"
                     value={form.endereco}
                     onChange={(event) =>
                       setForm((prev) => ({
@@ -382,7 +382,7 @@ export default function ClientRegisterForm() {
                 href="/login/cliente"
                 className="inline-flex w-full items-center justify-center rounded-full border border-[#730790]/30 bg-white/90 px-6 py-3 text-xs font-semibold uppercase tracking-[0.3em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
               >
-                Ja tenho acesso
+                Já tenho acesso
               </Link>
             </form>
           </div>

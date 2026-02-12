@@ -21,7 +21,7 @@ router.post("/auth/register", requireAuth, async (req, res) => {
 
   const inviteDoc = snapshot.docs[0];
   const invite = inviteDoc.data() as {
-    email: string;
+    email?: string;
     expiresAt: string;
     status?: string;
     sellerId?: string | null;
@@ -68,8 +68,12 @@ router.post("/auth/register", requireAuth, async (req, res) => {
     return res.status(410).json({ message: "Invite expired" });
   }
 
-  if (req.user?.email && invite.email) {
-    if (req.user.email.toLowerCase() !== invite.email.toLowerCase()) {
+  const inviteEmail = (invite.email ?? "").trim();
+  const userEmail = (req.user?.email ?? "").trim();
+  const resolvedEmail = inviteEmail || userEmail || "";
+
+  if (userEmail && inviteEmail) {
+    if (userEmail.toLowerCase() !== inviteEmail.toLowerCase()) {
       return res.status(403).json({ message: "Invite does not match user" });
     }
   }
@@ -85,7 +89,7 @@ router.post("/auth/register", requireAuth, async (req, res) => {
       cnpj: cnpjValue,
       endereco: enderecoValue,
       telefone: telefoneValue,
-      email: invite.email ?? req.user?.email ?? "",
+      email: resolvedEmail,
       sellerId,
       notes: invite.notes ?? "",
       status: "Ativo",
