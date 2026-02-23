@@ -21,12 +21,14 @@ type Client = {
   company?: string;
   phone?: string;
   city?: string;
+  sellerId?: string;
 };
 
 type Shipment = {
   id: string;
   code: string;
   clientId?: string;
+  sellerId?: string;
   eta?: string;
   status?: string;
   description?: string;
@@ -34,6 +36,8 @@ type Shipment = {
   issueDescription?: string;
   issuePhotos?: string[];
   documents?: ShipmentDocument[];
+  createdAt?: string;
+  updatedAt?: string;
 };
 
 type ShipmentDocument = {
@@ -79,6 +83,12 @@ type ManagedUser = {
   disabled?: boolean;
   createdAt?: string;
   lastSignInAt?: string;
+};
+
+type SellerProfile = {
+  uid: string;
+  email: string;
+  createdAt?: string;
 };
 
 type CatalogItem = {
@@ -454,6 +464,7 @@ export default function AdminPanelPage() {
   );
   const [clients, setClients] = useState<Client[]>([]);
   const [shipments, setShipments] = useState<Shipment[]>([]);
+  const [sellerProfiles, setSellerProfiles] = useState<SellerProfile[]>([]);
   const [shipmentStatusItems, setShipmentStatusItems] = useState<ShipmentStatus[]>([]);
   const [documents, setDocuments] = useState<DocumentItem[]>([]);
   const [catalog, setCatalog] = useState<CatalogItem[]>([]);
@@ -482,7 +493,10 @@ export default function AdminPanelPage() {
   const [editingDocumentId, setEditingDocumentId] = useState<string | null>(null);
   const [editingCatalogId, setEditingCatalogId] = useState<string | null>(null);
   const [editingClientId, setEditingClientId] = useState<string | null>(null);
+  const [shipmentDetailsId, setShipmentDetailsId] = useState<string | null>(null);
+  const [clientDetailsId, setClientDetailsId] = useState<string | null>(null);
   const [shipmentStatusFilter, setShipmentStatusFilter] = useState("Todos");
+  const [shipmentSellerFilter, setShipmentSellerFilter] = useState("Todos");
   const [shipmentSearch, setShipmentSearch] = useState("");
   const [newShipmentStatus, setNewShipmentStatus] = useState("");
   const [editingShipmentStatusId, setEditingShipmentStatusId] = useState<string | null>(
@@ -500,6 +514,7 @@ export default function AdminPanelPage() {
   const [showStatusManager, setShowStatusManager] = useState(false);
   const [documentTypeFilter, setDocumentTypeFilter] = useState("Todos");
   const [clientStatusFilter, setClientStatusFilter] = useState("Todos");
+  const [clientSellerFilter, setClientSellerFilter] = useState("Todos");
   const [catalogStatusFilter, setCatalogStatusFilter] = useState("Todos");
   const [catalogTypeFilter, setCatalogTypeFilter] = useState("Todos");
   const [catalogCategoryFilter, setCatalogCategoryFilter] = useState("Todos");
@@ -783,10 +798,11 @@ export default function AdminPanelPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
+      const listLimit = isAdmin ? "500" : "200";
       const [clientsRes, shipmentsRes, documentsRes, catalogRes, statusesRes, invitesRes] =
         await Promise.all([
-          fetchWithToken(`${apiBase}/api/clients`),
-          fetchWithToken(`${apiBase}/api/shipments`),
+          fetchWithToken(`${apiBase}/api/clients?limit=${listLimit}`),
+          fetchWithToken(`${apiBase}/api/shipments?limit=${listLimit}`),
           fetchWithToken(`${apiBase}/api/documents`),
           fetchWithToken(`${apiBase}/api/catalog`),
           fetchWithToken(`${apiBase}/api/shipment-statuses`),
@@ -869,11 +885,47 @@ export default function AdminPanelPage() {
     } finally {
       setLoading(false);
     }
-  }, [fetchWithToken]);
+  }, [fetchWithToken, isAdmin]);
 
   useEffect(() => {
     loadData();
   }, [loadData]);
+
+  const loadSellerProfiles = useCallback(async () => {
+    if (!isAdmin) {
+      setSellerProfiles([]);
+      return;
+    }
+
+    try {
+      const res = await fetchWithToken(`${apiBase}/api/seller/users?limit=500`);
+      if (!res.ok) {
+        setSellerProfiles([]);
+        return;
+      }
+
+      const data = await res.json();
+      const sellers: unknown[] = Array.isArray(data?.sellers) ? data.sellers : [];
+      setSellerProfiles(
+        sellers
+          .map((entry): SellerProfile => {
+            const item = (entry ?? {}) as Record<string, unknown>;
+            return {
+              uid: String(item.uid ?? ""),
+              email: String(item.email ?? ""),
+              createdAt: typeof item.createdAt === "string" ? item.createdAt : undefined,
+            };
+          })
+          .filter((item) => item.uid)
+      );
+    } catch {
+      setSellerProfiles([]);
+    }
+  }, [fetchWithToken, isAdmin]);
+
+  useEffect(() => {
+    loadSellerProfiles();
+  }, [loadSellerProfiles]);
 
   useEffect(() => {
     setActionMessage(null);
@@ -1182,6 +1234,28 @@ export default function AdminPanelPage() {
   }, [managedUsers, selectedManagedUserUid]);
 
   useEffect(() => {
+    if (!shipmentDetailsId) return;
+    const exists = shipments.some((shipment) => shipment.id === shipmentDetailsId);
+    if (!exists) {
+      setShipmentDetailsId(null);
+    }
+  }, [shipmentDetailsId, shipments]);
+
+  useEffect(() => {
+    if (!clientDetailsId) return;
+    const exists = clients.some((client) => client.id === clientDetailsId);
+    if (!exists) {
+      setClientDetailsId(null);
+    }
+  }, [clientDetailsId, clients]);
+
+  useEffect(() => {
+    if (isAdmin) return;
+    setShipmentSellerFilter("Todos");
+    setClientSellerFilter("Todos");
+  }, [isAdmin]);
+
+  useEffect(() => {
     if (activeTab === "Mapa de Calor") {
       loadHeatmap();
     }
@@ -1312,6 +1386,78 @@ export default function AdminPanelPage() {
     });
     return map;
   }, [clients]);
+
+  const sellerLookup = useMemo(() => {
+    const map = new Map<string, string>();
+
+    sellerProfiles.forEach((seller) => {
+      if (!seller.uid) return;
+      map.set(seller.uid, seller.email || seller.uid);
+    });
+
+    managedUsers.forEach((user) => {
+      if (user.role !== "seller" || !user.uid) return;
+      const label = user.displayName?.trim() || user.email || user.uid;
+      map.set(user.uid, label);
+    });
+
+    clients.forEach((client) => {
+      if (!client.sellerId || map.has(client.sellerId)) return;
+      map.set(client.sellerId, client.sellerId);
+    });
+
+    shipments.forEach((shipment) => {
+      if (!shipment.sellerId || map.has(shipment.sellerId)) return;
+      map.set(shipment.sellerId, shipment.sellerId);
+    });
+
+    return map;
+  }, [clients, managedUsers, sellerProfiles, shipments]);
+
+  const sellerFilterOptions = useMemo(() => {
+    const ids = new Set<string>();
+
+    clients.forEach((client) => {
+      if (client.sellerId) ids.add(client.sellerId);
+    });
+    shipments.forEach((shipment) => {
+      if (shipment.sellerId) ids.add(shipment.sellerId);
+    });
+    sellerProfiles.forEach((seller) => {
+      if (seller.uid) ids.add(seller.uid);
+    });
+    managedUsers.forEach((user) => {
+      if (user.role === "seller" && user.uid) ids.add(user.uid);
+    });
+
+    return ["Todos", ...Array.from(ids).sort((a, b) => {
+      const aLabel = sellerLookup.get(a) ?? a;
+      const bLabel = sellerLookup.get(b) ?? b;
+      return aLabel.localeCompare(bLabel);
+    })];
+  }, [clients, managedUsers, sellerLookup, sellerProfiles, shipments]);
+
+  const resolveSellerLabel = useCallback(
+    (sellerId?: string) => {
+      if (!sellerId) return "Sem vendedor";
+      return sellerLookup.get(sellerId) ?? sellerId;
+    },
+    [sellerLookup]
+  );
+
+  useEffect(() => {
+    if (shipmentSellerFilter === "Todos") return;
+    if (!sellerFilterOptions.includes(shipmentSellerFilter)) {
+      setShipmentSellerFilter("Todos");
+    }
+  }, [sellerFilterOptions, shipmentSellerFilter]);
+
+  useEffect(() => {
+    if (clientSellerFilter === "Todos") return;
+    if (!sellerFilterOptions.includes(clientSellerFilter)) {
+      setClientSellerFilter("Todos");
+    }
+  }, [clientSellerFilter, sellerFilterOptions]);
 
   const reportSeries = useMemo(
     () => (Array.isArray(analyticsReport?.series) ? analyticsReport?.series : []),
@@ -1445,8 +1591,12 @@ export default function AdminPanelPage() {
       if (shipmentStatusFilter !== "Todos" && item.status !== shipmentStatusFilter) {
         return false;
       }
+      if (isAdmin && shipmentSellerFilter !== "Todos" && item.sellerId !== shipmentSellerFilter) {
+        return false;
+      }
       if (!query) return true;
       const clientLabel = item.clientId ? clientLookup.get(item.clientId) ?? "" : "";
+      const sellerLabel = resolveSellerLabel(item.sellerId);
       const haystack = [
         item.code,
         item.status,
@@ -1454,13 +1604,23 @@ export default function AdminPanelPage() {
         item.description,
         item.clientId,
         clientLabel,
+        item.sellerId,
+        sellerLabel,
       ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [shipments, shipmentStatusFilter, shipmentSearch, clientLookup]);
+  }, [
+    shipments,
+    shipmentStatusFilter,
+    shipmentSellerFilter,
+    shipmentSearch,
+    clientLookup,
+    isAdmin,
+    resolveSellerLabel,
+  ]);
 
   const shipmentStatusCards = useMemo(() => {
     const statuses = availableShipmentStatuses.slice(0, 3);
@@ -1487,9 +1647,16 @@ export default function AdminPanelPage() {
   }, [documents, documentTypeFilter]);
 
   const filteredClients = useMemo(() => {
-    if (clientStatusFilter === "Todos") return clients;
-    return clients.filter((item) => item.status === clientStatusFilter);
-  }, [clients, clientStatusFilter]);
+    return clients.filter((item) => {
+      if (clientStatusFilter !== "Todos" && item.status !== clientStatusFilter) {
+        return false;
+      }
+      if (isAdmin && clientSellerFilter !== "Todos" && item.sellerId !== clientSellerFilter) {
+        return false;
+      }
+      return true;
+    });
+  }, [clientSellerFilter, clientStatusFilter, clients, isAdmin]);
 
   const clientDirectoryItems = useMemo(() => {
     const query = clientDirectorySearch.trim().toLowerCase();
@@ -1506,13 +1673,33 @@ export default function AdminPanelPage() {
         client.phone,
         client.endereco,
         client.city,
+        client.sellerId,
+        resolveSellerLabel(client.sellerId),
       ]
         .filter(Boolean)
         .join(" ")
         .toLowerCase();
       return haystack.includes(query);
     });
-  }, [filteredClients, clientDirectorySearch]);
+  }, [clientDirectorySearch, filteredClients, resolveSellerLabel]);
+
+  const shipmentDetailsItem = useMemo(
+    () => shipments.find((item) => item.id === shipmentDetailsId) ?? null,
+    [shipmentDetailsId, shipments]
+  );
+
+  const clientDetailsItem = useMemo(
+    () => clients.find((item) => item.id === clientDetailsId) ?? null,
+    [clientDetailsId, clients]
+  );
+
+  const clientDetailsWaLink = useMemo(
+    () =>
+      clientDetailsItem
+        ? buildWhatsAppLink(clientDetailsItem.telefone ?? clientDetailsItem.phone)
+        : null,
+    [clientDetailsItem]
+  );
 
   const filteredCatalog = useMemo(() => {
     return catalog.filter((item) => {
@@ -1664,6 +1851,50 @@ export default function AdminPanelPage() {
       isActive = false;
     };
   }, [showShipmentForm, shipmentExistingPhotos, shipmentPhotoUrls, fetchWithToken]);
+
+  useEffect(() => {
+    if (!shipmentDetailsItem) return;
+    let isActive = true;
+
+    const loadShipmentDetailPhotos = async () => {
+      const paths = new Set<string>();
+      [...(shipmentDetailsItem.photos ?? []), ...(shipmentDetailsItem.issuePhotos ?? [])].forEach(
+        (path) => {
+          if (path && !path.startsWith("http") && !shipmentPhotoUrls[path]) {
+            paths.add(path);
+          }
+        }
+      );
+
+      if (paths.size === 0) return;
+
+      const nextMap: Record<string, string> = {};
+      for (const path of paths) {
+        try {
+          const res = await fetchWithToken(`${apiBase}/api/uploads/signed-url`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ path, action: "read" }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            nextMap[path] = data.url;
+          }
+        } catch {
+          // ignore
+        }
+      }
+
+      if (isActive && Object.keys(nextMap).length > 0) {
+        setShipmentPhotoUrls((prev) => ({ ...prev, ...nextMap }));
+      }
+    };
+
+    loadShipmentDetailPhotos();
+    return () => {
+      isActive = false;
+    };
+  }, [apiBase, fetchWithToken, shipmentDetailsItem, shipmentPhotoUrls]);
 
   const handleInvite = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -4190,7 +4421,7 @@ export default function AdminPanelPage() {
                     type="search"
                     value={shipmentSearch}
                     onChange={(event) => setShipmentSearch(event.target.value)}
-                    placeholder="Codigo, cliente, descricao..."
+                    placeholder="Codigo, cliente, vendedor, descricao..."
                     className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
                   />
                 </label>
@@ -4208,10 +4439,27 @@ export default function AdminPanelPage() {
                     ))}
                   </select>
                 </label>
+                {isAdmin ? (
+                  <label className="flex flex-col gap-2">
+                    Vendedor
+                    <select
+                      value={shipmentSellerFilter}
+                      onChange={(event) => setShipmentSellerFilter(event.target.value)}
+                      className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
+                    >
+                      {sellerFilterOptions.map((option) => (
+                        <option key={option} value={option}>
+                          {option === "Todos" ? "Todos" : resolveSellerLabel(option)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
                 <button
                   type="button"
                   onClick={() => {
                     setShipmentStatusFilter("Todos");
+                    setShipmentSellerFilter("Todos");
                     setShipmentSearch("");
                   }}
                   className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-[#730790]/25 bg-white/80 text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
@@ -4518,6 +4766,11 @@ export default function AdminPanelPage() {
             <p className="mt-1 text-xs text-[#6b6275]">
               Entrega estimada: {shipment.eta ?? "-"}
             </p>
+            {isAdmin ? (
+              <p className="mt-1 text-xs text-[#6b6275]">
+                Vendedor: {resolveSellerLabel(shipment.sellerId)}
+              </p>
+            ) : null}
             {shipment.issueDescription ? (
               <p className="mt-2 text-xs font-semibold text-[#d63031]">
                 Problema reportado: {shipment.issueDescription}
@@ -4538,6 +4791,14 @@ export default function AdminPanelPage() {
           </div>
         ) : null}
         <div className="mt-3 grid gap-3 text-xs">
+          <div className="flex flex-wrap gap-2">
+            <span className="rounded-full border border-[#730790]/20 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
+              Fotos: {(shipment.photos?.length ?? 0) + (shipment.issuePhotos?.length ?? 0)}
+            </span>
+            <span className="rounded-full border border-[#730790]/20 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
+              Docs: {shipment.documents?.length ?? 0}
+            </span>
+          </div>
           <label className="flex flex-col gap-2">
             Alterar status
             <select
@@ -4578,6 +4839,13 @@ export default function AdminPanelPage() {
           ) : null}
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={() => setShipmentDetailsId(shipment.id)}
+            className="inline-flex items-center gap-2 rounded-full border border-[#730790]/25 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+          >
+            Detalhes
+          </button>
           <button
             type="button"
             onClick={() => startEditShipment(shipment)}
@@ -6569,6 +6837,330 @@ export default function AdminPanelPage() {
         </div>
       ) : null}
 
+      {shipmentDetailsItem ? (
+        <div
+          className="fixed inset-0 z-[60] flex items-start justify-center bg-black/40 p-4 sm:items-center"
+          onClick={() => setShipmentDetailsId(null)}
+        >
+          <div
+            className="w-full max-w-6xl max-h-[92svh] overflow-hidden rounded-3xl border border-white/70 bg-white/95 shadow-2xl shadow-black/20"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex max-h-[92svh] flex-col">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#730790]/10 px-4 py-5 sm:px-6">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                    Envios
+                  </p>
+                  <h2 className="text-2xl font-semibold text-[#1d1824]">
+                    Detalhes do envio
+                  </h2>
+                  <p className="mt-2 text-sm text-[#5f5668]">Código: {shipmentDetailsItem.code}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setShipmentDetailsId(null)}
+                  className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                >
+                  Fechar
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+                <div className="grid gap-3 rounded-2xl border border-[#730790]/10 bg-white/80 p-4 text-xs text-[#5f5668] sm:grid-cols-2 lg:grid-cols-4">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Cliente
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">
+                      {shipmentDetailsItem.clientId
+                        ? clientLookup.get(shipmentDetailsItem.clientId) ?? shipmentDetailsItem.clientId
+                        : "-"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Vendedor
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">
+                      {resolveSellerLabel(shipmentDetailsItem.sellerId)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Status
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">{shipmentDetailsItem.status ?? "-"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Entrega estimada
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">{shipmentDetailsItem.eta ?? "-"}</p>
+                  </div>
+                </div>
+
+                {shipmentDetailsItem.description ? (
+                  <div className="mt-4 rounded-2xl border border-[#730790]/10 bg-white/80 p-4 text-xs text-[#5f5668]">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Descrição
+                    </p>
+                    <p className="mt-2 text-sm text-[#2b2334]">{shipmentDetailsItem.description}</p>
+                  </div>
+                ) : null}
+
+                {shipmentDetailsItem.issueDescription ? (
+                  <div className="mt-4 rounded-2xl border border-[#d63031]/30 bg-[#d63031]/10 p-4 text-xs text-[#b02728]">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em]">
+                      Problema reportado
+                    </p>
+                    <p className="mt-2 text-sm">{shipmentDetailsItem.issueDescription}</p>
+                  </div>
+                ) : null}
+
+                <div className="mt-6 grid gap-4 lg:grid-cols-2">
+                  <div className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Fotos do envio
+                    </p>
+                    {(shipmentDetailsItem.photos?.length ?? 0) > 0 ? (
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        {(shipmentDetailsItem.photos ?? []).map((path, index) => {
+                          const src = path.startsWith("http") ? path : shipmentPhotoUrls[path];
+                          return (
+                            <button
+                              key={`shipment-photo-${path}-${index}`}
+                              type="button"
+                              onClick={() => {
+                                if (!src) return;
+                                window.open(src, "_blank", "noopener");
+                              }}
+                              className="group relative h-32 overflow-hidden rounded-2xl border border-[#730790]/15 bg-[#f4f0f8] text-left"
+                            >
+                              {src ? (
+                                <Image src={src} alt="Foto do envio" fill className="object-cover" />
+                              ) : (
+                                <div className="h-full w-full animate-pulse bg-[#730790]/10" />
+                              )}
+                              <span className="absolute left-2 top-2 rounded-full bg-white/80 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                                Foto
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="mt-3 text-xs text-[#6b6275]">Nenhuma foto do envio.</p>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Fotos de problema
+                    </p>
+                    {(shipmentDetailsItem.issuePhotos?.length ?? 0) > 0 ? (
+                      <div className="mt-3 grid gap-3 sm:grid-cols-2">
+                        {(shipmentDetailsItem.issuePhotos ?? []).map((path, index) => {
+                          const src = path.startsWith("http") ? path : shipmentPhotoUrls[path];
+                          return (
+                            <button
+                              key={`shipment-issue-photo-${path}-${index}`}
+                              type="button"
+                              onClick={() => {
+                                if (!src) return;
+                                window.open(src, "_blank", "noopener");
+                              }}
+                              className="group relative h-32 overflow-hidden rounded-2xl border border-[#d63031]/25 bg-[#fdf0f0] text-left"
+                            >
+                              {src ? (
+                                <Image src={src} alt="Foto de problema" fill className="object-cover" />
+                              ) : (
+                                <div className="h-full w-full animate-pulse bg-[#d63031]/10" />
+                              )}
+                              <span className="absolute left-2 top-2 rounded-full bg-white/80 px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] text-[#d63031]">
+                                Problema
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    ) : (
+                      <p className="mt-3 text-xs text-[#6b6275]">Nenhuma foto de problema.</p>
+                    )}
+                  </div>
+                </div>
+
+                <div className="mt-6 rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
+                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                    Documentos
+                  </p>
+                  {shipmentDetailsItem.documents && shipmentDetailsItem.documents.length > 0 ? (
+                    <div className="mt-3 flex flex-col gap-2">
+                      {shipmentDetailsItem.documents.map((doc, index) => (
+                        <button
+                          key={`shipment-detail-doc-${doc.path}-${index}`}
+                          type="button"
+                          onClick={() => handleShipmentDocumentDownload(doc)}
+                          className="flex items-center justify-between rounded-full border border-[#730790]/20 px-3 py-1 text-[11px] font-semibold text-[#730790]"
+                        >
+                          <span>{doc.name}</span>
+                          <span>Download</span>
+                        </button>
+                      ))}
+                    </div>
+                  ) : (
+                    <p className="mt-3 text-xs text-[#6b6275]">Nenhum documento anexado.</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
+      {clientDetailsItem ? (
+        <div
+          className="fixed inset-0 z-[60] flex items-start justify-center bg-black/40 p-4 sm:items-center"
+          onClick={() => setClientDetailsId(null)}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[92svh] overflow-hidden rounded-3xl border border-white/70 bg-white/95 shadow-2xl shadow-black/20"
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className="flex max-h-[92svh] flex-col">
+              <div className="flex flex-wrap items-start justify-between gap-4 border-b border-[#730790]/10 px-4 py-5 sm:px-6">
+                <div>
+                  <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                    Clientes
+                  </p>
+                  <h2 className="text-2xl font-semibold text-[#1d1824]">
+                    Detalhes do cliente
+                  </h2>
+                  <p className="mt-2 text-sm text-[#5f5668]">
+                    {clientDetailsItem.razaoSocial || clientDetailsItem.company || "Cliente"}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setClientDetailsId(null)}
+                  className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                >
+                  Fechar
+                </button>
+              </div>
+
+              <div className="flex-1 overflow-y-auto px-4 py-6 sm:px-6">
+                <div className="grid gap-3 rounded-2xl border border-[#730790]/10 bg-white/80 p-4 text-xs text-[#5f5668] sm:grid-cols-2">
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Responsável
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">
+                      {clientDetailsItem.responsavel || clientDetailsItem.name || "-"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Vendedor
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">
+                      {resolveSellerLabel(clientDetailsItem.sellerId)}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      CNPJ
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">{clientDetailsItem.cnpj || "-"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Status
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">{clientDetailsItem.status || "-"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      E-mail
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">{clientDetailsItem.email || "-"}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Telefone
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">
+                      {clientDetailsItem.telefone || clientDetailsItem.phone || "-"}
+                    </p>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Endereço
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">
+                      {clientDetailsItem.endereco || clientDetailsItem.city || "-"}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Criado em
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">{formatDate(clientDetailsItem.createdAt)}</p>
+                  </div>
+                  <div>
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Atualizado em
+                    </p>
+                    <p className="mt-1 text-[#2b2334]">{formatDate(clientDetailsItem.updatedAt)}</p>
+                  </div>
+                </div>
+
+                {clientDetailsItem.notes ? (
+                  <div className="mt-4 rounded-2xl border border-[#730790]/10 bg-white/80 p-4 text-xs text-[#5f5668]">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                      Observações
+                    </p>
+                    <p className="mt-2 text-sm text-[#2b2334]">{clientDetailsItem.notes}</p>
+                  </div>
+                ) : null}
+
+                <div className="mt-6 flex flex-wrap gap-2">
+                  {clientDetailsWaLink ? (
+                    <a
+                      href={clientDetailsWaLink}
+                      target="_blank"
+                      rel="noopener"
+                      className="rounded-full border border-[#2ecc71]/30 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#217a46]"
+                    >
+                      WhatsApp
+                    </a>
+                  ) : null}
+                  {clientDetailsItem.email ? (
+                    <a
+                      href={`mailto:${clientDetailsItem.email}`}
+                      className="rounded-full border border-[#730790]/25 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                    >
+                      Email
+                    </a>
+                  ) : null}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setClientDetailsId(null);
+                      setShowClientDirectory(false);
+                      startEditClient(clientDetailsItem);
+                    }}
+                    className="ml-auto rounded-full border border-[#730790]/25 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                  >
+                    Editar
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {showClientDirectory ? (
         <div
           className="fixed inset-0 z-50 flex items-start justify-center bg-black/40 p-4 sm:items-center"
@@ -6613,12 +7205,28 @@ export default function AdminPanelPage() {
                       ))}
                     </select>
                   </label>
+                  {isAdmin ? (
+                    <label className="flex flex-col gap-2">
+                      Vendedor
+                      <select
+                        value={clientSellerFilter}
+                        onChange={(event) => setClientSellerFilter(event.target.value)}
+                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
+                      >
+                        {sellerFilterOptions.map((option) => (
+                          <option key={option} value={option}>
+                            {option === "Todos" ? "Todos" : resolveSellerLabel(option)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  ) : null}
                   <label className="flex flex-1 flex-col gap-2">
                     Buscar
                     <input
                       value={clientDirectorySearch}
                       onChange={(event) => setClientDirectorySearch(event.target.value)}
-                      placeholder="Razao social, responsavel, e-mail, CNPJ..."
+                      placeholder="Razao social, responsavel, e-mail, CNPJ, vendedor..."
                       className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-2 text-sm text-[#2b2334]"
                     />
                   </label>
@@ -6626,6 +7234,7 @@ export default function AdminPanelPage() {
                     type="button"
                     onClick={() => {
                       setClientStatusFilter("Todos");
+                      setClientSellerFilter("Todos");
                       setClientDirectorySearch("");
                     }}
                     className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
@@ -6649,6 +7258,11 @@ export default function AdminPanelPage() {
                           <div>
                             <p className="font-semibold text-[#2b2334]">{label}</p>
                             <p className="text-xs text-[#6b6275]">{sub}</p>
+                            {isAdmin ? (
+                              <p className="mt-1 text-xs text-[#6b6275]">
+                                Vendedor: {resolveSellerLabel(client.sellerId)}
+                              </p>
+                            ) : null}
                             {client.cnpj ? (
                               <p className="mt-1 text-xs text-[#6b6275]">
                                 CNPJ: {client.cnpj}
@@ -6707,6 +7321,13 @@ export default function AdminPanelPage() {
                               Email -
                             </span>
                           )}
+                          <button
+                            type="button"
+                            onClick={() => setClientDetailsId(client.id)}
+                            className="rounded-full border border-[#730790]/25 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                          >
+                            Detalhes
+                          </button>
                           <button
                             type="button"
                             onClick={() => {

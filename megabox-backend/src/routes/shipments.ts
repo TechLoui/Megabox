@@ -17,6 +17,10 @@ router.get(
     const isClient = req.user?.role === "client";
     const isSeller = req.user?.role === "seller";
     const isAdmin = req.user?.role === "admin";
+    const defaultLimit = isAdmin ? 500 : 200;
+    const limitRaw = Number((req.query.limit as string) ?? defaultLimit);
+    const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 1000) : defaultLimit;
+    const fallbackLimit = Math.min(Math.max(limit * 2, limit), 1000);
 
     const clientId = isClient ? req.user!.uid : requestedClientId;
     const sellerId = isSeller ? req.user!.uid : isAdmin ? requestedSellerId : undefined;
@@ -43,7 +47,7 @@ router.get(
         }
       }
 
-      const snapshot = await query.limit(100).get();
+      const snapshot = await query.limit(limit).get();
       const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
       return res.json({ items });
     } catch (error: any) {
@@ -56,15 +60,15 @@ router.get(
           let snapshot: FirebaseFirestore.QuerySnapshot;
 
           if (isClient && clientId) {
-            snapshot = await collection.where("clientId", "==", clientId).limit(200).get();
+            snapshot = await collection.where("clientId", "==", clientId).limit(fallbackLimit).get();
           } else if (sellerId && clientId) {
-            snapshot = await collection.where("clientId", "==", clientId).limit(200).get();
+            snapshot = await collection.where("clientId", "==", clientId).limit(fallbackLimit).get();
           } else if (sellerId) {
-            snapshot = await collection.where("sellerId", "==", sellerId).limit(200).get();
+            snapshot = await collection.where("sellerId", "==", sellerId).limit(fallbackLimit).get();
           } else if (clientId) {
-            snapshot = await collection.where("clientId", "==", clientId).limit(200).get();
+            snapshot = await collection.where("clientId", "==", clientId).limit(fallbackLimit).get();
           } else {
-            snapshot = await collection.limit(200).get();
+            snapshot = await collection.limit(fallbackLimit).get();
           }
 
           const items = snapshot.docs
@@ -78,7 +82,7 @@ router.get(
               const bTime = Date.parse(b.createdAt ?? "") || 0;
               return bTime - aTime;
             })
-            .slice(0, 100);
+            .slice(0, limit);
           return res.json({ items });
         } catch (fallbackError) {
           console.error("Failed to load shipments (fallback):", fallbackError);

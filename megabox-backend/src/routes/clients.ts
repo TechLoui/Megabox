@@ -48,13 +48,17 @@ router.get("/clients", requireAuth, requireRole(["admin", "seller"]), async (req
       ? req.query.sellerId.trim()
       : undefined;
   const sellerId = user.role === "seller" ? user.uid : requestedSellerId;
+  const defaultLimit = user.role === "admin" ? 500 : 100;
+  const limitRaw = Number((req.query.limit as string) ?? defaultLimit);
+  const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 1000) : defaultLimit;
+  const fallbackLimit = Math.min(Math.max(limit * 2, limit), 1000);
 
   try {
     let query = collection.orderBy("createdAt", "desc");
     if (sellerId) {
       query = query.where("sellerId", "==", sellerId);
     }
-    const snapshot = await query.limit(50).get();
+    const snapshot = await query.limit(limit).get();
     const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
     res.json({ items });
   } catch (error: any) {
@@ -62,8 +66,8 @@ router.get("/clients", requireAuth, requireRole(["admin", "seller"]), async (req
 
     if (error?.code === 9 || message.includes("requires an index")) {
       const snapshot = sellerId
-        ? await collection.where("sellerId", "==", sellerId).limit(200).get()
-        : await collection.limit(200).get();
+        ? await collection.where("sellerId", "==", sellerId).limit(fallbackLimit).get()
+        : await collection.limit(fallbackLimit).get();
       const items = snapshot.docs
         .map((doc) => ({ id: doc.id, ...doc.data() } as any))
         .sort((a, b) => {
@@ -71,7 +75,7 @@ router.get("/clients", requireAuth, requireRole(["admin", "seller"]), async (req
           const bTime = Date.parse(b.createdAt ?? "") || 0;
           return bTime - aTime;
         })
-        .slice(0, 50);
+        .slice(0, limit);
       return res.json({ items });
     }
 
