@@ -407,6 +407,13 @@ const formatDate = (value?: string) => {
   return date.toLocaleDateString("pt-BR");
 };
 
+const formatUserRole = (role?: UserRole) => {
+  if (role === "admin") return "Administrador";
+  if (role === "seller") return "Vendedor";
+  if (role === "client") return "Cliente";
+  return "-";
+};
+
 const toDayStamp = (date: Date) => date.toISOString().slice(0, 10);
 
 const formatCurrency = (value?: number) => {
@@ -584,11 +591,23 @@ export default function AdminPanelPage() {
   const [managedUsers, setManagedUsers] = useState<ManagedUser[]>([]);
   const [managedUsersLoading, setManagedUsersLoading] = useState(false);
   const [managedUsersError, setManagedUsersError] = useState<string | null>(null);
-  const [userRoleEmail, setUserRoleEmail] = useState("");
-  const [userRoleUid, setUserRoleUid] = useState("");
-  const [userRoleValue, setUserRoleValue] = useState<"admin" | "seller" | "client">("seller");
-  const [userAccessValue, setUserAccessValue] = useState<"active" | "inactive">("active");
-  const [userRoleSubmitting, setUserRoleSubmitting] = useState(false);
+  const [selectedManagedUserUid, setSelectedManagedUserUid] = useState<string | null>(
+    null,
+  );
+  const [managedUserForm, setManagedUserForm] = useState<{
+    displayName: string;
+    email: string;
+    role: "admin" | "seller" | "client";
+    access: "active" | "inactive";
+    password: string;
+  }>({
+    displayName: "",
+    email: "",
+    role: "seller",
+    access: "active",
+    password: "",
+  });
+  const [managedUserSubmitting, setManagedUserSubmitting] = useState(false);
   const [newUserEmail, setNewUserEmail] = useState("");
   const [newUserPassword, setNewUserPassword] = useState("");
   const [newUserDisplayName, setNewUserDisplayName] = useState("");
@@ -984,47 +1003,95 @@ export default function AdminPanelPage() {
     }
   }, [fetchWithToken]);
 
-  const submitUserRole = useCallback(async () => {
-    const email = userRoleEmail.trim();
-    const uid = userRoleUid.trim();
+  const selectedManagedUser = useMemo(
+    () => managedUsers.find((user) => user.uid === selectedManagedUserUid) ?? null,
+    [managedUsers, selectedManagedUserUid]
+  );
 
-    if (!email && !uid) {
-      setActionError("Informe o e-mail ou o UID do usuário.");
+  const openManagedUserEditor = useCallback((user: ManagedUser) => {
+    const roleValue =
+      user.role === "admin" || user.role === "seller" || user.role === "client"
+        ? user.role
+        : "seller";
+
+    setSelectedManagedUserUid(user.uid);
+    setManagedUserForm({
+      displayName: user.displayName ?? "",
+      email: user.email ?? "",
+      role: roleValue,
+      access: user.disabled ? "inactive" : "active",
+      password: "",
+    });
+  }, []);
+
+  const saveManagedUser = useCallback(async () => {
+    if (!selectedManagedUserUid) {
+      setActionError("Selecione um usuário para editar.");
       return;
     }
 
-    setUserRoleSubmitting(true);
+    const email = managedUserForm.email.trim();
+    const displayName = managedUserForm.displayName.trim();
+    const password = managedUserForm.password.trim();
+
+    if (!email) {
+      setActionError("Informe o e-mail do usuário.");
+      return;
+    }
+
+    if (password && password.length < 6) {
+      setActionError("A senha deve ter no mínimo 6 caracteres.");
+      return;
+    }
+
+    setManagedUserSubmitting(true);
     setActionError(null);
     setActionMessage(null);
 
     try {
       const payload: Record<string, unknown> = {
-        role: userRoleValue,
-        disabled: userAccessValue === "inactive",
+        email,
+        displayName,
+        role: managedUserForm.role,
+        disabled: managedUserForm.access === "inactive",
       };
-      if (uid) payload.uid = uid;
-      if (email) payload.email = email;
+      if (password) {
+        payload.password = password;
+      }
 
-      const res = await fetchWithToken(`${apiBase}/api/admin/role`, {
-        method: "POST",
+      const res = await fetchWithToken(`${apiBase}/api/admin/users/${selectedManagedUserUid}`, {
+        method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
 
       if (!res.ok) {
-        throw new Error("role update failed");
+        throw new Error("user patch failed");
       }
 
-      setActionMessage("Tipo de usuário atualizado.");
-      setUserRoleEmail("");
-      setUserRoleUid("");
+      const updatedRaw = (await res.json()) as Partial<ManagedUser>;
+      const updatedRole =
+        updatedRaw.role === "admin" || updatedRaw.role === "seller" || updatedRaw.role === "client"
+          ? updatedRaw.role
+          : managedUserForm.role;
+
+      setManagedUserForm((prev) => ({
+        ...prev,
+        displayName:
+          typeof updatedRaw.displayName === "string" ? updatedRaw.displayName : displayName,
+        email: typeof updatedRaw.email === "string" ? updatedRaw.email : email,
+        role: updatedRole,
+        access: updatedRaw.disabled ? "inactive" : "active",
+        password: "",
+      }));
+      setActionMessage("Usuário atualizado com sucesso.");
       await loadManagedUsers();
     } catch {
-      setActionError("Não foi possível atualizar o tipo de usuário.");
+      setActionError("Não foi possível atualizar o usuário.");
     } finally {
-      setUserRoleSubmitting(false);
+      setManagedUserSubmitting(false);
     }
-  }, [fetchWithToken, loadManagedUsers, userAccessValue, userRoleEmail, userRoleUid, userRoleValue]);
+  }, [apiBase, fetchWithToken, loadManagedUsers, managedUserForm, selectedManagedUserUid]);
 
   const createManagedUser = useCallback(async () => {
     const email = newUserEmail.trim();
@@ -1105,6 +1172,14 @@ export default function AdminPanelPage() {
       loadManagedUsers();
     }
   }, [activeTab, isAdmin, loadManagedUsers]);
+
+  useEffect(() => {
+    if (!selectedManagedUserUid) return;
+    const exists = managedUsers.some((user) => user.uid === selectedManagedUserUid);
+    if (!exists) {
+      setSelectedManagedUserUid(null);
+    }
+  }, [managedUsers, selectedManagedUserUid]);
 
   useEffect(() => {
     if (activeTab === "Mapa de Calor") {
@@ -2941,14 +3016,14 @@ export default function AdminPanelPage() {
                 setCatalogHasNoPrice(false);
                 setShowCatalogForm(true);
               }}
-              className="rounded-full bg-[#730790] px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-white shadow-lg shadow-[#730790]/30 transition hover:-translate-y-0.5 hover:bg-[#5c0576]"
+              className="whitespace-nowrap rounded-full bg-[#730790] px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-white shadow-lg shadow-[#730790]/30 transition hover:-translate-y-0.5 hover:bg-[#5c0576]"
             >
               Criar novo +
             </button>
             <button
               type="button"
               onClick={() => setShowCategoryManager(true)}
-              className="rounded-full border border-[#730790]/25 bg-white/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
+              className="whitespace-nowrap rounded-full border border-[#730790]/25 bg-white/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
             >
               Gerenciar categorias
             </button>
@@ -2956,7 +3031,7 @@ export default function AdminPanelPage() {
               href="/catalogo"
               target="_blank"
               rel="noopener noreferrer"
-              className="rounded-full border border-[#730790]/25 bg-white/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
+              className="whitespace-nowrap rounded-full border border-[#730790]/25 bg-white/80 px-5 py-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
             >
               Acessar catálogo
             </Link>
@@ -3386,73 +3461,6 @@ export default function AdminPanelPage() {
                   </div>
                 </div>
 
-                <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
-                  <h2 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
-                    Alterar tipo e acesso
-                  </h2>
-                  <p className="mt-2 text-sm text-[#5f5668]">
-                    Informe e-mail ou UID e atualize tipo e status do acesso.
-                  </p>
-
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <label className="flex flex-col gap-2 text-xs text-[#5f5668]">
-                      E-mail
-                      <input
-                        value={userRoleEmail}
-                        onChange={(event) => setUserRoleEmail(event.target.value)}
-                        placeholder="usuario@grupomegabox.com.br"
-                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
-                      />
-                    </label>
-                    <label className="flex flex-col gap-2 text-xs text-[#5f5668]">
-                      UID (opcional)
-                      <input
-                        value={userRoleUid}
-                        onChange={(event) => setUserRoleUid(event.target.value)}
-                        placeholder="UID do Firebase"
-                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
-                      />
-                    </label>
-                    <label className="flex flex-col gap-2 text-xs text-[#5f5668]">
-                      Tipo
-                      <select
-                        value={userRoleValue}
-                        onChange={(event) =>
-                          setUserRoleValue(event.target.value as "admin" | "seller" | "client")
-                        }
-                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
-                      >
-                        <option value="admin">Administrador</option>
-                        <option value="seller">Vendedor</option>
-                        <option value="client">Cliente</option>
-                      </select>
-                    </label>
-                    <label className="flex flex-col gap-2 text-xs text-[#5f5668]">
-                      Acesso
-                      <select
-                        value={userAccessValue}
-                        onChange={(event) =>
-                          setUserAccessValue(event.target.value as "active" | "inactive")
-                        }
-                        className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
-                      >
-                        <option value="active">Ativo</option>
-                        <option value="inactive">Inativo</option>
-                      </select>
-                    </label>
-                  </div>
-
-                  <div className="mt-5 flex flex-wrap items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={submitUserRole}
-                      disabled={userRoleSubmitting}
-                      className="rounded-full bg-[#730790] px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-white shadow-lg shadow-[#730790]/30 transition hover:-translate-y-0.5 hover:bg-[#5c0576] disabled:cursor-not-allowed disabled:opacity-70"
-                    >
-                      {userRoleSubmitting ? "Salvando..." : "Aplicar"}
-                    </button>
-                  </div>
-                </div>
               </div>
 
               <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
@@ -3500,32 +3508,40 @@ export default function AdminPanelPage() {
                             <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
                               Criado em
                             </th>
+                            <th className="px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                              Ações
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
-                          {managedUsers.map((user) => (
-                            <tr key={user.uid} className="border-t border-[#730790]/10">
-                              <td className="px-4 py-3 font-semibold text-[#2b2334]">
-                                {user.email || "-"}
-                              </td>
-                              <td className="px-4 py-3">
-                                {user.role === "admin"
-                                  ? "Administrador"
-                                  : user.role === "seller"
-                                    ? "Vendedor"
-                                    : user.role === "client"
-                                      ? "Cliente"
-                                      : "-"}
-                              </td>
-                              <td className="px-4 py-3">
-                                {user.disabled ? "Inativo" : "Ativo"}
-                              </td>
-                              <td className="px-4 py-3 font-mono text-[11px] text-[#5f5668]">
-                                {user.uid}
-                              </td>
-                              <td className="px-4 py-3">{formatDate(user.createdAt)}</td>
-                            </tr>
-                          ))}
+                          {managedUsers.map((user) => {
+                            const isSelected = selectedManagedUserUid === user.uid;
+                            return (
+                              <tr
+                                key={user.uid}
+                                className={`border-t border-[#730790]/10 ${isSelected ? "bg-[#730790]/5" : ""}`}
+                              >
+                                <td className="px-4 py-3 font-semibold text-[#2b2334]">
+                                  {user.email || "-"}
+                                </td>
+                                <td className="px-4 py-3">{formatUserRole(user.role)}</td>
+                                <td className="px-4 py-3">{user.disabled ? "Inativo" : "Ativo"}</td>
+                                <td className="px-4 py-3 font-mono text-[11px] text-[#5f5668]">
+                                  {user.uid}
+                                </td>
+                                <td className="px-4 py-3">{formatDate(user.createdAt)}</td>
+                                <td className="px-4 py-3">
+                                  <button
+                                    type="button"
+                                    onClick={() => openManagedUserEditor(user)}
+                                    className="rounded-full border border-[#730790]/25 bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790] transition hover:border-[#730790]/50"
+                                  >
+                                    {isSelected ? "Selecionado" : "Detalhes"}
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })}
                         </tbody>
                       </table>
                     ) : (
@@ -3534,6 +3550,165 @@ export default function AdminPanelPage() {
                       </p>
                     )}
                   </div>
+                </div>
+
+                <div className="mt-5 rounded-3xl border border-[#730790]/10 bg-white/85 p-5">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-xs font-semibold uppercase tracking-[0.25em] text-[#730790]">
+                        Detalhes do usuário
+                      </h3>
+                      <p className="mt-2 text-xs text-[#5f5668]">
+                        Selecione um usuário para ver detalhes e editar informações.
+                      </p>
+                    </div>
+                    {selectedManagedUser ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedManagedUserUid(null);
+                          setManagedUserForm({
+                            displayName: "",
+                            email: "",
+                            role: "seller",
+                            access: "active",
+                            password: "",
+                          });
+                        }}
+                        className="rounded-full border border-[#730790]/25 bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790] transition hover:border-[#730790]/50"
+                      >
+                        Limpar seleção
+                      </button>
+                    ) : null}
+                  </div>
+
+                  {selectedManagedUser ? (
+                    <div className="mt-5 grid gap-5">
+                      <div className="grid gap-3 rounded-2xl border border-[#730790]/10 bg-white/80 p-4 text-xs text-[#5f5668] sm:grid-cols-2 lg:grid-cols-4">
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                            UID
+                          </p>
+                          <p className="mt-1 font-mono text-[11px] text-[#2b2334]">{selectedManagedUser.uid}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                            Criado em
+                          </p>
+                          <p className="mt-1 text-[#2b2334]">{formatDate(selectedManagedUser.createdAt)}</p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                            Ultimo acesso
+                          </p>
+                          <p className="mt-1 text-[#2b2334]">
+                            {formatDate(selectedManagedUser.lastSignInAt)}
+                          </p>
+                        </div>
+                        <div>
+                          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                            Tipo atual
+                          </p>
+                          <p className="mt-1 text-[#2b2334]">{formatUserRole(selectedManagedUser.role)}</p>
+                        </div>
+                      </div>
+
+                      <div className="grid gap-4 sm:grid-cols-2">
+                        <label className="flex flex-col gap-2 text-xs text-[#5f5668]">
+                          Nome
+                          <input
+                            value={managedUserForm.displayName}
+                            onChange={(event) =>
+                              setManagedUserForm((prev) => ({
+                                ...prev,
+                                displayName: event.target.value,
+                              }))
+                            }
+                            placeholder="Nome do usuário"
+                            className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-2 text-xs text-[#5f5668]">
+                          E-mail
+                          <input
+                            type="email"
+                            value={managedUserForm.email}
+                            onChange={(event) =>
+                              setManagedUserForm((prev) => ({
+                                ...prev,
+                                email: event.target.value,
+                              }))
+                            }
+                            placeholder="usuario@grupomegabox.com.br"
+                            className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                          />
+                        </label>
+                        <label className="flex flex-col gap-2 text-xs text-[#5f5668]">
+                          Tipo
+                          <select
+                            value={managedUserForm.role}
+                            onChange={(event) =>
+                              setManagedUserForm((prev) => ({
+                                ...prev,
+                                role: event.target.value as "admin" | "seller" | "client",
+                              }))
+                            }
+                            className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                          >
+                            <option value="admin">Administrador</option>
+                            <option value="seller">Vendedor</option>
+                            <option value="client">Cliente</option>
+                          </select>
+                        </label>
+                        <label className="flex flex-col gap-2 text-xs text-[#5f5668]">
+                          Acesso
+                          <select
+                            value={managedUserForm.access}
+                            onChange={(event) =>
+                              setManagedUserForm((prev) => ({
+                                ...prev,
+                                access: event.target.value as "active" | "inactive",
+                              }))
+                            }
+                            className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                          >
+                            <option value="active">Ativo</option>
+                            <option value="inactive">Inativo</option>
+                          </select>
+                        </label>
+                        <label className="flex flex-col gap-2 text-xs text-[#5f5668] sm:col-span-2">
+                          Nova senha (opcional)
+                          <input
+                            type="password"
+                            value={managedUserForm.password}
+                            onChange={(event) =>
+                              setManagedUserForm((prev) => ({
+                                ...prev,
+                                password: event.target.value,
+                              }))
+                            }
+                            placeholder="Minimo 6 caracteres"
+                            className="rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                          />
+                        </label>
+                      </div>
+
+                      <div className="flex flex-wrap items-center gap-3">
+                        <button
+                          type="button"
+                          onClick={saveManagedUser}
+                          disabled={managedUserSubmitting}
+                          className="rounded-full bg-[#730790] px-6 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-white shadow-lg shadow-[#730790]/30 transition hover:-translate-y-0.5 hover:bg-[#5c0576] disabled:cursor-not-allowed disabled:opacity-70"
+                        >
+                          {managedUserSubmitting ? "Salvando..." : "Salvar alterações"}
+                        </button>
+                      </div>
+                    </div>
+                  ) : (
+                    <p className="mt-5 rounded-2xl border border-[#730790]/10 bg-white/80 px-4 py-4 text-xs text-[#6b6275]">
+                      Nenhum usuário selecionado.
+                    </p>
+                  )}
                 </div>
               </div>
             </>
