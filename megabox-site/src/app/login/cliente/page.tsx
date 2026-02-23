@@ -4,12 +4,14 @@ import Image from "next/image";
 import Link from "next/link";
 import { IntroOverlay } from "@/components/intro-overlay";
 import { useAuth } from "@/components/auth/auth-provider";
+import { firebaseAuth } from "@/lib/firebase-client";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 export default function ClientLoginPage() {
   const { signIn, getToken } = useAuth();
   const router = useRouter();
+  const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -25,7 +27,32 @@ export default function ClientLoginPage() {
     setLoading(true);
     try {
       await signIn(email, password);
-      await getToken(true);
+      const token = await getToken(true);
+      if (!token) {
+        throw new Error("Sem token");
+      }
+
+      const branchesRes = await fetch(`${apiBase}/api/clients/me/branches`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (branchesRes.ok) {
+        const data = await branchesRes.json();
+        const items = Array.isArray(data?.items) ? data.items : [];
+        const uid = firebaseAuth.currentUser?.uid;
+        if (uid && items.length === 1 && typeof items[0]?.id === "string") {
+          try {
+            localStorage.setItem(`megabox:selected-branch:${uid}`, items[0].id);
+          } catch {
+            // ignore
+          }
+        }
+        router.replace(items.length > 1 ? "/painel/cliente?selectBranch=1" : "/painel/cliente");
+        return;
+      }
+
       router.replace("/painel/cliente");
     } catch (err) {
       setError("Falha no login. Verifique seus dados.");

@@ -79,6 +79,11 @@ router.post("/auth/register", requireAuth, async (req, res) => {
   }
 
   const sellerId = invite.sellerId ?? invite.createdBy ?? null;
+  const branchName =
+    (invite as any).branchName ??
+    invite.razaoSocial ??
+    invite.company ??
+    "Matriz";
 
   await firebaseAuth.setCustomUserClaims(req.user!.uid, { role: "client" });
 
@@ -91,6 +96,9 @@ router.post("/auth/register", requireAuth, async (req, res) => {
       telefone: telefoneValue,
       email: resolvedEmail,
       sellerId,
+      accountId: req.user!.uid,
+      branchName,
+      isMainBranch: true,
       notes: invite.notes ?? "",
       status: "Ativo",
       name: responsavelValue,

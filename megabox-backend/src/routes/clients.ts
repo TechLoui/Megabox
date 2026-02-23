@@ -9,22 +9,68 @@ const router = Router();
 const collection = firestore.collection("clients");
 const legacyCollection = firestore.collection("partners");
 
-const mapLegacyClient = (data: Record<string, any>) => ({
-  responsavel: data.responsavel ?? data.name ?? "",
-  razaoSocial: data.razaoSocial ?? data.company ?? "",
-  cnpj: data.cnpj ?? "",
-  endereco: data.endereco ?? data.city ?? "",
-  telefone: data.telefone ?? data.phone ?? "",
-  email: data.email ?? "",
-  notes: data.notes ?? "",
-  status: data.status ?? "Ativo",
-  name: data.responsavel ?? data.name ?? "",
-  company: data.razaoSocial ?? data.company ?? "",
-  phone: data.telefone ?? data.phone ?? "",
-  city: data.endereco ?? data.city ?? "",
-  createdAt: data.createdAt,
-  updatedAt: data.updatedAt,
-});
+const readString = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+const pickString = (...values: unknown[]) => {
+  for (const value of values) {
+    const next = readString(value);
+    if (next) return next;
+  }
+  return "";
+};
+
+const sanitizeCnpj = (value: string) => value.replace(/\D/g, "");
+
+const normalizeClientRecord = (
+  id: string,
+  data: Record<string, any>
+): Record<string, any> => {
+  const responsavel = pickString(data.responsavel, data.name);
+  const razaoSocial = pickString(data.razaoSocial, data.company);
+  const endereco = pickString(data.endereco, data.city);
+  const telefone = pickString(data.telefone, data.phone);
+  const city = pickString(data.city, data.endereco);
+  const accountId = pickString(data.accountId, data.uid) || id;
+  const branchName =
+    pickString(data.branchName, data.filialNome, data.razaoSocial, data.company) || "Matriz";
+
+  return {
+    id,
+    ...data,
+    responsavel,
+    razaoSocial,
+    endereco,
+    telefone,
+    name: responsavel,
+    company: razaoSocial,
+    phone: telefone,
+    city,
+    accountId,
+    branchName,
+    isMainBranch: Boolean(data.isMainBranch ?? id === accountId),
+  };
+};
+
+const mapLegacyClient = (id: string, data: Record<string, any>) =>
+  normalizeClientRecord(id, {
+    responsavel: data.responsavel ?? data.name ?? "",
+    razaoSocial: data.razaoSocial ?? data.company ?? "",
+    cnpj: data.cnpj ?? "",
+    endereco: data.endereco ?? data.city ?? "",
+    telefone: data.telefone ?? data.phone ?? "",
+    email: data.email ?? "",
+    notes: data.notes ?? "",
+    status: data.status ?? "Ativo",
+    createdAt: data.createdAt,
+    updatedAt: data.updatedAt,
+    accountId: id,
+    branchName: data.branchName ?? data.razaoSocial ?? data.company ?? "Matriz",
+    isMainBranch: true,
+  });
+
+const getSellerId = (value: unknown) => {
+  const sellerId = readString(value);
+  return sellerId || null;
+};
 
 const resolveSellerForWrite = (params: {
   role: "admin" | "seller";
@@ -34,11 +80,31 @@ const resolveSellerForWrite = (params: {
 }) => {
   const { role, uid, bodySellerId, existingSellerId } = params;
   if (role === "seller") return uid;
-  const nextSellerId =
-    typeof bodySellerId === "string" && bodySellerId.trim().length > 0
-      ? bodySellerId.trim()
-      : null;
+  const nextSellerId = getSellerId(bodySellerId);
   return nextSellerId ?? existingSellerId ?? null;
+};
+
+const ensureAccountBranches = async (uid: string) => {
+  const snapshot = await collection.where("accountId", "==", uid).limit(1000).get();
+  const items = snapshot.docs.map((doc) =>
+    normalizeClientRecord(doc.id, (doc.data() ?? {}) as Record<string, any>)
+  );
+
+  const primaryDoc = await collection.doc(uid).get();
+  if (primaryDoc.exists && !items.some((item) => item.id === uid)) {
+    items.push(normalizeClientRecord(primaryDoc.id, (primaryDoc.data() ?? {}) as Record<string, any>));
+  }
+
+  if (items.length === 0) {
+    return [];
+  }
+
+  return items.sort((a, b) => {
+    const aMain = a.isMainBranch ? 1 : 0;
+    const bMain = b.isMainBranch ? 1 : 0;
+    if (aMain !== bMain) return bMain - aMain;
+    return String(a.branchName ?? "").localeCompare(String(b.branchName ?? ""));
+  });
 };
 
 router.get("/clients", requireAuth, requireRole(["admin", "seller"]), async (req, res) => {
@@ -59,7 +125,9 @@ router.get("/clients", requireAuth, requireRole(["admin", "seller"]), async (req
       query = query.where("sellerId", "==", sellerId);
     }
     const snapshot = await query.limit(limit).get();
-    const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+    const items = snapshot.docs.map((doc) =>
+      normalizeClientRecord(doc.id, (doc.data() ?? {}) as Record<string, any>)
+    );
     res.json({ items });
   } catch (error: any) {
     const message = typeof error?.message === "string" ? error.message : "";
@@ -69,10 +137,10 @@ router.get("/clients", requireAuth, requireRole(["admin", "seller"]), async (req
         ? await collection.where("sellerId", "==", sellerId).limit(fallbackLimit).get()
         : await collection.limit(fallbackLimit).get();
       const items = snapshot.docs
-        .map((doc) => ({ id: doc.id, ...doc.data() } as any))
+        .map((doc) => normalizeClientRecord(doc.id, (doc.data() ?? {}) as Record<string, any>))
         .sort((a, b) => {
-          const aTime = Date.parse(a.createdAt ?? "") || 0;
-          const bTime = Date.parse(b.createdAt ?? "") || 0;
+          const aTime = Date.parse(String(a.createdAt ?? "")) || 0;
+          const bTime = Date.parse(String(b.createdAt ?? "")) || 0;
           return bTime - aTime;
         })
         .slice(0, limit);
@@ -102,18 +170,22 @@ router.post("/clients", requireAuth, requireRole(["admin", "seller"]), async (re
     company,
     phone,
     city,
+    branchName,
+    accountId: bodyAccountId,
     sellerId: bodySellerId,
   } = req.body ?? {};
 
-  const responsavelValue = responsavel ?? name ?? "";
-  const razaoSocialValue = razaoSocial ?? company ?? "";
-  const telefoneValue = telefone ?? phone ?? "";
-  const enderecoValue = endereco ?? city ?? "";
-  const cnpjValue = cnpj ?? "";
+  const uidValue = readString(uid);
+  const responsavelValue = pickString(responsavel, name);
+  const razaoSocialValue = pickString(razaoSocial, company);
+  const telefoneValue = pickString(telefone, phone);
+  const enderecoValue = pickString(endereco, city);
+  const cnpjValue = readString(cnpj);
+  const emailValue = readString(email);
 
   if (
-    !uid ||
-    !email ||
+    !uidValue ||
+    !emailValue ||
     !responsavelValue ||
     !razaoSocialValue ||
     !cnpjValue ||
@@ -121,18 +193,15 @@ router.post("/clients", requireAuth, requireRole(["admin", "seller"]), async (re
     !telefoneValue
   ) {
     return res.status(400).json({
-      message:
-        "uid, email, responsavel, razaoSocial, cnpj, endereco and telefone are required",
+      message: "uid, email, responsavel, razaoSocial, cnpj, endereco and telefone are required",
     });
   }
 
-  const docRef = collection.doc(uid);
+  const docRef = collection.doc(uidValue);
   const existing = await docRef.get();
-  const existingSellerIdRaw = existing.exists ? (existing.data() as any)?.sellerId : undefined;
-  const existingSellerId =
-    typeof existingSellerIdRaw === "string" && existingSellerIdRaw.trim().length > 0
-      ? existingSellerIdRaw.trim()
-      : null;
+  const existingData = existing.exists ? ((existing.data() ?? {}) as Record<string, any>) : {};
+  const existingSellerId = getSellerId(existingData.sellerId);
+  const existingAccountId = pickString(existingData.accountId, existingData.uid);
 
   if (req.user!.role === "seller" && existingSellerId && existingSellerId !== req.user!.uid) {
     return res.status(403).json({ message: "Forbidden" });
@@ -145,6 +214,15 @@ router.post("/clients", requireAuth, requireRole(["admin", "seller"]), async (re
     existingSellerId,
   });
 
+  const resolvedAccountId =
+    req.user!.role === "admin"
+      ? pickString(bodyAccountId, existingAccountId) || uidValue
+      : existingAccountId || uidValue;
+  const resolvedBranchName =
+    pickString(branchName, existingData.branchName) ||
+    (resolvedAccountId === uidValue ? "Matriz" : razaoSocialValue);
+  const now = new Date().toISOString();
+
   await docRef.set(
     {
       responsavel: responsavelValue,
@@ -152,153 +230,336 @@ router.post("/clients", requireAuth, requireRole(["admin", "seller"]), async (re
       cnpj: cnpjValue,
       endereco: enderecoValue,
       telefone: telefoneValue,
-      email,
+      email: emailValue,
       sellerId: ownerSellerId,
+      accountId: resolvedAccountId,
+      branchName: resolvedBranchName,
+      isMainBranch: resolvedAccountId === uidValue,
       notes: notes ?? "",
       status: status ?? "Ativo",
       name: responsavelValue,
       company: razaoSocialValue,
       phone: telefoneValue,
-      city: enderecoValue,
-      createdAt: new Date().toISOString(),
+      city: readString(city) || enderecoValue,
+      ...(existing.exists ? { updatedAt: now } : { createdAt: now }),
     },
     { merge: true }
   );
 
-  res.status(201).json({ id: uid });
+  res.status(201).json({ id: uidValue });
 });
 
-router.post(
-  "/clients/manual",
-  requireAuth,
-  requireRole(["admin", "seller"]),
-  async (req, res) => {
-    const {
-      responsavel,
-      razaoSocial,
-      cnpj,
-      endereco,
-      telefone,
-      email,
-      status,
-      notes,
-      name,
-      company,
-      phone,
-      city,
-      sellerId: bodySellerId,
-    } = req.body ?? {};
+router.post("/clients/manual", requireAuth, requireRole(["admin", "seller"]), async (req, res) => {
+  const {
+    responsavel,
+    razaoSocial,
+    cnpj,
+    endereco,
+    telefone,
+    email,
+    status,
+    notes,
+    name,
+    company,
+    phone,
+    city,
+    branchName,
+    sellerId: bodySellerId,
+  } = req.body ?? {};
 
-    const responsavelValue = responsavel ?? name ?? "";
-    const razaoSocialValue = razaoSocial ?? company ?? "";
-    const telefoneValue = telefone ?? phone ?? "";
-    const enderecoValue = endereco ?? city ?? "";
-    const cnpjValue = cnpj ?? "";
+  const responsavelValue = pickString(responsavel, name);
+  const razaoSocialValue = pickString(razaoSocial, company);
+  const telefoneValue = pickString(telefone, phone);
+  const enderecoValue = pickString(endereco, city);
+  const cnpjValue = readString(cnpj);
+  const emailValue = readString(email);
 
-    if (
-      !responsavelValue ||
-      !email ||
-      !razaoSocialValue ||
-      !cnpjValue ||
-      !enderecoValue ||
-      !telefoneValue
-    ) {
-      return res.status(400).json({
-        message:
-          "responsavel, email, razaoSocial, cnpj, endereco and telefone are required",
-      });
-    }
-
-    let user = null;
-    try {
-      user = await firebaseAuth.getUserByEmail(email);
-    } catch (error: any) {
-      if (error?.code !== "auth/user-not-found") {
-        throw error;
-      }
-    }
-
-    if (!user) {
-      const tempPassword = crypto.randomBytes(16).toString("hex");
-      user = await firebaseAuth.createUser({
-        email,
-        displayName: responsavelValue,
-        password: tempPassword,
-      });
-    }
-
-    const docRef = collection.doc(user.uid);
-    const existing = await docRef.get();
-    const existingSellerIdRaw = existing.exists ? (existing.data() as any)?.sellerId : undefined;
-    const existingSellerId =
-      typeof existingSellerIdRaw === "string" && existingSellerIdRaw.trim().length > 0
-        ? existingSellerIdRaw.trim()
-        : null;
-
-    if (req.user!.role === "seller" && existingSellerId && existingSellerId !== req.user!.uid) {
-      return res.status(403).json({ message: "Forbidden" });
-    }
-
-    const ownerSellerId = resolveSellerForWrite({
-      role: req.user!.role === "admin" ? "admin" : "seller",
-      uid: req.user!.uid,
-      bodySellerId,
-      existingSellerId,
+  if (
+    !responsavelValue ||
+    !emailValue ||
+    !razaoSocialValue ||
+    !cnpjValue ||
+    !enderecoValue ||
+    !telefoneValue
+  ) {
+    return res.status(400).json({
+      message: "responsavel, email, razaoSocial, cnpj, endereco and telefone are required",
     });
-
-    const now = new Date().toISOString();
-    await docRef.set(
-      {
-        responsavel: responsavelValue,
-        razaoSocial: razaoSocialValue,
-        cnpj: cnpjValue,
-        endereco: enderecoValue,
-        telefone: telefoneValue,
-        email,
-        sellerId: ownerSellerId,
-        notes: notes ?? "",
-        status: status ?? "Ativo",
-        name: responsavelValue,
-        company: razaoSocialValue,
-        phone: telefoneValue,
-        city: enderecoValue,
-        ...(existing.exists ? { updatedAt: now } : { createdAt: now }),
-      },
-      { merge: true }
-    );
-
-    const claims = user.customClaims ?? {};
-    await firebaseAuth.setCustomUserClaims(user.uid, { ...claims, role: "client" });
-
-    const continueBaseUrl = resolvePublicBaseUrls(env.inviteBaseUrls, req)[0];
-    const continueUrl = continueBaseUrl
-      ? buildAbsoluteUrl(continueBaseUrl, "/login/cliente")
-      : undefined;
-    let passwordLink: string;
-    try {
-      passwordLink = continueUrl
-        ? await firebaseAuth.generatePasswordResetLink(email, { url: continueUrl })
-        : await firebaseAuth.generatePasswordResetLink(email);
-    } catch {
-      // Fallback sem continue URL caso o dominio nao esteja autorizado no Firebase.
-      passwordLink = await firebaseAuth.generatePasswordResetLink(email);
-    }
-
-    res.status(201).json({ id: user.uid, passwordLink });
   }
-);
+
+  let user = null;
+  try {
+    user = await firebaseAuth.getUserByEmail(emailValue);
+  } catch (error: any) {
+    if (error?.code !== "auth/user-not-found") {
+      throw error;
+    }
+  }
+
+  if (!user) {
+    const tempPassword = crypto.randomBytes(16).toString("hex");
+    user = await firebaseAuth.createUser({
+      email: emailValue,
+      displayName: responsavelValue,
+      password: tempPassword,
+    });
+  }
+
+  const docRef = collection.doc(user.uid);
+  const existing = await docRef.get();
+  const existingData = existing.exists ? ((existing.data() ?? {}) as Record<string, any>) : {};
+  const existingSellerId = getSellerId(existingData.sellerId);
+  const existingAccountId = pickString(existingData.accountId, existingData.uid);
+
+  if (req.user!.role === "seller" && existingSellerId && existingSellerId !== req.user!.uid) {
+    return res.status(403).json({ message: "Forbidden" });
+  }
+
+  const ownerSellerId = resolveSellerForWrite({
+    role: req.user!.role === "admin" ? "admin" : "seller",
+    uid: req.user!.uid,
+    bodySellerId,
+    existingSellerId,
+  });
+
+  const now = new Date().toISOString();
+  const resolvedAccountId = existingAccountId || user.uid;
+  const resolvedBranchName = pickString(branchName, existingData.branchName) || "Matriz";
+
+  await docRef.set(
+    {
+      responsavel: responsavelValue,
+      razaoSocial: razaoSocialValue,
+      cnpj: cnpjValue,
+      endereco: enderecoValue,
+      telefone: telefoneValue,
+      email: emailValue,
+      sellerId: ownerSellerId,
+      accountId: resolvedAccountId,
+      branchName: resolvedBranchName,
+      isMainBranch: true,
+      notes: notes ?? "",
+      status: status ?? "Ativo",
+      name: responsavelValue,
+      company: razaoSocialValue,
+      phone: telefoneValue,
+      city: readString(city) || enderecoValue,
+      ...(existing.exists ? { updatedAt: now } : { createdAt: now }),
+    },
+    { merge: true }
+  );
+
+  const claims = user.customClaims ?? {};
+  await firebaseAuth.setCustomUserClaims(user.uid, { ...claims, role: "client" });
+
+  const continueBaseUrl = resolvePublicBaseUrls(env.inviteBaseUrls, req)[0];
+  const continueUrl = continueBaseUrl
+    ? buildAbsoluteUrl(continueBaseUrl, "/login/cliente")
+    : undefined;
+  let passwordLink: string;
+  try {
+    passwordLink = continueUrl
+      ? await firebaseAuth.generatePasswordResetLink(emailValue, { url: continueUrl })
+      : await firebaseAuth.generatePasswordResetLink(emailValue);
+  } catch {
+    // Fallback sem continue URL caso o dominio nao esteja autorizado no Firebase.
+    passwordLink = await firebaseAuth.generatePasswordResetLink(emailValue);
+  }
+
+  res.status(201).json({ id: user.uid, passwordLink });
+});
+
+router.get("/clients/me/branches", requireAuth, requireRole(["client"]), async (req, res) => {
+  const uid = req.user!.uid;
+  const items = await ensureAccountBranches(uid);
+  if (items.length > 0) {
+    return res.json({ accountId: uid, items });
+  }
+
+  const legacyDoc = await legacyCollection.doc(uid).get();
+  if (!legacyDoc.exists) {
+    return res.json({ accountId: uid, items: [] });
+  }
+  return res.json({
+    accountId: uid,
+    items: [mapLegacyClient(legacyDoc.id, (legacyDoc.data() ?? {}) as Record<string, any>)],
+  });
+});
+
+router.post("/clients/me/branches", requireAuth, requireRole(["client"]), async (req, res) => {
+  const uid = req.user!.uid;
+  const {
+    branchName,
+    nomeFilial,
+    razaoSocial,
+    company,
+    cnpj,
+    city,
+    endereco,
+    responsavel,
+    name,
+    telefone,
+    phone,
+    status,
+    notes,
+  } = req.body ?? {};
+
+  const branchNameValue = pickString(branchName, nomeFilial);
+  const cnpjValue = readString(cnpj);
+  const cityValue = readString(city);
+  const enderecoValue = pickString(endereco, city);
+  const responsavelValue = pickString(responsavel, name);
+  const razaoSocialValue = pickString(razaoSocial, company);
+  const telefoneValue = pickString(telefone, phone);
+
+  if (!branchNameValue || !cnpjValue || !cityValue) {
+    return res.status(400).json({ message: "branchName, cnpj and city are required" });
+  }
+
+  const accountBranches = await ensureAccountBranches(uid);
+  const cnpjDigits = sanitizeCnpj(cnpjValue);
+  if (cnpjDigits && accountBranches.some((item) => sanitizeCnpj(readString(item.cnpj)) === cnpjDigits)) {
+    return res.status(409).json({ message: "Branch with this CNPJ already exists" });
+  }
+
+  const template = accountBranches[0];
+  const now = new Date().toISOString();
+  const docRef = collection.doc();
+  const payload = {
+    accountId: uid,
+    branchName: branchNameValue,
+    isMainBranch: false,
+    responsavel: responsavelValue || readString(template?.responsavel) || "",
+    razaoSocial: razaoSocialValue || readString(template?.razaoSocial) || "",
+    cnpj: cnpjValue,
+    endereco: enderecoValue || cityValue,
+    telefone: telefoneValue || readString(template?.telefone) || "",
+    email: readString(template?.email) || req.user?.email || "",
+    sellerId: getSellerId(template?.sellerId),
+    notes: readString(notes) || readString(template?.notes),
+    status: readString(status) || readString(template?.status) || "Ativo",
+    name: responsavelValue || readString(template?.name) || "",
+    company: razaoSocialValue || readString(template?.company) || "",
+    phone: telefoneValue || readString(template?.phone) || "",
+    city: cityValue,
+    createdAt: now,
+    updatedAt: now,
+  };
+
+  await docRef.set(payload, { merge: true });
+
+  res.status(201).json(normalizeClientRecord(docRef.id, payload));
+});
+
+router.patch("/clients/me/branches/:id", requireAuth, requireRole(["client"]), async (req, res) => {
+  const uid = req.user!.uid;
+  const { id } = req.params;
+  const docRef = collection.doc(id);
+  const existing = await docRef.get();
+  if (!existing.exists) {
+    return res.status(404).json({ message: "Not found" });
+  }
+
+  const existingData = normalizeClientRecord(
+    existing.id,
+    (existing.data() ?? {}) as Record<string, any>
+  );
+  if (existingData.accountId !== uid) {
+    return res.status(404).json({ message: "Not found" });
+  }
+
+  const {
+    branchName,
+    nomeFilial,
+    razaoSocial,
+    company,
+    cnpj,
+    city,
+    endereco,
+    responsavel,
+    name,
+    telefone,
+    phone,
+    status,
+    notes,
+  } = req.body ?? {};
+
+  const branchNameValue = pickString(branchName, nomeFilial);
+  const razaoSocialValue = pickString(razaoSocial, company);
+  const responsavelValue = pickString(responsavel, name);
+  const telefoneValue = pickString(telefone, phone);
+  const cidadeValue = readString(city);
+  const enderecoValue = pickString(endereco);
+  const cnpjValue = readString(cnpj);
+
+  if (
+    !branchNameValue &&
+    !razaoSocialValue &&
+    !responsavelValue &&
+    !telefoneValue &&
+    !cidadeValue &&
+    !enderecoValue &&
+    !cnpjValue &&
+    !readString(status) &&
+    typeof notes !== "string"
+  ) {
+    return res.status(400).json({ message: "No fields to update" });
+  }
+
+  if (cnpjValue) {
+    const accountBranches = await ensureAccountBranches(uid);
+    const cnpjDigits = sanitizeCnpj(cnpjValue);
+    if (
+      cnpjDigits &&
+      accountBranches.some(
+        (item) => item.id !== id && sanitizeCnpj(readString(item.cnpj)) === cnpjDigits
+      )
+    ) {
+      return res.status(409).json({ message: "Branch with this CNPJ already exists" });
+    }
+  }
+
+  await docRef.set(
+    {
+      ...(branchNameValue && { branchName: branchNameValue }),
+      ...(razaoSocialValue && { razaoSocial: razaoSocialValue, company: razaoSocialValue }),
+      ...(responsavelValue && { responsavel: responsavelValue, name: responsavelValue }),
+      ...(telefoneValue && { telefone: telefoneValue, phone: telefoneValue }),
+      ...(cnpjValue && { cnpj: cnpjValue }),
+      ...(cidadeValue && { city: cidadeValue }),
+      ...(enderecoValue && { endereco: enderecoValue }),
+      ...(readString(status) && { status: readString(status) }),
+      ...(typeof notes === "string" ? { notes } : {}),
+      updatedAt: new Date().toISOString(),
+    },
+    { merge: true }
+  );
+
+  res.json({ id });
+});
 
 router.get("/clients/me", requireAuth, requireRole(["client"]), async (req, res) => {
   const uid = req.user!.uid;
-  const doc = await collection.doc(uid).get();
-  if (doc.exists) {
-    return res.json({ id: doc.id, ...doc.data() });
+  const requestedBranchId = readString(req.query.branchId);
+  const accountBranches = await ensureAccountBranches(uid);
+
+  if (accountBranches.length > 0) {
+    const defaultBranch =
+      accountBranches.find((item) => item.id === uid || item.isMainBranch) ?? accountBranches[0];
+    const selected = requestedBranchId
+      ? accountBranches.find((item) => item.id === requestedBranchId)
+      : defaultBranch;
+    if (!selected) {
+      return res.status(404).json({ message: "Not found" });
+    }
+    return res.json(selected);
   }
+
   const legacyDoc = await legacyCollection.doc(uid).get();
   if (!legacyDoc.exists) {
     return res.status(404).json({ message: "Not found" });
   }
-  res.json({ id: legacyDoc.id, ...mapLegacyClient((legacyDoc.data() ?? {}) as Record<string, any>) });
+  return res.json(mapLegacyClient(legacyDoc.id, (legacyDoc.data() ?? {}) as Record<string, any>));
 });
 
 router.get(
@@ -308,23 +569,31 @@ router.get(
   async (req, res) => {
     const user = req.user!;
     const { id } = req.params;
-    if (user.role === "client" && user.uid !== id) {
-      return res.status(403).json({ message: "Forbidden" });
-    }
 
     const doc = await collection.doc(id).get();
     if (doc.exists) {
+      const data = normalizeClientRecord(doc.id, (doc.data() ?? {}) as Record<string, any>);
+
       if (user.role === "seller") {
-        const sellerId = (doc.data() as any)?.sellerId;
+        const sellerId = getSellerId(data.sellerId);
         if (!sellerId || sellerId !== user.uid) {
           return res.status(404).json({ message: "Not found" });
         }
       }
-      return res.json({ id: doc.id, ...doc.data() });
+
+      if (user.role === "client" && data.accountId !== user.uid) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      return res.json(data);
     }
 
     if (user.role === "seller") {
       return res.status(404).json({ message: "Not found" });
+    }
+
+    if (user.role === "client" && user.uid !== id) {
+      return res.status(403).json({ message: "Forbidden" });
     }
 
     const legacyDoc = await legacyCollection.doc(id).get();
@@ -332,7 +601,7 @@ router.get(
       return res.status(404).json({ message: "Not found" });
     }
 
-    res.json({ id: legacyDoc.id, ...mapLegacyClient((legacyDoc.data() ?? {}) as Record<string, any>) });
+    res.json(mapLegacyClient(legacyDoc.id, (legacyDoc.data() ?? {}) as Record<string, any>));
   }
 );
 
@@ -355,25 +624,27 @@ router.patch(
       company,
       phone,
       city,
+      branchName,
+      accountId: bodyAccountId,
       sellerId: bodySellerId,
     } = req.body ?? {};
 
-    const responsavelValue = responsavel ?? name ?? "";
-    const razaoSocialValue = razaoSocial ?? company ?? "";
-    const telefoneValue = telefone ?? phone ?? "";
-    const enderecoValue = endereco ?? city ?? "";
-    const cnpjValue = cnpj ?? "";
+    const responsavelValue = pickString(responsavel, name);
+    const razaoSocialValue = pickString(razaoSocial, company);
+    const telefoneValue = pickString(telefone, phone);
+    const enderecoValue = pickString(endereco, city);
+    const cnpjValue = readString(cnpj);
 
     const docRef = collection.doc(id);
     const existing = await docRef.get();
     if (!existing.exists) {
       return res.status(404).json({ message: "Not found" });
     }
-    const existingSellerIdRaw = (existing.data() as any)?.sellerId;
-    const existingSellerId =
-      typeof existingSellerIdRaw === "string" && existingSellerIdRaw.trim().length > 0
-        ? existingSellerIdRaw.trim()
-        : null;
+    const existingData = normalizeClientRecord(
+      existing.id,
+      (existing.data() ?? {}) as Record<string, any>
+    );
+    const existingSellerId = getSellerId(existingData.sellerId);
 
     if (req.user!.role === "seller" && (!existingSellerId || existingSellerId !== req.user!.uid)) {
       return res.status(404).json({ message: "Not found" });
@@ -385,6 +656,10 @@ router.patch(
       bodySellerId,
       existingSellerId,
     });
+    const nextAccountId =
+      req.user!.role === "admin"
+        ? pickString(bodyAccountId, existingData.accountId) || id
+        : existingData.accountId;
 
     await docRef.set(
       {
@@ -393,13 +668,15 @@ router.patch(
         ...(cnpjValue && { cnpj: cnpjValue }),
         ...(enderecoValue && { endereco: enderecoValue }),
         ...(telefoneValue && { telefone: telefoneValue }),
-        ...(email && { email }),
-        ...(notes && { notes }),
-        ...(status && { status }),
+        ...(readString(email) && { email: readString(email) }),
+        ...(typeof notes === "string" ? { notes } : {}),
+        ...(readString(status) && { status: readString(status) }),
         ...(responsavelValue && { name: responsavelValue }),
         ...(razaoSocialValue && { company: razaoSocialValue }),
         ...(telefoneValue && { phone: telefoneValue }),
         ...(enderecoValue && { city: enderecoValue }),
+        ...(pickString(branchName) && { branchName: pickString(branchName) }),
+        accountId: nextAccountId,
         ...(req.user!.role === "admin" ? { sellerId: ownerSellerId } : {}),
         updatedAt: new Date().toISOString(),
       },
@@ -422,7 +699,7 @@ router.delete(
     if (!existing.exists) {
       return res.status(404).json({ message: "Not found" });
     }
-    const existingSellerId = (existing.data() as any)?.sellerId;
+    const existingSellerId = getSellerId((existing.data() as any)?.sellerId);
     if (req.user!.role === "seller" && (!existingSellerId || existingSellerId !== req.user!.uid)) {
       return res.status(404).json({ message: "Not found" });
     }

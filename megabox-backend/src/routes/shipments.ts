@@ -6,13 +6,44 @@ const router = Router();
 const collection = firestore.collection("shipments");
 const clientsCollection = firestore.collection("clients");
 
+const readString = (value: unknown) => (typeof value === "string" ? value.trim() : "");
+const getSellerId = (value: unknown) => {
+  const sellerId = readString(value);
+  return sellerId || null;
+};
+
+const resolveShipmentBranchId = (data: Record<string, any> | undefined) =>
+  readString(data?.clientBranchId) || readString(data?.clientId);
+
+const loadClientBranch = async (branchId: string) => {
+  if (!branchId) return null;
+  const doc = await clientsCollection.doc(branchId).get();
+  if (!doc.exists) return null;
+  const data = (doc.data() ?? {}) as Record<string, any>;
+  const accountId = readString(data.accountId) || doc.id;
+  const sellerId = getSellerId(data.sellerId);
+  const branchName =
+    readString(data.branchName) ||
+    readString(data.razaoSocial) ||
+    readString(data.company) ||
+    "Filial";
+  return {
+    id: doc.id,
+    data,
+    accountId,
+    sellerId,
+    branchName,
+  };
+};
+
 router.get(
   "/shipments",
   requireAuth,
   requireRole(["admin", "seller", "client"]),
   async (req, res) => {
-    const requestedClientId = req.query.clientId as string | undefined;
-    const requestedSellerId = req.query.sellerId as string | undefined;
+    const requestedClientId = readString(req.query.clientId);
+    const requestedBranchId = readString(req.query.branchId);
+    const requestedSellerId = readString(req.query.sellerId);
 
     const isClient = req.user?.role === "client";
     const isSeller = req.user?.role === "seller";
@@ -22,13 +53,26 @@ router.get(
     const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 1000) : defaultLimit;
     const fallbackLimit = Math.min(Math.max(limit * 2, limit), 1000);
 
-    const clientId = isClient ? req.user!.uid : requestedClientId;
-    const sellerId = isSeller ? req.user!.uid : isAdmin ? requestedSellerId : undefined;
+    const resolvedClientId = isClient
+      ? requestedBranchId || requestedClientId || req.user!.uid
+      : requestedBranchId || requestedClientId;
+    const sellerId = isSeller ? req.user!.uid : isAdmin ? requestedSellerId || undefined : undefined;
 
-    if (isSeller && requestedClientId) {
-      const clientDoc = await clientsCollection.doc(requestedClientId).get();
-      const ownerSellerId = clientDoc.exists ? (clientDoc.data() as any)?.sellerId : undefined;
-      if (!ownerSellerId || ownerSellerId !== sellerId) {
+    if (isClient && resolvedClientId) {
+      const branch = await loadClientBranch(resolvedClientId);
+      if (branch) {
+        if (branch.accountId !== req.user!.uid) {
+          return res.status(404).json({ message: "Not found" });
+        }
+      } else if (resolvedClientId !== req.user!.uid) {
+        return res.status(404).json({ message: "Not found" });
+      }
+    }
+
+    if (isSeller && resolvedClientId) {
+      const branch = await loadClientBranch(resolvedClientId);
+      const ownerSellerId = branch?.sellerId;
+      if (!branch || !ownerSellerId || ownerSellerId !== sellerId) {
         return res.status(404).json({ message: "Not found" });
       }
     }
@@ -36,14 +80,14 @@ router.get(
     try {
       let query = collection.orderBy("createdAt", "desc");
 
-      if (isClient && clientId) {
-        query = query.where("clientId", "==", clientId);
+      if (isClient && resolvedClientId) {
+        query = query.where("clientId", "==", resolvedClientId);
       } else {
         if (sellerId) {
           query = query.where("sellerId", "==", sellerId);
         }
-        if (clientId) {
-          query = query.where("clientId", "==", clientId);
+        if (resolvedClientId) {
+          query = query.where("clientId", "==", resolvedClientId);
         }
       }
 
@@ -59,14 +103,14 @@ router.get(
         try {
           let snapshot: FirebaseFirestore.QuerySnapshot;
 
-          if (isClient && clientId) {
-            snapshot = await collection.where("clientId", "==", clientId).limit(fallbackLimit).get();
-          } else if (sellerId && clientId) {
-            snapshot = await collection.where("clientId", "==", clientId).limit(fallbackLimit).get();
+          if (isClient && resolvedClientId) {
+            snapshot = await collection.where("clientId", "==", resolvedClientId).limit(fallbackLimit).get();
+          } else if (sellerId && resolvedClientId) {
+            snapshot = await collection.where("clientId", "==", resolvedClientId).limit(fallbackLimit).get();
           } else if (sellerId) {
             snapshot = await collection.where("sellerId", "==", sellerId).limit(fallbackLimit).get();
-          } else if (clientId) {
-            snapshot = await collection.where("clientId", "==", clientId).limit(fallbackLimit).get();
+          } else if (resolvedClientId) {
+            snapshot = await collection.where("clientId", "==", resolvedClientId).limit(fallbackLimit).get();
           } else {
             snapshot = await collection.limit(fallbackLimit).get();
           }
@@ -99,17 +143,29 @@ router.get(
 );
 
 router.post("/shipments", requireAuth, requireRole(["admin", "seller"]), async (req, res) => {
-  const { clientId, code, description, eta, status, photos, documents, sellerId } = req.body ?? {};
-  if (!clientId || !code || !eta) {
+  const {
+    clientId,
+    clientBranchId,
+    code,
+    description,
+    eta,
+    status,
+    photos,
+    documents,
+    sellerId,
+  } = req.body ?? {};
+  const resolvedBranchId = readString(clientBranchId) || readString(clientId);
+
+  if (!resolvedBranchId || !code || !eta) {
     return res.status(400).json({ message: "clientId, code and eta are required" });
   }
 
-  const clientDoc = await clientsCollection.doc(clientId).get();
-  const ownerSellerIdRaw = clientDoc.exists ? (clientDoc.data() as any)?.sellerId : undefined;
-  const ownerSellerId =
-    typeof ownerSellerIdRaw === "string" && ownerSellerIdRaw.trim().length > 0
-      ? ownerSellerIdRaw.trim()
-      : null;
+  const clientBranch = await loadClientBranch(resolvedBranchId);
+  if (!clientBranch) {
+    return res.status(404).json({ message: "Not found" });
+  }
+
+  const ownerSellerId = clientBranch.sellerId;
   const isSeller = req.user!.role === "seller";
 
   if (isSeller && (!ownerSellerId || ownerSellerId !== req.user!.uid)) {
@@ -121,7 +177,10 @@ router.post("/shipments", requireAuth, requireRole(["admin", "seller"]), async (
   const resolvedSellerId = isSeller ? req.user!.uid : ownerSellerId ?? requestedSellerId;
 
   const doc = await collection.add({
-    clientId,
+    clientId: resolvedBranchId,
+    clientBranchId: resolvedBranchId,
+    clientAccountId: clientBranch.accountId,
+    clientBranchName: clientBranch.branchName,
     ...(resolvedSellerId ? { sellerId: resolvedSellerId } : {}),
     code,
     description: description ?? "",
@@ -146,7 +205,8 @@ router.patch(
       issueDescription,
       issuePhotos,
       confirmedAt,
-      clientId: nextClientId,
+      clientId,
+      clientBranchId,
       code,
       eta,
       description,
@@ -155,13 +215,25 @@ router.patch(
       sellerId: bodySellerId,
     } = req.body ?? {};
 
+    const nextClientId = readString(clientBranchId) || readString(clientId);
+
     if (req.user?.role === "client") {
       const existing = await collection.doc(id).get();
       if (!existing.exists) {
         return res.status(404).json({ message: "Not found" });
       }
-      const data = existing.data();
-      if (data?.clientId !== req.user.uid) {
+      const data = existing.data() as Record<string, any>;
+      const shipmentBranchId = resolveShipmentBranchId(data);
+      if (!shipmentBranchId) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
+
+      const branch = await loadClientBranch(shipmentBranchId);
+      if (branch) {
+        if (branch.accountId !== req.user.uid) {
+          return res.status(403).json({ message: "Forbidden" });
+        }
+      } else if (shipmentBranchId !== req.user.uid) {
         return res.status(403).json({ message: "Forbidden" });
       }
 
@@ -188,39 +260,38 @@ router.patch(
       return res.status(404).json({ message: "Not found" });
     }
 
-    const data = existing.data() as any;
-    const existingSellerIdRaw = data?.sellerId as string | undefined;
-    const existingSellerId =
-      typeof existingSellerIdRaw === "string" && existingSellerIdRaw.trim().length > 0
-        ? existingSellerIdRaw.trim()
-        : null;
+    const data = existing.data() as Record<string, any>;
+    const existingSellerId = getSellerId(data?.sellerId);
 
     if (isSeller && existingSellerId && existingSellerId !== req.user!.uid) {
       return res.status(404).json({ message: "Not found" });
     }
 
     if (isSeller && !existingSellerId) {
-      const clientId = String(data?.clientId ?? "");
-      const clientDoc = clientId ? await clientsCollection.doc(clientId).get() : null;
-      const ownerSellerId = clientDoc?.exists ? (clientDoc.data() as any)?.sellerId : undefined;
+      const existingBranchId = resolveShipmentBranchId(data);
+      const branch = existingBranchId ? await loadClientBranch(existingBranchId) : null;
+      const ownerSellerId = branch?.sellerId;
       if (!ownerSellerId || ownerSellerId !== req.user!.uid) {
         return res.status(404).json({ message: "Not found" });
       }
     }
 
     let nextOwnerSellerId: string | null = null;
+    let nextClientAccountId: string | null = null;
+    let nextClientBranchName: string | null = null;
     if (nextClientId) {
-      const clientDoc = await clientsCollection.doc(nextClientId).get();
-      const ownerSellerIdRaw = clientDoc.exists ? (clientDoc.data() as any)?.sellerId : undefined;
-      const ownerSellerId =
-        typeof ownerSellerIdRaw === "string" && ownerSellerIdRaw.trim().length > 0
-          ? ownerSellerIdRaw.trim()
-          : null;
-
-      if (isSeller && (!ownerSellerId || ownerSellerId !== req.user!.uid)) {
+      const branch = await loadClientBranch(nextClientId);
+      if (!branch) {
         return res.status(404).json({ message: "Not found" });
       }
-      nextOwnerSellerId = ownerSellerId;
+
+      if (isSeller && (!branch.sellerId || branch.sellerId !== req.user!.uid)) {
+        return res.status(404).json({ message: "Not found" });
+      }
+
+      nextOwnerSellerId = branch.sellerId;
+      nextClientAccountId = branch.accountId;
+      nextClientBranchName = branch.branchName;
     }
 
     const requestedSellerId =
@@ -230,12 +301,17 @@ router.patch(
     const resolvedSellerId = isSeller
       ? req.user!.uid
       : isAdmin
-        ? nextOwnerSellerId ?? requestedSellerId ?? existingSellerId ?? null
-        : null;
+      ? nextOwnerSellerId ?? requestedSellerId ?? existingSellerId ?? null
+      : null;
 
     await docRef.set(
       {
-        ...(nextClientId && { clientId: nextClientId }),
+        ...(nextClientId && {
+          clientId: nextClientId,
+          clientBranchId: nextClientId,
+          ...(nextClientAccountId && { clientAccountId: nextClientAccountId }),
+          ...(nextClientBranchName && { clientBranchName: nextClientBranchName }),
+        }),
         ...(code && { code }),
         ...(eta && { eta }),
         ...(status && { status }),
@@ -265,16 +341,16 @@ router.delete(
     }
 
     if (req.user?.role === "seller") {
-      const data = existing.data() as any;
-      const existingSellerId = data?.sellerId as string | undefined;
+      const data = existing.data() as Record<string, any>;
+      const existingSellerId = getSellerId(data?.sellerId);
       if (existingSellerId && existingSellerId !== req.user!.uid) {
         return res.status(404).json({ message: "Not found" });
       }
 
       if (!existingSellerId) {
-        const clientId = String(data?.clientId ?? "");
-        const clientDoc = clientId ? await clientsCollection.doc(clientId).get() : null;
-        const ownerSellerId = clientDoc?.exists ? (clientDoc.data() as any)?.sellerId : undefined;
+        const existingBranchId = resolveShipmentBranchId(data);
+        const branch = existingBranchId ? await loadClientBranch(existingBranchId) : null;
+        const ownerSellerId = branch?.sellerId;
         if (!ownerSellerId || ownerSellerId !== req.user!.uid) {
           return res.status(404).json({ message: "Not found" });
         }

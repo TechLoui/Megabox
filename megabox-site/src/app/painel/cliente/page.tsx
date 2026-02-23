@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { type CSSProperties, useCallback, useEffect, useMemo, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 
 type ClientShipment = {
@@ -31,14 +32,66 @@ type ShipmentStatus = {
   color?: string;
 };
 
+type ClientBranch = {
+  id: string;
+  accountId?: string;
+  branchName?: string;
+  isMainBranch?: boolean;
+  responsavel?: string;
+  razaoSocial?: string;
+  cnpj?: string;
+  endereco?: string;
+  city?: string;
+  telefone?: string;
+  email?: string;
+  status?: string;
+  notes?: string;
+  sellerId?: string;
+};
+
+type BranchForm = {
+  branchName: string;
+  razaoSocial: string;
+  cnpj: string;
+  city: string;
+  endereco: string;
+  responsavel: string;
+  telefone: string;
+};
+
 const normalizeStatusName = (value?: string) => value?.trim().toLowerCase() ?? "";
+const formatBranchLabel = (branch?: ClientBranch | null) => {
+  if (!branch) return "";
+  const base =
+    branch.branchName ||
+    branch.razaoSocial ||
+    branch.city ||
+    branch.cnpj ||
+    branch.id;
+  const city = branch.city ? ` - ${branch.city}` : "";
+  return `${base}${city}`;
+};
+const emptyBranchForm = (): BranchForm => ({
+  branchName: "",
+  razaoSocial: "",
+  cnpj: "",
+  city: "",
+  endereco: "",
+  responsavel: "",
+  telefone: "",
+});
 
 const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
 export default function ClientPanelPage() {
   const { getToken, signOutUser, user } = useAuth();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const forceBranchSelection = searchParams.get("selectBranch") === "1";
+  const queryBranchId = searchParams.get("branchId") ?? "";
   const [shipments, setShipments] = useState<ClientShipment[]>([]);
   const [loading, setLoading] = useState(true);
+  const [branchDataLoading, setBranchDataLoading] = useState(false);
   const [activeTab, setActiveTab] = useState("Resumo");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [collapsedDashboards, setCollapsedDashboards] = useState<
@@ -65,6 +118,14 @@ export default function ClientPanelPage() {
   const [reportShipmentId, setReportShipmentId] = useState<string | null>(null);
   const [reportDescription, setReportDescription] = useState("");
   const [reportFiles, setReportFiles] = useState<File[]>([]);
+  const [branches, setBranches] = useState<ClientBranch[]>([]);
+  const [selectedBranchId, setSelectedBranchId] = useState("");
+  const [branchPickerOpen, setBranchPickerOpen] = useState(false);
+  const [branchPickerDraftId, setBranchPickerDraftId] = useState("");
+  const [branchFormOpen, setBranchFormOpen] = useState(false);
+  const [editingBranchId, setEditingBranchId] = useState<string | null>(null);
+  const [branchForm, setBranchForm] = useState<BranchForm>(emptyBranchForm());
+  const [branchSubmitting, setBranchSubmitting] = useState(false);
 
   const isDashboardCollapsed = (key: string) => Boolean(collapsedDashboards[key]);
   const toggleDashboard = (key: string) => {
@@ -89,58 +150,194 @@ export default function ClientPanelPage() {
     [getToken]
   );
 
+  const selectedBranch = useMemo(
+    () => branches.find((item) => item.id === selectedBranchId) ?? null,
+    [branches, selectedBranchId]
+  );
+  const selectedBranchLabel = useMemo(() => formatBranchLabel(selectedBranch), [selectedBranch]);
+
+  const loadShipmentStatuses = useCallback(async () => {
+    const statusesRes = await fetchWithToken(`${apiBase}/api/shipment-statuses`);
+    if (!statusesRes.ok) {
+      setShipmentStatuses([]);
+      return;
+    }
+    const data = await statusesRes.json();
+    const items = (data.items ?? [])
+      .map((item: ShipmentStatus) => ({
+        id: item.id ?? "",
+        name: item.name ?? "",
+        isInitial: item.isInitial ?? false,
+        isFinal: item.isFinal ?? false,
+        color: item.color ?? "",
+      }))
+      .filter((item: ShipmentStatus) => item.id && item.name);
+    setShipmentStatuses(items);
+  }, [fetchWithToken]);
+
+  const loadBranches = useCallback(async () => {
+    const res = await fetchWithToken(`${apiBase}/api/clients/me/branches`);
+    if (!res.ok) {
+      throw new Error("Falha ao carregar filiais");
+    }
+    const data = await res.json();
+    const items: ClientBranch[] = (Array.isArray(data?.items) ? data.items : [])
+      .map((item: any) => ({
+        id: String(item?.id ?? ""),
+        accountId: item?.accountId ?? "",
+        branchName: item?.branchName ?? item?.razaoSocial ?? item?.company ?? "",
+        isMainBranch: Boolean(item?.isMainBranch),
+        responsavel: item?.responsavel ?? item?.name ?? "",
+        razaoSocial: item?.razaoSocial ?? item?.company ?? "",
+        cnpj: item?.cnpj ?? "",
+        endereco: item?.endereco ?? item?.city ?? "",
+        city: item?.city ?? item?.endereco ?? "",
+        telefone: item?.telefone ?? item?.phone ?? "",
+        email: item?.email ?? user?.email ?? "",
+        status: item?.status ?? "",
+        notes: item?.notes ?? "",
+        sellerId: item?.sellerId ?? "",
+      }))
+      .filter((item: ClientBranch) => item.id);
+    items.sort((a, b) => {
+      const aMain = a.isMainBranch ? 1 : 0;
+      const bMain = b.isMainBranch ? 1 : 0;
+      if (aMain !== bMain) return bMain - aMain;
+      return formatBranchLabel(a).localeCompare(formatBranchLabel(b));
+    });
+    setBranches(items);
+    return items;
+  }, [fetchWithToken, user?.email]);
+
+  const loadBranchData = useCallback(
+    async (branchId: string) => {
+      if (!branchId) {
+        setShipments([]);
+        setClientProfile({});
+        return;
+      }
+      const [shipmentsRes, profileRes] = await Promise.all([
+        fetchWithToken(`${apiBase}/api/shipments?branchId=${encodeURIComponent(branchId)}`),
+        fetchWithToken(`${apiBase}/api/clients/me?branchId=${encodeURIComponent(branchId)}`),
+      ]);
+
+      if (shipmentsRes.ok) {
+        const data = await shipmentsRes.json();
+        setShipments(data.items ?? []);
+      } else {
+        setShipments([]);
+      }
+
+      if (profileRes.ok) {
+        const data = await profileRes.json();
+        setClientProfile({
+          branchName: data?.branchName ?? data?.razaoSocial ?? data?.company ?? "",
+          responsavel: data?.responsavel ?? data?.responsavel_nome ?? data?.name ?? "",
+          razaoSocial: data?.razaoSocial ?? data?.razao_social ?? data?.company ?? "",
+          cnpj: data?.cnpj ?? data?.cnpj_numero ?? "",
+          endereco: data?.endereco ?? data?.endereco_completo ?? data?.city ?? "",
+          city: data?.city ?? data?.endereco ?? "",
+          telefone: data?.telefone ?? data?.phone ?? "",
+          email: data?.email ?? user?.email ?? "",
+          status: data?.status ?? "",
+        });
+      }
+    },
+    [fetchWithToken, user?.email]
+  );
+
   useEffect(() => {
     let isMounted = true;
 
-    const loadData = async () => {
+    const loadInitialData = async () => {
+      setLoading(true);
       try {
-        const [shipmentsRes, profileRes, statusesRes] = await Promise.all([
-          fetchWithToken(`${apiBase}/api/shipments`),
-          fetchWithToken(`${apiBase}/api/clients/me`),
-          fetchWithToken(`${apiBase}/api/shipment-statuses`),
-        ]);
+        const [nextBranches] = await Promise.all([loadBranches(), loadShipmentStatuses()]);
 
         if (!isMounted) return;
 
-        if (shipmentsRes.ok) {
-          const data = await shipmentsRes.json();
-          setShipments(data.items ?? []);
+        if (!nextBranches.length) {
+          setSelectedBranchId("");
+          setBranchPickerDraftId("");
+          return;
         }
-        if (profileRes.ok) {
-          const data = await profileRes.json();
-          setClientProfile({
-            responsavel: data?.responsavel ?? data?.responsavel_nome ?? data?.name ?? "",
-            razaoSocial: data?.razaoSocial ?? data?.razao_social ?? data?.company ?? "",
-            cnpj: data?.cnpj ?? data?.cnpj_numero ?? "",
-            endereco: data?.endereco ?? data?.endereco_completo ?? data?.city ?? "",
-            telefone: data?.telefone ?? data?.phone ?? "",
-            email: data?.email ?? user?.email ?? "",
-            status: data?.status ?? "",
-          });
+
+        let preferredBranchId = "";
+        if (queryBranchId && nextBranches.some((item) => item.id === queryBranchId)) {
+          preferredBranchId = queryBranchId;
         }
-        if (statusesRes.ok) {
-          const data = await statusesRes.json();
-          const items = (data.items ?? [])
-            .map((item: ShipmentStatus) => ({
-              id: item.id ?? "",
-              name: item.name ?? "",
-              isInitial: item.isInitial ?? false,
-              isFinal: item.isFinal ?? false,
-              color: item.color ?? "",
-            }))
-            .filter((item: ShipmentStatus) => item.id && item.name);
-          setShipmentStatuses(items);
+        if (!preferredBranchId && user?.uid) {
+          try {
+            const saved = localStorage.getItem(`megabox:selected-branch:${user.uid}`);
+            if (saved && nextBranches.some((item) => item.id === saved)) {
+              preferredBranchId = saved;
+            }
+          } catch {
+            // ignore
+          }
+        }
+        if (!preferredBranchId) {
+          preferredBranchId = nextBranches[0].id;
+        }
+
+        setSelectedBranchId(preferredBranchId);
+        setBranchPickerDraftId(preferredBranchId);
+
+        if (forceBranchSelection) {
+          setBranchPickerOpen(true);
+          router.replace("/painel/cliente");
+        }
+      } catch {
+        if (isMounted) {
+          setActionError("Não foi possível carregar os dados do cliente.");
         }
       } finally {
         if (isMounted) setLoading(false);
       }
     };
 
-    loadData();
+    loadInitialData();
     return () => {
       isMounted = false;
     };
-  }, [fetchWithToken, user?.email]);
+  }, [
+    forceBranchSelection,
+    loadBranches,
+    loadShipmentStatuses,
+    queryBranchId,
+    router,
+    user?.uid,
+  ]);
+
+  useEffect(() => {
+    if (!selectedBranchId) return;
+    let isMounted = true;
+    const run = async () => {
+      setBranchDataLoading(true);
+      try {
+        await loadBranchData(selectedBranchId);
+      } catch {
+        if (isMounted) {
+          setActionError("Não foi possível carregar os envios da filial selecionada.");
+        }
+      } finally {
+        if (isMounted) setBranchDataLoading(false);
+      }
+    };
+    run();
+    return () => {
+      isMounted = false;
+    };
+  }, [loadBranchData, selectedBranchId]);
+
+  useEffect(() => {
+    if (!selectedBranchId || !user?.uid) return;
+    try {
+      localStorage.setItem(`megabox:selected-branch:${user.uid}`, selectedBranchId);
+    } catch {
+      // ignore
+    }
+  }, [selectedBranchId, user?.uid]);
 
   useEffect(() => {
     if (user?.email && !clientProfile.email) {
@@ -441,6 +638,130 @@ export default function ClientPanelPage() {
     }
   };
 
+  const openCreateBranchForm = () => {
+    setEditingBranchId(null);
+    setBranchForm({
+      branchName: "",
+      razaoSocial: clientProfile.razaoSocial ?? "",
+      cnpj: "",
+      city: "",
+      endereco: "",
+      responsavel: clientProfile.responsavel ?? "",
+      telefone: clientProfile.telefone ?? "",
+    });
+    setBranchFormOpen(true);
+  };
+
+  const openEditBranchForm = (branch: ClientBranch) => {
+    setEditingBranchId(branch.id);
+    setBranchForm({
+      branchName: branch.branchName ?? "",
+      razaoSocial: branch.razaoSocial ?? "",
+      cnpj: branch.cnpj ?? "",
+      city: branch.city ?? "",
+      endereco: branch.endereco ?? "",
+      responsavel: branch.responsavel ?? "",
+      telefone: branch.telefone ?? "",
+    });
+    setBranchFormOpen(true);
+    setActiveTab("Filiais");
+  };
+
+  const refreshBranchesAfterSave = async (preferredId?: string) => {
+    const nextBranches = await loadBranches();
+    if (!nextBranches.length) {
+      setSelectedBranchId("");
+      setBranchPickerDraftId("");
+      return;
+    }
+    const nextId =
+      (preferredId && nextBranches.some((item) => item.id === preferredId) ? preferredId : "") ||
+      (selectedBranchId && nextBranches.some((item) => item.id === selectedBranchId)
+        ? selectedBranchId
+        : nextBranches[0].id);
+    setSelectedBranchId(nextId);
+    setBranchPickerDraftId(nextId);
+  };
+
+  const saveBranch = async (event: React.FormEvent) => {
+    event.preventDefault();
+    if (!branchForm.branchName.trim() || !branchForm.cnpj.trim() || !branchForm.city.trim()) {
+      setActionError("Informe nome da filial, CNPJ e cidade.");
+      return;
+    }
+
+    setActionError(null);
+    setActionMessage(null);
+    setBranchSubmitting(true);
+
+    try {
+      const payload = {
+        branchName: branchForm.branchName.trim(),
+        razaoSocial: branchForm.razaoSocial.trim(),
+        cnpj: branchForm.cnpj.trim(),
+        city: branchForm.city.trim(),
+        endereco: branchForm.endereco.trim(),
+        responsavel: branchForm.responsavel.trim(),
+        telefone: branchForm.telefone.trim(),
+      };
+
+      let preferredId = editingBranchId ?? undefined;
+      if (editingBranchId) {
+        const res = await fetchWithToken(`${apiBase}/api/clients/me/branches/${editingBranchId}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data?.message || "Não foi possível atualizar a filial.");
+        }
+      } else {
+        const res = await fetchWithToken(`${apiBase}/api/clients/me/branches`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          throw new Error(data?.message || "Não foi possível cadastrar a filial.");
+        }
+        const data = await res.json();
+        if (typeof data?.id === "string" && data.id) {
+          preferredId = data.id;
+        }
+      }
+
+      await refreshBranchesAfterSave(preferredId);
+      setBranchFormOpen(false);
+      setEditingBranchId(null);
+      setBranchForm(emptyBranchForm());
+      setActionMessage(editingBranchId ? "Filial atualizada." : "Filial cadastrada.");
+    } catch (error) {
+      if (error instanceof Error && error.message) {
+        setActionError(error.message);
+      } else {
+        setActionError(
+          editingBranchId
+            ? "Não foi possível atualizar a filial."
+            : "Não foi possível cadastrar a filial."
+        );
+      }
+    } finally {
+      setBranchSubmitting(false);
+    }
+  };
+
+  const applyBranchSelection = () => {
+    if (!branchPickerDraftId) return;
+    setSelectedBranchId(branchPickerDraftId);
+    setBranchPickerOpen(false);
+    const label = formatBranchLabel(branches.find((item) => item.id === branchPickerDraftId));
+    setActionMessage(label ? `Filial ativa: ${label}` : "Filial selecionada.");
+  };
+
+  const tabs = ["Resumo", "Envios", "Filiais", "Perfil"];
+
   return (
     <div className="mesh-bg min-h-screen">
       <header className="mx-auto hidden w-full max-w-6xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6 md:flex">
@@ -456,13 +777,17 @@ export default function ClientPanelPage() {
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
               Portal do Cliente
             </p>
-            <p className="text-[11px] text-[#5f5668]">Acompanhamento de envios</p>
+            <p className="text-[11px] text-[#5f5668]">Acompanhamento por filial</p>
           </div>
         </Link>
         <div className="flex w-full flex-wrap items-center justify-end gap-2 text-[11px] font-semibold uppercase tracking-[0.25em] text-[#5f5668] sm:w-auto">
-          <span className="hidden rounded-full border border-[#730790]/20 bg-white/80 px-4 py-2 text-[#730790] sm:inline-flex">
-            Cliente Megabox
-          </span>
+          <button
+            type="button"
+            onClick={() => setBranchPickerOpen(true)}
+            className="hidden rounded-full border border-[#730790]/20 bg-white/80 px-4 py-2 text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790] sm:inline-flex"
+          >
+            {selectedBranchLabel || "Selecionar filial"}
+          </button>
           <button
             type="button"
             onClick={() => signOutUser()}
@@ -480,7 +805,7 @@ export default function ClientPanelPage() {
               Navegacao
             </p>
             <nav className="mt-4 flex flex-col gap-2 text-xs font-semibold uppercase tracking-wide text-[#5f5668]">
-              {["Resumo", "Envios", "Perfil"].map((item) => (
+              {tabs.map((item) => (
                 <button
                   key={item}
                   type="button"
@@ -506,10 +831,27 @@ export default function ClientPanelPage() {
               </p>
               <h1 className="font-display text-3xl text-[#1d1824]">Painel do Cliente</h1>
               <p className="text-sm text-[#5a5263]">
-                Acompanhe seus envios e mantenha o status atualizado.
+                Filial ativa: {selectedBranchLabel || "Nenhuma filial selecionada"}.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
+              <button
+                type="button"
+                onClick={() => setBranchPickerOpen(true)}
+                className="rounded-full border border-[#730790]/25 bg-white/80 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+              >
+                Trocar filial
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  openCreateBranchForm();
+                  setActiveTab("Filiais");
+                }}
+                className="rounded-full bg-[#730790] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white"
+              >
+                Nova filial
+              </button>
             </div>
           </div>
 
@@ -567,7 +909,7 @@ export default function ClientPanelPage() {
                         {item.name}
                       </p>
                       <p className="mt-3 text-2xl font-semibold text-[#1d1824]">
-                        {loading ? "..." : item.count}
+                        {loading || branchDataLoading ? "..." : item.count}
                       </p>
                     </div>
                   ))}
@@ -689,7 +1031,7 @@ export default function ClientPanelPage() {
                           ) : null}
                         </div>
                       ))}
-                      {!loading && shipments.length === 0 ? (
+                      {!loading && !branchDataLoading && shipments.length === 0 ? (
                         <p className="text-xs text-[#6b6275]">Nenhum envio encontrado.</p>
                       ) : null}
                     </div>
@@ -753,7 +1095,7 @@ export default function ClientPanelPage() {
                             ) : null}
                           </div>
                           <span className="text-sm font-semibold text-[#2b2334]">
-                            {loading ? "..." : item.count}
+                            {loading || branchDataLoading ? "..." : item.count}
                           </span>
                         </div>
                       ))}
@@ -781,7 +1123,7 @@ export default function ClientPanelPage() {
                 </h2>
                 <div className="flex flex-wrap items-center gap-3">
                   <span className="text-xs text-[#6b6275]">
-                    Total: {loading ? "..." : filteredShipments.length}
+                    Total: {loading || branchDataLoading ? "..." : filteredShipments.length}
                   </span>
                   <button
                     type="button"
@@ -926,26 +1268,222 @@ export default function ClientPanelPage() {
                     ) : null}
                   </div>
                 ))}
-                {!loading && filteredShipments.length === 0 ? (
+                {!loading && !branchDataLoading && filteredShipments.length === 0 ? (
                   <p className="text-xs text-[#6b6275]">Nenhum envio encontrado.</p>
                 ) : null}
               </div>
             </div>
           )}
+          {activeTab === "Filiais" && (
+            <div className="space-y-6">
+              {branchFormOpen ? (
+                <form
+                  onSubmit={saveBranch}
+                  className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                        {editingBranchId ? "Editar filial" : "Nova filial"}
+                      </p>
+                      <p className="mt-2 text-xs text-[#6b6275]">
+                        Nome da filial, CNPJ e cidade são obrigatórios.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBranchFormOpen(false);
+                        setEditingBranchId(null);
+                      }}
+                      className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                    >
+                      Fechar
+                    </button>
+                  </div>
 
+                  <div className="mt-4 grid gap-4 md:grid-cols-2">
+                    <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                      Nome da filial
+                      <input
+                        value={branchForm.branchName}
+                        onChange={(event) =>
+                          setBranchForm((prev) => ({ ...prev, branchName: event.target.value }))
+                        }
+                        className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                        required
+                      />
+                    </label>
+                    <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                      CNPJ
+                      <input
+                        value={branchForm.cnpj}
+                        onChange={(event) =>
+                          setBranchForm((prev) => ({ ...prev, cnpj: event.target.value }))
+                        }
+                        className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                        required
+                      />
+                    </label>
+                    <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                      Cidade
+                      <input
+                        value={branchForm.city}
+                        onChange={(event) =>
+                          setBranchForm((prev) => ({ ...prev, city: event.target.value }))
+                        }
+                        className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                        required
+                      />
+                    </label>
+                    <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                      Endereço
+                      <input
+                        value={branchForm.endereco}
+                        onChange={(event) =>
+                          setBranchForm((prev) => ({ ...prev, endereco: event.target.value }))
+                        }
+                        className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                      />
+                    </label>
+                    <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                      Razão social
+                      <input
+                        value={branchForm.razaoSocial}
+                        onChange={(event) =>
+                          setBranchForm((prev) => ({ ...prev, razaoSocial: event.target.value }))
+                        }
+                        className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                      />
+                    </label>
+                    <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                      Responsável
+                      <input
+                        value={branchForm.responsavel}
+                        onChange={(event) =>
+                          setBranchForm((prev) => ({ ...prev, responsavel: event.target.value }))
+                        }
+                        className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                      />
+                    </label>
+                    <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668] md:col-span-2">
+                      Telefone
+                      <input
+                        value={branchForm.telefone}
+                        onChange={(event) =>
+                          setBranchForm((prev) => ({ ...prev, telefone: event.target.value }))
+                        }
+                        className="mt-2 w-full rounded-2xl border border-[#730790]/20 bg-white/90 px-4 py-3 text-sm text-[#2b2334]"
+                      />
+                    </label>
+                  </div>
+
+                  <div className="mt-5 flex justify-end gap-3">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBranchFormOpen(false);
+                        setEditingBranchId(null);
+                      }}
+                      className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                    >
+                      Cancelar
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={branchSubmitting}
+                      className="rounded-full bg-[#730790] px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white disabled:cursor-not-allowed disabled:opacity-70"
+                    >
+                      {branchSubmitting ? "Salvando..." : "Salvar filial"}
+                    </button>
+                  </div>
+                </form>
+              ) : null}
+
+              <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                    Filiais cadastradas
+                  </p>
+                  <button
+                    type="button"
+                    onClick={openCreateBranchForm}
+                    className="rounded-full bg-[#730790] px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white"
+                  >
+                    Adicionar filial
+                  </button>
+                </div>
+
+                <div className="mt-4 grid gap-4 md:grid-cols-2">
+                  {branches.map((branch) => {
+                    const active = branch.id === selectedBranchId;
+                    return (
+                      <div
+                        key={branch.id}
+                        className={`rounded-2xl border bg-white/80 p-4 text-sm ${
+                          active ? "border-[#730790]/60" : "border-[#730790]/15"
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-3">
+                          <div>
+                            <p className="text-sm font-semibold text-[#2b2334]">
+                              {formatBranchLabel(branch)}
+                            </p>
+                            <p className="mt-1 text-xs text-[#6b6275]">CNPJ: {branch.cnpj || "-"}</p>
+                            <p className="text-xs text-[#6b6275]">Cidade: {branch.city || "-"}</p>
+                            <p className="text-xs text-[#6b6275]">Status: {branch.status || "-"}</p>
+                          </div>
+                          {active ? (
+                            <span className="rounded-full border border-[#730790]/25 bg-[#730790]/10 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                              Ativa
+                            </span>
+                          ) : null}
+                        </div>
+                        <div className="mt-4 flex flex-wrap gap-2 text-[10px] font-semibold uppercase tracking-[0.2em]">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSelectedBranchId(branch.id);
+                              setBranchPickerDraftId(branch.id);
+                            }}
+                            className="rounded-full border border-[#730790]/20 px-3 py-1 text-[#730790]"
+                          >
+                            Usar filial
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => openEditBranchForm(branch)}
+                            className="rounded-full border border-[#730790]/20 px-3 py-1 text-[#730790]"
+                          >
+                            Editar
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                {!branches.length ? (
+                  <p className="mt-4 text-xs text-[#6b6275]">Nenhuma filial cadastrada.</p>
+                ) : null}
+              </div>
+            </div>
+          )}
 
           {activeTab === "Perfil" && (
             <div className="rounded-3xl border border-white/70 bg-white/90 p-6 text-xs text-[#5f5668] shadow-lg shadow-[#2f173f]/10">
               <p className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
-                Dados do cliente
+                Dados da filial ativa
               </p>
               <div className="mt-4 grid gap-4 md:grid-cols-2">
                 {[
+                  { label: "Filial", value: clientProfile.branchName || selectedBranch?.branchName },
                   { label: "Razão social", value: clientProfile.razaoSocial },
                   { label: "CNPJ", value: clientProfile.cnpj },
                   { label: "Responsável", value: clientProfile.responsavel },
                   { label: "E-mail", value: clientProfile.email },
                   { label: "Telefone", value: clientProfile.telefone },
+                  { label: "Cidade", value: clientProfile.city || selectedBranch?.city },
                   { label: "Endereço", value: clientProfile.endereco },
                   { label: "Status", value: clientProfile.status },
                 ].map((item) => (
@@ -957,7 +1495,7 @@ export default function ClientPanelPage() {
                       {item.label}
                     </p>
                     <p className="mt-1 text-sm text-[#2b2334]">
-                      {loading ? "..." : item.value || "-"}
+                      {loading || branchDataLoading ? "..." : item.value || "-"}
                     </p>
                   </div>
                 ))}
@@ -1013,7 +1551,7 @@ export default function ClientPanelPage() {
                   Menu
                 </p>
                 <p className="mt-1 text-sm text-[#5f5668]">
-                  {user?.email ?? "Cliente"}
+                  {selectedBranchLabel || user?.email || "Cliente"}
                 </p>
               </div>
               <button
@@ -1029,8 +1567,8 @@ export default function ClientPanelPage() {
               <p className="text-[11px] font-semibold uppercase tracking-[0.3em] text-[#730790]">
                 Navegacao
               </p>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-xs font-semibold uppercase tracking-wide text-[#5f5668]">
-                {["Resumo", "Envios", "Perfil"].map((item) => {
+              <div className="mt-3 grid grid-cols-2 gap-2 text-xs font-semibold uppercase tracking-wide text-[#5f5668]">
+                {tabs.map((item) => {
                   const isActive = activeTab === item;
                   const icon =
                     item === "Envios" ? (
@@ -1110,6 +1648,16 @@ export default function ClientPanelPage() {
             </div>
 
             <div className="mt-6 grid gap-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setBranchPickerOpen(true);
+                  setMobileMenuOpen(false);
+                }}
+                className="h-12 rounded-2xl border border-[#730790]/25 bg-white px-5 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#730790]"
+              >
+                Trocar filial
+              </button>
               <button
                 type="button"
                 onClick={() => signOutUser()}
@@ -1297,6 +1845,70 @@ export default function ClientPanelPage() {
         </div>
       ) : null}
 
+      {branchPickerOpen ? (
+        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/50 p-4">
+          <div className="w-full max-w-2xl max-h-[92svh] overflow-auto rounded-3xl border border-white/70 bg-white/95 p-5 shadow-2xl shadow-black/20 sm:p-6">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
+                  Seleção de filial
+                </p>
+                <p className="mt-1 text-xs text-[#6b6275]">
+                  Escolha a filial para visualizar envios e dados do painel.
+                </p>
+              </div>
+              {selectedBranchId ? (
+                <button
+                  type="button"
+                  onClick={() => setBranchPickerOpen(false)}
+                  className="rounded-full border border-[#730790]/25 px-4 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]"
+                >
+                  Fechar
+                </button>
+              ) : null}
+            </div>
+
+            <div className="mt-4 grid gap-3">
+              {branches.map((branch) => {
+                const checked = branchPickerDraftId === branch.id;
+                return (
+                  <label
+                    key={branch.id}
+                    className={`flex cursor-pointer items-start gap-3 rounded-2xl border px-4 py-3 ${
+                      checked ? "border-[#730790]/50 bg-[#730790]/5" : "border-[#730790]/15 bg-white/80"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="branch-selector"
+                      value={branch.id}
+                      checked={checked}
+                      onChange={(event) => setBranchPickerDraftId(event.target.value)}
+                      className="mt-0.5 accent-[#730790]"
+                    />
+                    <span>
+                      <p className="text-sm font-semibold text-[#2b2334]">{formatBranchLabel(branch)}</p>
+                      <p className="text-xs text-[#6b6275]">CNPJ: {branch.cnpj || "-"}</p>
+                    </span>
+                  </label>
+                );
+              })}
+            </div>
+
+            <div className="mt-5 flex flex-wrap justify-end gap-3">
+              <button
+                type="button"
+                onClick={applyBranchSelection}
+                disabled={!branchPickerDraftId}
+                className="rounded-full bg-[#730790] px-5 py-2 text-[10px] font-semibold uppercase tracking-[0.2em] text-white disabled:cursor-not-allowed disabled:opacity-70"
+              >
+                Entrar na filial
+              </button>
+            </div>
+          </div>
+        </div>
+      ) : null}
+
       {lightboxUrl ? (
         <div
           className="fixed inset-0 z-[60] flex items-center justify-center bg-black/80 p-4"
@@ -1325,4 +1937,3 @@ export default function ClientPanelPage() {
     </div>
   );
 }
-

@@ -7,6 +7,9 @@ import { useAuth } from "@/components/auth/auth-provider";
 
 type Client = {
   id: string;
+  accountId?: string;
+  branchName?: string;
+  isMainBranch?: boolean;
   responsavel?: string;
   razaoSocial?: string;
   cnpj?: string;
@@ -216,6 +219,23 @@ const statusPill: Record<string, string> = {
 };
 
 const normalizeStatusName = (value?: string) => value?.trim().toLowerCase() ?? "";
+const formatClientLabel = (client: Client) => {
+  const company =
+    client.razaoSocial ||
+    client.company ||
+    client.responsavel ||
+    client.name ||
+    client.email ||
+    client.id;
+  const branch = client.branchName ?? "";
+  const city = client.city || client.endereco || "";
+  const suffix = city ? ` (${city})` : "";
+
+  if (branch && branch.toLowerCase() !== String(company).toLowerCase()) {
+    return `${company} - ${branch}${suffix}`;
+  }
+  return `${company}${suffix}`;
+};
 
 const PencilIcon = ({ className = "" }: { className?: string }) => (
   <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
@@ -1373,13 +1393,7 @@ export default function AdminPanelPage() {
   const clientLookup = useMemo(() => {
     const map = new Map<string, string>();
     clients.forEach((client) => {
-      const label =
-        client.razaoSocial ||
-        client.company ||
-        client.responsavel ||
-        client.name ||
-        client.email ||
-        client.id;
+      const label = formatClientLabel(client);
       if (client.id) {
         map.set(client.id, label || client.id);
       }
@@ -2450,7 +2464,7 @@ export default function AdminPanelPage() {
       ...clients.map((Client) => [
         "Cliente",
         Client.id,
-        Client.razaoSocial || Client.company || Client.name || Client.responsavel,
+        formatClientLabel(Client),
         Client.cnpj || Client.endereco || Client.email,
         Client.status,
         Client.updatedAt ?? Client.createdAt,
@@ -3996,12 +4010,7 @@ export default function AdminPanelPage() {
                         <option value="">Selecione um Cliente</option>
                         {clients.map((Client) => (
                           <option key={Client.id} value={Client.id}>
-                            {Client.razaoSocial ||
-                              Client.company ||
-                              Client.responsavel ||
-                              Client.name ||
-                              Client.email ||
-                              Client.id}
+                            {formatClientLabel(Client)}
                           </option>
                         ))}
                       </select>
@@ -7246,8 +7255,7 @@ export default function AdminPanelPage() {
                 <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
                   {clientDirectoryItems.map((client) => {
                     const waLink = buildWhatsAppLink(client.telefone ?? client.phone);
-                    const label =
-                      client.razaoSocial || client.company || client.name || "Cliente";
+                    const label = formatClientLabel(client);
                     const sub = client.responsavel || client.name || client.email || "-";
                     return (
                       <div
