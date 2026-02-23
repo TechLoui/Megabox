@@ -83,6 +83,11 @@ body {
   will-change: transform;
 }
 
+.megabox-flag-wave {
+  animation: megabox-flag-wave 2.4s ease-in-out infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -200,5 +205,21 @@ body {
   }
   50% {
     transform: translateY(-12px);
+  }
+}
+
+@keyframes megabox-flag-wave {
+  0%,
+  100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  25% {
+    transform: rotate(4deg) translateY(-1px);
+  }
+  50% {
+    transform: rotate(-2deg) translateY(0);
+  }
+  75% {
+    transform: rotate(3deg) translateY(-1px);
   }
 }

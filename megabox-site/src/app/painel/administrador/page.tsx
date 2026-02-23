@@ -1,15 +1,7 @@
 "use client";
 
-import { useEffect } from "react";
-import { useRouter } from "next/navigation";
+import DashboardPage from "../vendedor/page";
 
-export default function LegacyAdminPanelPage() {
-  const router = useRouter();
-
-  useEffect(() => {
-    router.replace("/painel/vendedor");
-  }, [router]);
-
-  return null;
+export default function AdminPanelPage() {
+  return <DashboardPage />;
 }
-

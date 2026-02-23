@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import Image from "next/image";
 import Link from "next/link";
@@ -23,9 +23,11 @@ type HeatmapResponse = {
 
 const pageOptions = [
   { label: "Home", value: "/" },
-  { label: "Catálogo", value: "/catalogo" },
+  { label: "Catalogo", value: "/catalogo" },
   { label: "Quem Somos", value: "/quem-somos" },
-  { label: "Produtos e Serviços", value: "/produtos-e-servicos" },
+  { label: "Paletes", value: "/paletes" },
+  { label: "Chapatex", value: "/chapatex" },
+  { label: "Produtos e Servicos (legado)", value: "/produtos-e-servicos" },
   { label: "Cadastro (Cliente)", value: "/cadastro/cliente" },
 ] as const;
 
@@ -56,7 +58,7 @@ const buildCellColor = (count: number, max: number) => {
 };
 
 export default function HeatmapViewerPage() {
-  const { getToken } = useAuth();
+  const { getToken, role } = useAuth();
   const router = useRouter();
   const search = typeof window !== "undefined" ? window.location.search : "";
   const urlParams = useMemo(() => new URLSearchParams(search), [search]);
@@ -236,6 +238,7 @@ export default function HeatmapViewerPage() {
   const previewSrc = useMemo(() => {
     return `${page}?heatmap=1`;
   }, [page]);
+  const panelBasePath = role === "admin" ? "/painel/administrador" : "/painel/vendedor";
 
   const fetchHeatmap = async () => {
     setError(null);
@@ -262,7 +265,7 @@ export default function HeatmapViewerPage() {
       setHeatmap(data);
     } catch {
       setHeatmap(null);
-      setError("Não foi possível carregar o mapa de calor.");
+      setError("NÃ£o foi possÃ­vel carregar o mapa de calor.");
     } finally {
       setLoading(false);
     }
@@ -439,7 +442,7 @@ export default function HeatmapViewerPage() {
         })}
       </div>
       <p className="text-[11px] text-[#6b6275]">
-        Cores relativas ao ponto mais clicado (pico) do período.
+        Cores relativas ao ponto mais clicado (pico) do perÃ­odo.
       </p>
     </div>
   );
@@ -464,9 +467,9 @@ export default function HeatmapViewerPage() {
   return (
     <div className="mesh-bg min-h-screen">
       <header className="mx-auto flex w-full max-w-[1400px] items-center justify-between gap-6 px-6 py-6">
-        <Link href="/painel/vendedor" className="flex items-center gap-3">
+        <Link href={panelBasePath} className="flex items-center gap-3">
             <Image
-              src="/imagens_megabox/logo.svg"
+              src="/imagens_megabox/logo%20minimalista.png"
               alt="Grupo Megabox"
               width={48}
               height={48}
@@ -489,7 +492,7 @@ export default function HeatmapViewerPage() {
             Atualizar
           </button>
           <Link
-            href="/painel/vendedor"
+            href={panelBasePath}
             className="rounded-full border border-[#730790]/20 bg-white/80 px-4 py-2 text-[#730790] shadow-lg shadow-[#2f173f]/10 transition hover:-translate-y-0.5 hover:border-[#730790]"
           >
             Voltar
@@ -511,7 +514,7 @@ export default function HeatmapViewerPage() {
               </div>
               <div className="flex flex-wrap items-end gap-3 text-xs text-[#5f5668]">
                 <label className="flex flex-col gap-2">
-                  Página
+                  PÃ¡gina
                   <select
                     value={page}
                     onChange={(event) =>
@@ -687,7 +690,7 @@ export default function HeatmapViewerPage() {
 
             <p className="mt-4 text-[11px] text-[#6b6275]">
               Dica: este preview e somente leitura. O mapa mostra distribuicao de cliques no
-              período selecionado.
+              perÃ­odo selecionado.
             </p>
             {fitScale < 0.995 ? (
               <p className="mt-1 text-[11px] text-[#6b6275]">
@@ -716,7 +719,7 @@ export default function HeatmapViewerPage() {
                     </>
                   ) : (
                     <span className="text-[#6b6275]">
-                      Passe o mouse sobre áreas com cliques para ver as métricas.
+                      Passe o mouse sobre Ã¡reas com cliques para ver as mÃ©tricas.
                     </span>
                   )}
                 </div>
@@ -760,7 +763,7 @@ export default function HeatmapViewerPage() {
               </div>
               <div className="rounded-2xl border border-[#730790]/10 bg-white/80 px-4 py-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                  Página
+                  PÃ¡gina
                 </p>
                 <p className="mt-2 text-sm font-semibold text-[#1d1824]">
                   {pageOptions.find((option) => option.value === page)?.label ?? page}
@@ -768,7 +771,7 @@ export default function HeatmapViewerPage() {
               </div>
               <div className="rounded-2xl border border-[#730790]/10 bg-white/80 px-4 py-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                  Dispositivo / Período
+                  Dispositivo / PerÃ­odo
                 </p>
                 <p className="mt-2 text-sm font-semibold text-[#1d1824]">
                   {device === "desktop" ? "Desktop" : "Mobile"} - {fromDay} a {toDay} ({rangeDays}d)
@@ -832,3 +835,5 @@ export default function HeatmapViewerPage() {
     </div>
   );
 }
+
+

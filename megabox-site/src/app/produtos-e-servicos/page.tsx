@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { BrazilFlagIcon } from "@/components/brazil-flag-icon";
 import { CatalogMarqueeSection } from "@/components/catalog-marquee-section";
 import { CatalogPhotoMosaic } from "@/components/catalog-photo-mosaic";
 import { FloatingActions } from "@/components/floating-actions";
@@ -27,7 +29,7 @@ export default async function ProdutosEServicosPage() {
     "Olá! Quero uma cotação de paletes, racks e Chapatex. Pode me ajudar?",
   );
 
-  const highlights = [
+  const highlights: Array<{ title: string; description: string; icon?: ReactNode }> = [
     {
       title: "Mix completo de itens",
       description:
@@ -39,7 +41,8 @@ export default async function ProdutosEServicosPage() {
         "Resposta rápida com alternativas de produto, prazo e condições para acelerar a tomada de decisão.",
     },
     {
-      title: "Atendimento nacional 🇧🇷",
+      title: "Atendimento nacional",
+      icon: <BrazilFlagIcon className="h-4 w-6" />,
       description:
         "Operação comercial estruturada para apoiar empresas com unidades em diferentes regiões do Brasil.",
     },
@@ -152,7 +155,10 @@ export default async function ProdutosEServicosPage() {
                     key={highlight.title}
                     className="rounded-2xl border border-[#730790]/15 bg-white/80 p-4 shadow-lg shadow-[#2f173f]/5"
                   >
-                    <h3 className="text-sm font-semibold text-[#2b2334] sm:text-base">{highlight.title}</h3>
+                    <h3 className="flex items-center gap-2 text-sm font-semibold text-[#2b2334] sm:text-base">
+                      {highlight.title}
+                      {highlight.icon ?? null}
+                    </h3>
                     <p className="mt-2 text-xs leading-relaxed text-[#5f5668] sm:text-sm">{highlight.description}</p>
                   </article>
                 ))}

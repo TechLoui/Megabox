@@ -1,11 +1,11 @@
 ﻿export const siteContent = {
   hero: {
-    title: "Paletes Industriais, Racks e Chapatex para Logística em Todo o Brasil",
-    titleMobile: "Paletes, Racks e Chapatex para Todo o Brasil",
+    title: "Fornecedor de Paletes e Soluções Logísticas em Todo o Brasil",
+    titleMobile: "Fornecedor de Paletes em Todo o Brasil",
     subtitle:
-      "Fornecimento completo de paletes de madeira, plástico e metal, além de racks metálicos, gaiolas aramadas e chapatex, com atendimento rápido para empresas e indústrias.",
+      "Paletes de madeira, plástico e metal | Chapatex | Porta-paletes",
     subtitleMobile:
-      "Paletes de madeira, plástico e metal, racks, gaiolas aramadas e chapatex com atendimento rápido para empresas e indústrias.",
+      "Paletes de madeira, plástico e metal | Chapatex | Porta-paletes",
     ctaPrimary: "Cotação Rápida",
     ctaSecondary: "Falar no WhatsApp",
   },
@@ -406,4 +406,3 @@
     cta: "SOLICITAR COTAÇÃO AGORA",
   },
 };
-

@@ -1,108 +1,60 @@
 "use client";
 
-import { MegaboxBrand } from "@/components/megabox-brand";
+import Image from "next/image";
 import type { MarketingNavItem } from "@/lib/marketing-nav";
-import { useEffect, useRef, useState } from "react";
+import { marketingWhatsAppWithText } from "@/lib/marketing-nav";
 
 export function MarketingHeader({ navItems }: { navItems: MarketingNavItem[] }) {
-  const [isMegaboxMenuOpen, setIsMegaboxMenuOpen] = useState(false);
-  const megaboxMenuRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    const handleClick = (event: MouseEvent) => {
-      if (!megaboxMenuRef.current) return;
-      if (!megaboxMenuRef.current.contains(event.target as Node)) {
-        setIsMegaboxMenuOpen(false);
-      }
-    };
-
-    const handleKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsMegaboxMenuOpen(false);
-      }
-    };
-
-    document.addEventListener("mousedown", handleClick);
-    document.addEventListener("keydown", handleKey);
-    return () => {
-      document.removeEventListener("mousedown", handleClick);
-      document.removeEventListener("keydown", handleKey);
-    };
-  }, []);
+  const whatsappHeaderHref = marketingWhatsAppWithText(
+    "Olá! Quero solicitar uma cotação da Megabox.",
+  );
 
   return (
-    <header className="fixed top-0 z-50 hidden w-full lg:block">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-6 px-6 py-5 text-white">
-        <MegaboxBrand
-          href="/#home"
-          variant="inverse"
-          size="md"
-          tagline={<span className="hidden xl:block">Soluções logísticas</span>}
-        />
+    <header className="fixed top-0 z-50 w-full border-b border-[#ece7f3] bg-white/95 backdrop-blur">
+      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:px-6">
+        <a href="/#home" className="inline-flex shrink-0 items-center">
+          <Image
+            src="/imagens_megabox/logo_megabox.png"
+            alt="Logo Megabox"
+            width={170}
+            height={68}
+            className="h-auto w-auto max-w-[170px] object-contain sm:max-w-[210px]"
+            priority
+          />
+        </a>
 
-        <nav className="hidden items-center gap-6 rounded-full bg-white/85 px-6 py-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#3a2f45] shadow-lg shadow-[#2f173f]/10 backdrop-blur lg:flex">
+        <nav className="hidden flex-1 items-center justify-center gap-1 xl:flex">
           {navItems.map((item) => (
             <a
               key={item.label}
               href={item.href}
-              className="transition hover:text-[#730790]"
+              className="rounded-full px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#3a2f45] transition hover:bg-[#730790]/10 hover:text-[#730790]"
             >
               {item.label}
             </a>
           ))}
         </nav>
 
-        <div className="relative hidden lg:inline-flex" ref={megaboxMenuRef}>
-          <button
-            type="button"
-            onClick={() => setIsMegaboxMenuOpen((prev) => !prev)}
-            aria-expanded={isMegaboxMenuOpen}
-            aria-haspopup="menu"
-            aria-controls="megabox-menu"
-            className="inline-flex items-center gap-2 rounded-full bg-[#730790] px-5 py-3 text-xs font-semibold uppercase tracking-wide text-white shadow-lg shadow-[#730790]/30 transition hover:translate-y-[-1px] hover:bg-[#5c0576]"
-          >
-            Sou Megabox
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              className={`h-4 w-4 transition ${isMegaboxMenuOpen ? "rotate-180" : ""}`}
-              aria-hidden="true"
-            >
-              <path d="M6 9l6 6 6-6" />
-            </svg>
-          </button>
+        <a
+          href={whatsappHeaderHref}
+          target="_blank"
+          rel="noreferrer"
+          className="ml-auto inline-flex items-center justify-center rounded-full bg-[#1fb66b] px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-white shadow-lg shadow-[#1fb66b]/35 transition hover:-translate-y-0.5 hover:bg-[#199958] sm:px-5 sm:py-2.5 sm:text-xs"
+        >
+          WhatsApp
+        </a>
+      </div>
 
-          <div
-            id="megabox-menu"
-            role="menu"
-            className={`absolute right-0 top-full z-50 mt-3 w-56 origin-top-right rounded-2xl border border-white/70 bg-white/95 p-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#3a2f45] shadow-xl shadow-[#2f173f]/15 backdrop-blur transition ${
-              isMegaboxMenuOpen
-                ? "pointer-events-auto translate-y-0 opacity-100"
-                : "pointer-events-none -translate-y-1 opacity-0"
-            }`}
+      <div className="mx-auto flex w-full max-w-7xl gap-2 overflow-x-auto px-4 pb-3 xl:hidden sm:px-6">
+        {navItems.map((item) => (
+          <a
+            key={item.label}
+            href={item.href}
+            className="whitespace-nowrap rounded-full border border-[#e9e0f4] bg-[#faf8fd] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.16em] text-[#51396c]"
           >
-            <a
-              href="/login/vendedor"
-              role="menuitem"
-              onClick={() => setIsMegaboxMenuOpen(false)}
-              className="flex items-center justify-between rounded-xl px-3 py-3 transition hover:bg-[#730790]/10"
-            >
-              Sou vendedor
-            </a>
-            <a
-              href="/login/cliente"
-              role="menuitem"
-              onClick={() => setIsMegaboxMenuOpen(false)}
-              className="flex items-center justify-between rounded-xl px-3 py-3 transition hover:bg-[#730790]/10"
-            >
-              Sou cliente
-            </a>
-          </div>
-        </div>
+            {item.label}
+          </a>
+        ))}
       </div>
     </header>
   );

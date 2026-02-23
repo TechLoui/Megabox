@@ -10,7 +10,7 @@ import {
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { firebaseAuth } from "@/lib/firebase-client";
 
-export type AuthRole = "seller" | "client" | "unknown";
+export type AuthRole = "admin" | "seller" | "client" | "unknown";
 
 type AuthState = {
   user: User | null;
@@ -41,7 +41,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         const rawRole = tokenResult.claims.role as string | undefined;
         if (rawRole === "partner" || rawRole === "client") {
           setRole("client");
-        } else if (rawRole === "admin" || rawRole === "seller") {
+        } else if (rawRole === "admin") {
+          setRole("admin");
+        } else if (rawRole === "seller") {
           setRole("seller");
         } else {
           setRole("unknown");

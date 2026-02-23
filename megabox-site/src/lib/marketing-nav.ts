@@ -5,14 +5,14 @@ export type MarketingNavItem = {
 
 export const marketingNavItems: MarketingNavItem[] = [
   { label: "Home", href: "/#home" },
-  { label: "Quem Somos", href: "/quem-somos/" },
-  { label: "Produtos e Serviços", href: "/produtos-e-servicos/" },
+  { label: "Paletes", href: "/paletes/" },
+  { label: "Chapatex", href: "/chapatex/" },
+  { label: "Soluções", href: "/produtos-e-servicos/" },
+  { label: "Sobre", href: "/sobre/" },
   { label: "Cotação", href: "/#cotacao" },
-  { label: "Contato", href: "/#contato" },
 ];
 
-export const marketingWhatsAppHref =
-  "https://wa.me/5562993837165";
+export const marketingWhatsAppHref = "https://wa.me/5562993837165";
 
 export function marketingWhatsAppWithText(text: string) {
   const url = new URL(marketingWhatsAppHref);

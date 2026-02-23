@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-provider";
 
-type Role = "seller" | "client";
+type Role = "admin" | "seller" | "client";
 
 type GuardProps = {
   role: Role;
@@ -26,11 +26,19 @@ export function AuthGuard({ role, fallback, children }: GuardProps) {
       return;
     }
     if (userRole !== role) {
+      if (userRole === "admin") {
+        router.replace("/painel/administrador");
+        return;
+      }
       if (userRole === "seller" && role === "client") {
         router.replace("/painel/vendedor");
         return;
       }
-      if (userRole === "client" && role === "seller") {
+      if (userRole === "seller" && role === "admin") {
+        router.replace("/painel/vendedor");
+        return;
+      }
+      if (userRole === "client" && (role === "seller" || role === "admin")) {
         router.replace("/painel/cliente");
         return;
       }
