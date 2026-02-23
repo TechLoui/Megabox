@@ -3,6 +3,7 @@ import { requireAuth, requireRole } from "../middleware/auth";
 import {
   assignUserRole,
   bootstrapSeller,
+  countAdmins,
   getSellerBootstrapState,
   getSellerByIdentity,
   listSellers,
@@ -44,11 +45,11 @@ router.post("/seller/bootstrap", requireAuth, async (req, res) => {
 router.post(
   "/seller/users/role",
   requireAuth,
-  requireRole(["seller"]),
+  requireRole(["admin"]),
   async (req, res) => {
     const { uid, email, role } = req.body ?? {};
 
-    if (!role || !["seller", "client"].includes(role)) {
+    if (!role || !["admin", "seller", "client"].includes(role)) {
       return res.status(400).json({ message: "Invalid role" });
     }
 
@@ -62,8 +63,15 @@ router.post(
       throw error;
     }
 
-    if (user.uid === req.user!.uid && role !== "seller") {
-      return res.status(400).json({ message: "Cannot demote current seller" });
+    if (user.uid === req.user!.uid && role !== "admin") {
+      return res.status(400).json({ message: "Cannot demote current admin" });
+    }
+
+    if ((role === "seller" || role === "client") && (user.customClaims?.role as string) === "admin") {
+      const admins = await countAdmins();
+      if (admins <= 1) {
+        return res.status(400).json({ message: "Cannot remove last admin" });
+      }
     }
 
     await assignUserRole({
@@ -80,7 +88,7 @@ router.post(
 router.get(
   "/seller/users",
   requireAuth,
-  requireRole(["seller"]),
+  requireRole(["admin"]),
   async (req, res) => {
     const limitRaw = Number((req.query.limit as string) ?? 200);
     const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 500) : 200;

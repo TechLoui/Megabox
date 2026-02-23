@@ -6,7 +6,7 @@ const router = Router();
 router.post(
   "/uploads/direct",
   requireAuth,
-  requireRole(["seller", "client"]),
+  requireRole(["admin", "seller", "client"]),
   async (req, res) => {
     const { data, filename, contentType, path } = req.body ?? {};
     if (!data || !filename) {
@@ -38,7 +38,7 @@ router.post(
 router.post(
   "/uploads/signed-url",
   requireAuth,
-  requireRole(["seller", "client"]),
+  requireRole(["admin", "seller", "client"]),
   async (req, res) => {
     const { path, contentType, filename, action } = req.body ?? {};
     const safeAction = action === "read" ? "read" : "write";

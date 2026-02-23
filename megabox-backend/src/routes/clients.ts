@@ -3,6 +3,8 @@ import crypto from "crypto";
 import { firestore, firebaseAuth } from "../config/firebase";
 import { env } from "../config/env";
 import { requireAuth, requireRole } from "../middleware/auth";
+import { buildAbsoluteUrl, resolvePublicBaseUrls } from "../lib/public-base-url";
+
 const router = Router();
 const collection = firestore.collection("clients");
 const legacyCollection = firestore.collection("partners");
@@ -24,34 +26,44 @@ const mapLegacyClient = (data: Record<string, any>) => ({
   updatedAt: data.updatedAt,
 });
 
-const mergeClient = (primary: Record<string, any>, fallback: Record<string, any>) => ({
-  ...fallback,
-  ...primary,
-  responsavel: primary.responsavel || primary.name || fallback.responsavel || fallback.name,
-  razaoSocial: primary.razaoSocial || primary.company || fallback.razaoSocial || fallback.company,
-  cnpj: primary.cnpj || fallback.cnpj,
-  endereco: primary.endereco || primary.city || fallback.endereco || fallback.city,
-  telefone: primary.telefone || primary.phone || fallback.telefone || fallback.phone,
-  email: primary.email || fallback.email,
-});
+const resolveSellerForWrite = (params: {
+  role: "admin" | "seller";
+  uid: string;
+  bodySellerId: unknown;
+  existingSellerId: string | null;
+}) => {
+  const { role, uid, bodySellerId, existingSellerId } = params;
+  if (role === "seller") return uid;
+  const nextSellerId =
+    typeof bodySellerId === "string" && bodySellerId.trim().length > 0
+      ? bodySellerId.trim()
+      : null;
+  return nextSellerId ?? existingSellerId ?? null;
+};
 
-router.get("/clients", requireAuth, requireRole(["seller"]), async (req, res) => {
-  const sellerId = req.user!.uid;
+router.get("/clients", requireAuth, requireRole(["admin", "seller"]), async (req, res) => {
+  const user = req.user!;
+  const requestedSellerId =
+    typeof req.query.sellerId === "string" && req.query.sellerId.trim()
+      ? req.query.sellerId.trim()
+      : undefined;
+  const sellerId = user.role === "seller" ? user.uid : requestedSellerId;
 
   try {
-    const snapshot = await collection
-      .where("sellerId", "==", sellerId)
-      .orderBy("createdAt", "desc")
-      .limit(50)
-      .get();
-
+    let query = collection.orderBy("createdAt", "desc");
+    if (sellerId) {
+      query = query.where("sellerId", "==", sellerId);
+    }
+    const snapshot = await query.limit(50).get();
     const items = snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
     res.json({ items });
   } catch (error: any) {
     const message = typeof error?.message === "string" ? error.message : "";
 
     if (error?.code === 9 || message.includes("requires an index")) {
-      const snapshot = await collection.where("sellerId", "==", sellerId).limit(200).get();
+      const snapshot = sellerId
+        ? await collection.where("sellerId", "==", sellerId).limit(200).get()
+        : await collection.limit(200).get();
       const items = snapshot.docs
         .map((doc) => ({ id: doc.id, ...doc.data() } as any))
         .sort((a, b) => {
@@ -71,7 +83,7 @@ router.get("/clients", requireAuth, requireRole(["seller"]), async (req, res) =>
   }
 });
 
-router.post("/clients", requireAuth, requireRole(["seller"]), async (req, res) => {
+router.post("/clients", requireAuth, requireRole(["admin", "seller"]), async (req, res) => {
   const {
     uid,
     responsavel,
@@ -86,6 +98,7 @@ router.post("/clients", requireAuth, requireRole(["seller"]), async (req, res) =
     company,
     phone,
     city,
+    sellerId: bodySellerId,
   } = req.body ?? {};
 
   const responsavelValue = responsavel ?? name ?? "";
@@ -106,17 +119,29 @@ router.post("/clients", requireAuth, requireRole(["seller"]), async (req, res) =
     return res.status(400).json({
       message:
         "uid, email, responsavel, razaoSocial, cnpj, endereco and telefone are required",
-      });
+    });
   }
 
   const docRef = collection.doc(uid);
   const existing = await docRef.get();
-  const existingSellerId = existing.exists ? (existing.data() as any)?.sellerId : undefined;
-  if (existingSellerId && existingSellerId !== req.user!.uid) {
+  const existingSellerIdRaw = existing.exists ? (existing.data() as any)?.sellerId : undefined;
+  const existingSellerId =
+    typeof existingSellerIdRaw === "string" && existingSellerIdRaw.trim().length > 0
+      ? existingSellerIdRaw.trim()
+      : null;
+
+  if (req.user!.role === "seller" && existingSellerId && existingSellerId !== req.user!.uid) {
     return res.status(403).json({ message: "Forbidden" });
   }
 
-  await collection.doc(uid).set(
+  const ownerSellerId = resolveSellerForWrite({
+    role: req.user!.role === "admin" ? "admin" : "seller",
+    uid: req.user!.uid,
+    bodySellerId,
+    existingSellerId,
+  });
+
+  await docRef.set(
     {
       responsavel: responsavelValue,
       razaoSocial: razaoSocialValue,
@@ -124,7 +149,7 @@ router.post("/clients", requireAuth, requireRole(["seller"]), async (req, res) =
       endereco: enderecoValue,
       telefone: telefoneValue,
       email,
-      sellerId: req.user!.uid,
+      sellerId: ownerSellerId,
       notes: notes ?? "",
       status: status ?? "Ativo",
       name: responsavelValue,
@@ -138,10 +163,11 @@ router.post("/clients", requireAuth, requireRole(["seller"]), async (req, res) =
 
   res.status(201).json({ id: uid });
 });
+
 router.post(
   "/clients/manual",
   requireAuth,
-  requireRole(["seller"]),
+  requireRole(["admin", "seller"]),
   async (req, res) => {
     const {
       responsavel,
@@ -156,6 +182,7 @@ router.post(
       company,
       phone,
       city,
+      sellerId: bodySellerId,
     } = req.body ?? {};
 
     const responsavelValue = responsavel ?? name ?? "";
@@ -198,10 +225,23 @@ router.post(
 
     const docRef = collection.doc(user.uid);
     const existing = await docRef.get();
-    const existingSellerId = existing.exists ? (existing.data() as any)?.sellerId : undefined;
-    if (existingSellerId && existingSellerId !== req.user!.uid) {
+    const existingSellerIdRaw = existing.exists ? (existing.data() as any)?.sellerId : undefined;
+    const existingSellerId =
+      typeof existingSellerIdRaw === "string" && existingSellerIdRaw.trim().length > 0
+        ? existingSellerIdRaw.trim()
+        : null;
+
+    if (req.user!.role === "seller" && existingSellerId && existingSellerId !== req.user!.uid) {
       return res.status(403).json({ message: "Forbidden" });
     }
+
+    const ownerSellerId = resolveSellerForWrite({
+      role: req.user!.role === "admin" ? "admin" : "seller",
+      uid: req.user!.uid,
+      bodySellerId,
+      existingSellerId,
+    });
+
     const now = new Date().toISOString();
     await docRef.set(
       {
@@ -211,7 +251,7 @@ router.post(
         endereco: enderecoValue,
         telefone: telefoneValue,
         email,
-        sellerId: req.user!.uid,
+        sellerId: ownerSellerId,
         notes: notes ?? "",
         status: status ?? "Ativo",
         name: responsavelValue,
@@ -223,10 +263,12 @@ router.post(
       { merge: true }
     );
 
-    await firebaseAuth.setCustomUserClaims(user.uid, { role: "client" });
+    const claims = user.customClaims ?? {};
+    await firebaseAuth.setCustomUserClaims(user.uid, { ...claims, role: "client" });
 
-    const continueUrl = env.inviteBaseUrl
-      ? `${env.inviteBaseUrl.replace(/\/$/, "")}/login/cliente`
+    const continueBaseUrl = resolvePublicBaseUrls(env.inviteBaseUrls, req)[0];
+    const continueUrl = continueBaseUrl
+      ? buildAbsoluteUrl(continueBaseUrl, "/login/cliente")
       : undefined;
     let passwordLink: string;
     try {
@@ -234,7 +276,7 @@ router.post(
         ? await firebaseAuth.generatePasswordResetLink(email, { url: continueUrl })
         : await firebaseAuth.generatePasswordResetLink(email);
     } catch {
-      // Fallback sem continue URL caso o domínio não esteja autorizado no Firebase.
+      // Fallback sem continue URL caso o dominio nao esteja autorizado no Firebase.
       passwordLink = await firebaseAuth.generatePasswordResetLink(email);
     }
 
@@ -255,40 +297,45 @@ router.get("/clients/me", requireAuth, requireRole(["client"]), async (req, res)
   res.json({ id: legacyDoc.id, ...mapLegacyClient((legacyDoc.data() ?? {}) as Record<string, any>) });
 });
 
-router.get("/clients/:id", requireAuth, requireRole(["seller", "client"]), async (req, res) => {
-  const user = req.user!;
-  const { id } = req.params;
-  if (user.role === "client" && user.uid !== id) {
-    return res.status(403).json({ message: "Forbidden" });
-  }
-
-  const doc = await collection.doc(id).get();
-  if (doc.exists) {
-    if (user.role === "seller") {
-      const sellerId = (doc.data() as any)?.sellerId;
-      if (!sellerId || sellerId !== user.uid) {
-        return res.status(404).json({ message: "Not found" });
-      }
+router.get(
+  "/clients/:id",
+  requireAuth,
+  requireRole(["admin", "seller", "client"]),
+  async (req, res) => {
+    const user = req.user!;
+    const { id } = req.params;
+    if (user.role === "client" && user.uid !== id) {
+      return res.status(403).json({ message: "Forbidden" });
     }
-    return res.json({ id: doc.id, ...doc.data() });
-  }
 
-  if (user.role === "seller") {
-    return res.status(404).json({ message: "Not found" });
-  }
+    const doc = await collection.doc(id).get();
+    if (doc.exists) {
+      if (user.role === "seller") {
+        const sellerId = (doc.data() as any)?.sellerId;
+        if (!sellerId || sellerId !== user.uid) {
+          return res.status(404).json({ message: "Not found" });
+        }
+      }
+      return res.json({ id: doc.id, ...doc.data() });
+    }
 
-  const legacyDoc = await legacyCollection.doc(id).get();
-  if (!legacyDoc.exists) {
-    return res.status(404).json({ message: "Not found" });
-  }
+    if (user.role === "seller") {
+      return res.status(404).json({ message: "Not found" });
+    }
 
-  res.json({ id: legacyDoc.id, ...mapLegacyClient((legacyDoc.data() ?? {}) as Record<string, any>) });
-});
+    const legacyDoc = await legacyCollection.doc(id).get();
+    if (!legacyDoc.exists) {
+      return res.status(404).json({ message: "Not found" });
+    }
+
+    res.json({ id: legacyDoc.id, ...mapLegacyClient((legacyDoc.data() ?? {}) as Record<string, any>) });
+  }
+);
 
 router.patch(
   "/clients/:id",
   requireAuth,
-  requireRole(["seller"]),
+  requireRole(["admin", "seller"]),
   async (req, res) => {
     const { id } = req.params;
     const {
@@ -304,6 +351,7 @@ router.patch(
       company,
       phone,
       city,
+      sellerId: bodySellerId,
     } = req.body ?? {};
 
     const responsavelValue = responsavel ?? name ?? "";
@@ -317,10 +365,22 @@ router.patch(
     if (!existing.exists) {
       return res.status(404).json({ message: "Not found" });
     }
-    const existingSellerId = (existing.data() as any)?.sellerId;
-    if (!existingSellerId || existingSellerId !== req.user!.uid) {
+    const existingSellerIdRaw = (existing.data() as any)?.sellerId;
+    const existingSellerId =
+      typeof existingSellerIdRaw === "string" && existingSellerIdRaw.trim().length > 0
+        ? existingSellerIdRaw.trim()
+        : null;
+
+    if (req.user!.role === "seller" && (!existingSellerId || existingSellerId !== req.user!.uid)) {
       return res.status(404).json({ message: "Not found" });
     }
+
+    const ownerSellerId = resolveSellerForWrite({
+      role: req.user!.role === "admin" ? "admin" : "seller",
+      uid: req.user!.uid,
+      bodySellerId,
+      existingSellerId,
+    });
 
     await docRef.set(
       {
@@ -336,6 +396,7 @@ router.patch(
         ...(razaoSocialValue && { company: razaoSocialValue }),
         ...(telefoneValue && { phone: telefoneValue }),
         ...(enderecoValue && { city: enderecoValue }),
+        ...(req.user!.role === "admin" ? { sellerId: ownerSellerId } : {}),
         updatedAt: new Date().toISOString(),
       },
       { merge: true }
@@ -348,7 +409,7 @@ router.patch(
 router.delete(
   "/clients/:id",
   requireAuth,
-  requireRole(["seller"]),
+  requireRole(["admin", "seller"]),
   async (req, res) => {
     const { id } = req.params;
 
@@ -358,7 +419,7 @@ router.delete(
       return res.status(404).json({ message: "Not found" });
     }
     const existingSellerId = (existing.data() as any)?.sellerId;
-    if (!existingSellerId || existingSellerId !== req.user!.uid) {
+    if (req.user!.role === "seller" && (!existingSellerId || existingSellerId !== req.user!.uid)) {
       return res.status(404).json({ message: "Not found" });
     }
 

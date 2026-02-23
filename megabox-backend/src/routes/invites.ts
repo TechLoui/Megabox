@@ -3,29 +3,40 @@ import crypto from "crypto";
 import { firestore, firebaseAuth } from "../config/firebase";
 import { env } from "../config/env";
 import { requireAuth, requireRole } from "../middleware/auth";
+import { buildAbsoluteUrl, resolvePublicBaseUrls } from "../lib/public-base-url";
 
 const router = Router();
 const collection = firestore.collection("invites");
 
 const generateToken = () => crypto.randomBytes(24).toString("hex");
 
-const resolveBaseUrl = (req: { protocol: string; get: (name: string) => string | undefined }) => {
-  if (env.inviteBaseUrl) return env.inviteBaseUrl;
-  const host = req.get("host") ?? "";
-  return `${req.protocol}://${host}`;
-};
-
 const buildInviteLink = (baseUrl: string, token: string) =>
-  `${baseUrl.replace(/\/$/, "")}/cadastro/cliente?token=${token}`;
+  `${buildAbsoluteUrl(baseUrl, "/cadastro/cliente")}?token=${token}`;
 
-router.get("/invites", requireAuth, requireRole(["seller"]), async (req, res) => {
-  const sellerId = req.user!.uid;
+const resolveInviteBaseUrls = (req: Parameters<typeof resolvePublicBaseUrls>[1]) =>
+  resolvePublicBaseUrls(env.inviteBaseUrls, req);
 
-  const [snapshot, legacySnapshot] = await Promise.all([
-    collection.where("sellerId", "==", sellerId).limit(100).get(),
-    // Backward-compat: older invites used `createdBy` only.
-    collection.where("createdBy", "==", sellerId).limit(100).get(),
-  ]);
+const buildInviteLinks = (baseUrls: string[], token: string) =>
+  Array.from(new Set(baseUrls.map((baseUrl) => buildInviteLink(baseUrl, token))));
+
+router.get("/invites", requireAuth, requireRole(["admin", "seller"]), async (req, res) => {
+  const requestedSellerId =
+    typeof req.query.sellerId === "string" && req.query.sellerId.trim()
+      ? req.query.sellerId.trim()
+      : null;
+  const sellerId = req.user!.role === "seller" ? req.user!.uid : requestedSellerId;
+
+  const baseUrls = resolveInviteBaseUrls(req);
+  const [snapshot, legacySnapshot] = sellerId
+    ? await Promise.all([
+        collection.where("sellerId", "==", sellerId).limit(100).get(),
+        // Backward-compat: older invites used `createdBy` only.
+        collection.where("createdBy", "==", sellerId).limit(100).get(),
+      ])
+    : await Promise.all([
+        collection.limit(200).get(),
+        collection.limit(0).get(),
+      ]);
 
   const merged = new Map<string, Record<string, unknown>>();
   snapshot.docs.forEach((doc) => merged.set(doc.id, { id: doc.id, ...doc.data() }));
@@ -37,12 +48,21 @@ router.get("/invites", requireAuth, requireRole(["seller"]), async (req, res) =>
       const bTime = Date.parse(String(b.createdAt ?? "")) || 0;
       return bTime - aTime;
     })
-    .slice(0, 50);
+    .slice(0, 50)
+    .map((item) => {
+      const token = typeof item.token === "string" ? item.token : "";
+      const links = token ? buildInviteLinks(baseUrls, token) : [];
+      return {
+        ...item,
+        link: links[0] ?? null,
+        links,
+      };
+    });
 
   res.json({ items });
 });
 
-router.post("/invites", requireAuth, requireRole(["seller"]), async (req, res) => {
+router.post("/invites", requireAuth, requireRole(["admin", "seller"]), async (req, res) => {
   const {
     email,
     responsavel,
@@ -56,6 +76,7 @@ router.post("/invites", requireAuth, requireRole(["seller"]), async (req, res) =
     phone,
     notes,
     name,
+    sellerId,
   } = req.body ?? {};
 
   const responsavelValue = responsavel ?? name ?? "";
@@ -70,6 +91,13 @@ router.post("/invites", requireAuth, requireRole(["seller"]), async (req, res) =
   const expiresMs = now + ttl * 60 * 60 * 1000;
   const expiresAt = new Date(expiresMs).toISOString();
   const purgeAt = new Date(expiresMs + 24 * 60 * 60 * 1000);
+
+  const ownerSellerId =
+    req.user?.role === "seller"
+      ? req.user.uid
+      : typeof sellerId === "string" && sellerId.trim().length > 0
+        ? sellerId.trim()
+        : null;
 
   const doc = await collection.add({
     email: email ?? "",
@@ -86,7 +114,7 @@ router.post("/invites", requireAuth, requireRole(["seller"]), async (req, res) =
     token,
     role: "client",
     status: "active",
-    sellerId: req.user?.uid ?? null,
+    sellerId: ownerSellerId,
     createdBy: req.user?.uid ?? null,
     createdAt: new Date(now).toISOString(),
     expiresAt,
@@ -94,14 +122,15 @@ router.post("/invites", requireAuth, requireRole(["seller"]), async (req, res) =
     purgeAt,
   });
 
-  const baseUrl = resolveBaseUrl(req);
-  const link = buildInviteLink(baseUrl, token);
+  const links = buildInviteLinks(resolveInviteBaseUrls(req), token);
+  const link = links[0] ?? null;
 
   res.status(201).json({
     id: doc.id,
     token,
     expiresAt,
     link,
+    links,
   });
 });
 
@@ -143,7 +172,7 @@ router.post("/invites/open", async (req, res) => {
   res.json({ ok: true, status: "active" });
 });
 
-router.post("/invites/link", requireAuth, requireRole(["seller"]), async (req, res) => {
+router.post("/invites/link", requireAuth, requireRole(["admin", "seller"]), async (req, res) => {
   const { token } = req.body ?? {};
   if (!token) {
     return res.status(400).json({ message: "token is required" });
@@ -158,12 +187,15 @@ router.post("/invites/link", requireAuth, requireRole(["seller"]), async (req, r
   const invite = inviteDoc.data() as { sellerId?: string | null; createdBy?: string | null };
   const owner = invite.sellerId ?? invite.createdBy ?? null;
 
-  if (!owner || owner !== req.user?.uid) {
+  if (req.user?.role !== "admin" && (!owner || owner !== req.user?.uid)) {
     return res.status(404).json({ message: "Invite not found" });
   }
 
-  const baseUrl = resolveBaseUrl(req);
-  res.json({ link: buildInviteLink(baseUrl, token) });
+  const links = buildInviteLinks(resolveInviteBaseUrls(req), token);
+  res.json({
+    link: links[0] ?? null,
+    links,
+  });
 });
 
 router.post("/invites/accept", requireAuth, async (req, res) => {
@@ -260,7 +292,7 @@ router.post("/invites/accept", requireAuth, async (req, res) => {
 router.delete(
   "/invites/:id",
   requireAuth,
-  requireRole(["seller"]),
+  requireRole(["admin", "seller"]),
   async (req, res) => {
     const { id } = req.params;
     const doc = await collection.doc(id).get();
@@ -270,7 +302,7 @@ router.delete(
 
     const invite = doc.data() as { sellerId?: string | null; createdBy?: string | null } | undefined;
     const owner = invite?.sellerId ?? invite?.createdBy ?? null;
-    if (!owner || owner !== req.user?.uid) {
+    if (req.user?.role !== "admin" && (!owner || owner !== req.user?.uid)) {
       return res.status(404).json({ message: "Invite not found" });
     }
     await doc.ref.delete();

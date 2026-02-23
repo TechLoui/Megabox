@@ -7,7 +7,7 @@ declare global {
       user?: {
         uid: string;
         email: string | null;
-        role: "seller" | "client" | "unknown";
+        role: "admin" | "seller" | "client" | "unknown";
       };
     }
   }
@@ -28,13 +28,10 @@ export const requireAuth = async (
   try {
     const decoded = await firebaseAuth.verifyIdToken(token);
     const rawRole = decoded.role as string | undefined;
-    let role: "seller" | "client" | "unknown" = "unknown";
+    let role: "admin" | "seller" | "client" | "unknown" = "unknown";
 
-    if (rawRole === "seller" || rawRole === "client") {
+    if (rawRole === "admin" || rawRole === "seller" || rawRole === "client") {
       role = rawRole;
-    } else if (rawRole === "admin") {
-      // Legacy: admin is now treated as seller.
-      role = "seller";
     } else if (rawRole === "partner") {
       // Legacy: partner is now treated as client.
       role = "client";
@@ -52,7 +49,7 @@ export const requireAuth = async (
   }
 };
 
-export const requireRole = (roles: Array<"seller" | "client">) => {
+export const requireRole = (roles: Array<"admin" | "seller" | "client">) => {
   return (req: Request, res: Response, next: NextFunction) => {
     if (!req.user) {
       return res.status(403).json({ message: "Forbidden" });

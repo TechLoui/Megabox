@@ -38,11 +38,26 @@ const normalizePrivateKey = (raw: string) => {
   return value;
 };
 
+const parseCsv = (value: string | undefined) =>
+  (value ?? "")
+    .split(",")
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+const inviteBaseUrls = Array.from(
+  new Set(
+    parseCsv(process.env.INVITE_BASE_URLS ?? process.env.INVITE_BASE_URL).map((baseUrl) =>
+      baseUrl.replace(/\/+$/, ""),
+    ),
+  ),
+);
+
 export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: Number(process.env.PORT ?? 8080),
   corsOrigin: process.env.CORS_ORIGIN ?? "*",
-  inviteBaseUrl: process.env.INVITE_BASE_URL ?? "",
+  inviteBaseUrl: inviteBaseUrls[0] ?? "",
+  inviteBaseUrls,
   firebase: {
     projectId: requireEnv("FIREBASE_PROJECT_ID"),
     clientEmail: requireEnv("FIREBASE_CLIENT_EMAIL"),

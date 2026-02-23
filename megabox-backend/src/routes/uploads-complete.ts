@@ -8,7 +8,7 @@ const collection = firestore.collection("uploads");
 router.post(
   "/uploads/complete",
   requireAuth,
-  requireRole(["seller", "client"]),
+  requireRole(["admin", "seller", "client"]),
   async (req, res) => {
     const { path, contentType, size, relatedType, relatedId, description, tags } =
       req.body ?? {};

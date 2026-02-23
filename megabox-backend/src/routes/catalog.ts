@@ -253,7 +253,7 @@ router.post("/catalog/search", async (req, res) => {
   }
 });
 
-router.post("/catalog", requireAuth, requireRole(["seller"]), async (req, res) => {
+router.post("/catalog", requireAuth, requireRole(["admin"]), async (req, res) => {
   const { name, type, category, description, images, status, price, materials } =
     req.body ?? {};
   if (!name || !type) {
@@ -297,7 +297,7 @@ router.get("/catalog/:id", async (req, res) => {
 router.patch(
   "/catalog/:id",
   requireAuth,
-  requireRole(["seller"]),
+  requireRole(["admin"]),
   async (req, res) => {
     const { id } = req.params;
     const {
@@ -346,7 +346,7 @@ router.patch(
 router.delete(
   "/catalog/:id",
   requireAuth,
-  requireRole(["seller"]),
+  requireRole(["admin"]),
   async (req, res) => {
     const { id } = req.params;
     await collection.doc(id).delete();
