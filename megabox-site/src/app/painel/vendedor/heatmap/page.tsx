@@ -265,7 +265,7 @@ export default function HeatmapViewerPage() {
       setHeatmap(data);
     } catch {
       setHeatmap(null);
-      setError("NÃ£o foi possÃ­vel carregar o mapa de calor.");
+      setError("Não foi possível carregar o mapa de calor.");
     } finally {
       setLoading(false);
     }
@@ -442,7 +442,7 @@ export default function HeatmapViewerPage() {
         })}
       </div>
       <p className="text-[11px] text-[#6b6275]">
-        Cores relativas ao ponto mais clicado (pico) do perÃ­odo.
+        Cores relativas ao ponto mais clicado (pico) do período.
       </p>
     </div>
   );
@@ -509,12 +509,12 @@ export default function HeatmapViewerPage() {
                   Preview
                 </p>
                 <p className="mt-2 text-sm text-[#5f5668]">
-                  Selecione uma pagina e veja os cliques sobrepostos.
+                  Selecione uma página e veja os cliques sobrepostos.
                 </p>
               </div>
               <div className="flex flex-wrap items-end gap-3 text-xs text-[#5f5668]">
                 <label className="flex flex-col gap-2">
-                  PÃ¡gina
+                  Página
                   <select
                     value={page}
                     onChange={(event) =>
@@ -689,8 +689,8 @@ export default function HeatmapViewerPage() {
             </div>
 
             <p className="mt-4 text-[11px] text-[#6b6275]">
-              Dica: este preview e somente leitura. O mapa mostra distribuicao de cliques no
-              perÃ­odo selecionado.
+              Dica: este preview é somente leitura. O mapa mostra distribuição de cliques no
+              período selecionado.
             </p>
             {fitScale < 0.995 ? (
               <p className="mt-1 text-[11px] text-[#6b6275]">
@@ -710,7 +710,7 @@ export default function HeatmapViewerPage() {
                         cliques
                       </span>
                       <span>
-                        Posicao:{" "}
+                        Posição:{" "}
                         <span className="font-semibold text-[#1d1824]">
                           {hoverInfo.percentX.toFixed(1)}% x{" "}
                           {hoverInfo.percentY.toFixed(1)}%
@@ -719,7 +719,7 @@ export default function HeatmapViewerPage() {
                     </>
                   ) : (
                     <span className="text-[#6b6275]">
-                      Passe o mouse sobre Ã¡reas com cliques para ver as mÃ©tricas.
+                      Passe o mouse sobre áreas com cliques para ver as métricas.
                     </span>
                   )}
                 </div>
@@ -742,7 +742,7 @@ export default function HeatmapViewerPage() {
         <aside className="space-y-6">
           <div className="rounded-3xl border border-white/70 bg-white/90 p-6 shadow-lg shadow-[#2f173f]/10">
             <p className="text-xs font-semibold uppercase tracking-[0.3em] text-[#730790]">
-              Metricas
+              Métricas
             </p>
             <div className="mt-4 grid gap-3 text-sm text-[#4f475b]">
               <div className="rounded-2xl border border-[#730790]/10 bg-white/80 px-4 py-3">
@@ -763,7 +763,7 @@ export default function HeatmapViewerPage() {
               </div>
               <div className="rounded-2xl border border-[#730790]/10 bg-white/80 px-4 py-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                  PÃ¡gina
+                  Página
                 </p>
                 <p className="mt-2 text-sm font-semibold text-[#1d1824]">
                   {pageOptions.find((option) => option.value === page)?.label ?? page}
@@ -771,7 +771,7 @@ export default function HeatmapViewerPage() {
               </div>
               <div className="rounded-2xl border border-[#730790]/10 bg-white/80 px-4 py-3">
                 <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                  Dispositivo / PerÃ­odo
+                  Dispositivo / Período
                 </p>
                 <p className="mt-2 text-sm font-semibold text-[#1d1824]">
                   {device === "desktop" ? "Desktop" : "Mobile"} - {fromDay} a {toDay} ({rangeDays}d)

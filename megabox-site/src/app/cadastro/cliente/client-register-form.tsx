@@ -235,7 +235,7 @@ export default function ClientRegisterForm() {
                   Responsável
                   <input
                     type="text"
-                    placeholder="Nome do responsavel"
+                    placeholder="Nome do responsável"
                     value={form.responsavel}
                     onChange={(event) =>
                       setForm((prev) => ({

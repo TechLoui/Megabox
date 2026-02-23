@@ -13,6 +13,7 @@ type ClientShipment = {
   eta?: string;
   description?: string;
   photos?: string[];
+  issueReports?: ShipmentIssueReport[];
   issueDescription?: string;
   issuePhotos?: string[];
   documents?: Array<{
@@ -22,6 +23,19 @@ type ClientShipment = {
     size?: number;
     uploadedAt?: string;
   }>;
+};
+
+type ShipmentIssueReport = {
+  id: string;
+  description: string;
+  photos: string[];
+  createdAt?: string;
+  updatedAt?: string;
+  createdBy?: string;
+  resolved?: boolean;
+  resolvedAt?: string;
+  resolvedBy?: string;
+  resolutionNote?: string;
 };
 
 type ShipmentStatus = {
@@ -81,6 +95,100 @@ const emptyBranchForm = (): BranchForm => ({
   telefone: "",
 });
 
+const normalizeShipmentIssueReports = (
+  shipment: Record<string, unknown>
+): ShipmentIssueReport[] => {
+  const source = Array.isArray(shipment.issueReports) ? shipment.issueReports : [];
+  const reports = source
+    .map((raw, index) => {
+      const report = raw as Record<string, unknown>;
+      const description =
+        typeof report.description === "string" ? report.description.trim() : "";
+      const photos = Array.isArray(report.photos)
+        ? report.photos
+            .map((item) => (typeof item === "string" ? item.trim() : ""))
+            .filter(Boolean)
+        : [];
+      if (!description && photos.length === 0) return null;
+      const id =
+        typeof report.id === "string" && report.id.trim().length > 0
+          ? report.id.trim()
+          : `issue-${index + 1}`;
+      return {
+        id,
+        description: description || "Problema reportado",
+        photos,
+        createdAt: typeof report.createdAt === "string" ? report.createdAt : "",
+        updatedAt: typeof report.updatedAt === "string" ? report.updatedAt : "",
+        createdBy: typeof report.createdBy === "string" ? report.createdBy : "",
+        resolved: Boolean(report.resolved),
+        resolvedAt: typeof report.resolvedAt === "string" ? report.resolvedAt : "",
+        resolvedBy: typeof report.resolvedBy === "string" ? report.resolvedBy : "",
+        resolutionNote:
+          typeof report.resolutionNote === "string" ? report.resolutionNote : "",
+      } as ShipmentIssueReport;
+    })
+    .filter((item): item is ShipmentIssueReport => Boolean(item));
+
+  if (reports.length > 0) return reports;
+
+  const legacyDescription =
+    typeof shipment.issueDescription === "string" ? shipment.issueDescription.trim() : "";
+  const legacyPhotos = Array.isArray(shipment.issuePhotos)
+    ? shipment.issuePhotos
+        .map((item) => (typeof item === "string" ? item.trim() : ""))
+        .filter(Boolean)
+    : [];
+  if (!legacyDescription && legacyPhotos.length === 0) return [];
+  return [
+    {
+      id: "legacy-issue",
+      description: legacyDescription || "Problema reportado",
+      photos: legacyPhotos,
+      createdAt:
+        typeof shipment.updatedAt === "string"
+          ? shipment.updatedAt
+          : typeof shipment.createdAt === "string"
+            ? shipment.createdAt
+            : "",
+      updatedAt:
+        typeof shipment.updatedAt === "string"
+          ? shipment.updatedAt
+          : typeof shipment.createdAt === "string"
+            ? shipment.createdAt
+            : "",
+      resolved: false,
+    },
+  ];
+};
+
+const summarizeIssueReports = (reports: ShipmentIssueReport[]) => {
+  const current = reports.find((item) => !item.resolved) ?? reports[0];
+  return {
+    issueDescription: current?.description ?? "",
+    issuePhotos: current?.photos ?? [],
+    unresolvedCount: reports.filter((item) => !item.resolved).length,
+  };
+};
+
+const formatIssueDateTime = (value?: string) => {
+  if (!value) return "-";
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) return value;
+  return parsed.toLocaleString("pt-BR");
+};
+
+const normalizeShipmentItem = (item: Record<string, unknown>): ClientShipment => {
+  const issueReports = normalizeShipmentIssueReports(item);
+  const summary = summarizeIssueReports(issueReports);
+  return {
+    ...(item as ClientShipment),
+    issueReports,
+    issueDescription: summary.issueDescription,
+    issuePhotos: summary.issuePhotos,
+  };
+};
+
 const apiBase = process.env.NEXT_PUBLIC_API_BASE ?? "http://localhost:8080";
 
 export default function ClientPanelPage() {
@@ -116,7 +224,9 @@ export default function ClientPanelPage() {
   const [detailLoading, setDetailLoading] = useState(false);
   const [lightboxUrl, setLightboxUrl] = useState<string | null>(null);
   const [reportShipmentId, setReportShipmentId] = useState<string | null>(null);
+  const [reportEditingId, setReportEditingId] = useState<string | null>(null);
   const [reportDescription, setReportDescription] = useState("");
+  const [reportExistingPhotos, setReportExistingPhotos] = useState<string[]>([]);
   const [reportFiles, setReportFiles] = useState<File[]>([]);
   const [branches, setBranches] = useState<ClientBranch[]>([]);
   const [selectedBranchId, setSelectedBranchId] = useState("");
@@ -214,8 +324,9 @@ export default function ClientPanelPage() {
       if (!branchId) {
         setShipments([]);
         setClientProfile({});
-        return;
+        return [] as ClientShipment[];
       }
+      let shipmentItems: ClientShipment[] = [];
       const [shipmentsRes, profileRes] = await Promise.all([
         fetchWithToken(`${apiBase}/api/shipments?branchId=${encodeURIComponent(branchId)}`),
         fetchWithToken(`${apiBase}/api/clients/me?branchId=${encodeURIComponent(branchId)}`),
@@ -223,7 +334,10 @@ export default function ClientPanelPage() {
 
       if (shipmentsRes.ok) {
         const data = await shipmentsRes.json();
-        setShipments(data.items ?? []);
+        shipmentItems = Array.isArray(data?.items)
+          ? data.items.map((item: Record<string, unknown>) => normalizeShipmentItem(item))
+          : [];
+        setShipments(shipmentItems);
       } else {
         setShipments([]);
       }
@@ -242,6 +356,7 @@ export default function ClientPanelPage() {
           status: data?.status ?? "",
         });
       }
+      return shipmentItems;
     },
     [fetchWithToken, user?.email]
   );
@@ -349,7 +464,11 @@ export default function ClientPanelPage() {
     const inTransit = shipments.filter((s) => s.status === "Em transito").length;
     const pending = shipments.filter((s) => s.status === "Aguardando confirmacao").length;
     const delivered = shipments.filter((s) => s.status === "Entregue").length;
-    const issues = shipments.filter((s) => s.status === "Problema reportado").length;
+    const issues = shipments.filter((s) =>
+      normalizeShipmentIssueReports(s as unknown as Record<string, unknown>).some(
+        (item) => !item.resolved
+      )
+    ).length;
     return {
       total: shipments.length,
       inTransit,
@@ -371,13 +490,6 @@ export default function ClientPanelPage() {
 
   const finalStatusName = useMemo(
     () => shipmentStatuses.find((status) => status.isFinal)?.name ?? "Entregue",
-    [shipmentStatuses]
-  );
-
-  const issueStatusName = useMemo(
-    () =>
-      shipmentStatuses.find((status) => /problema/i.test(status.name))?.name ??
-      "Problema reportado",
     [shipmentStatuses]
   );
 
@@ -505,27 +617,38 @@ export default function ClientPanelPage() {
       confirmedAt: new Date().toISOString(),
     });
 
-  const handleReport = (id: string) => {
+  const handleReport = (id: string, report?: ShipmentIssueReport) => {
     setReportShipmentId(id);
+    setReportEditingId(report?.id ?? null);
+    setReportDescription(report?.description ?? "");
+    setReportExistingPhotos(Array.isArray(report?.photos) ? report.photos : []);
+    setReportFiles([]);
+  };
+
+  const closeReportModal = () => {
+    setReportShipmentId(null);
+    setReportEditingId(null);
     setReportDescription("");
+    setReportExistingPhotos([]);
     setReportFiles([]);
   };
 
   const handleReportSubmit = async () => {
     if (!reportShipmentId) return;
-    if (!reportDescription.trim()) {
-      setActionError("Descreva o problema.");
-      return;
-    }
+    const trimmedDescription = reportDescription.trim();
     if (reportFiles.length > 3) {
       setActionError("Envie no maximo 3 fotos.");
+      return;
+    }
+    if (!trimmedDescription && reportExistingPhotos.length === 0 && reportFiles.length === 0) {
+      setActionError("Descreva o problema ou envie ao menos uma foto.");
       return;
     }
     setActionError(null);
     setActionMessage(null);
     setActionLoading(reportShipmentId);
     try {
-      const issuePaths: string[] = [];
+      const uploadedPaths: string[] = [];
       for (const file of reportFiles) {
         const base64 = await fileToBase64(file);
         const directRes = await fetchWithToken(`${apiBase}/api/uploads/direct`, {
@@ -543,7 +666,7 @@ export default function ClientPanelPage() {
         }
         const direct = await directRes.json();
         const storagePath = direct.path;
-        issuePaths.push(storagePath);
+        uploadedPaths.push(storagePath);
         await fetchWithToken(`${apiBase}/api/uploads/complete`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -553,20 +676,77 @@ export default function ClientPanelPage() {
             size: file.size,
             relatedType: "shipment-issue",
             relatedId: reportShipmentId,
-            description: reportDescription.trim(),
+            description: trimmedDescription,
           }),
         });
       }
-      await updateShipment(reportShipmentId, {
-        status: issueStatusName,
-        issueDescription: reportDescription.trim(),
-        issuePhotos: issuePaths,
+
+      const nextPhotos = [...reportExistingPhotos, ...uploadedPaths];
+      const endpoint = reportEditingId
+        ? `${apiBase}/api/shipments/${reportShipmentId}/issues/${reportEditingId}`
+        : `${apiBase}/api/shipments/${reportShipmentId}/issues`;
+      const res = await fetchWithToken(endpoint, {
+        method: reportEditingId ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          description: trimmedDescription,
+          photos: nextPhotos,
+        }),
       });
-      setReportShipmentId(null);
-      setReportDescription("");
-      setReportFiles([]);
+      if (!res.ok) {
+        throw new Error("issue report failed");
+      }
+
+      let refreshedShipment: ClientShipment | null = null;
+      if (selectedBranchId) {
+        const refreshedItems = await loadBranchData(selectedBranchId);
+        refreshedShipment =
+          refreshedItems.find((item) => item.id === reportShipmentId) ?? null;
+      }
+      if (selectedShipment?.id === reportShipmentId && refreshedShipment) {
+        await openDetails(refreshedShipment);
+      }
+
+      setActionMessage(
+        reportEditingId
+          ? "Reportação atualizada com sucesso."
+          : "Problema reportado com sucesso."
+      );
+      closeReportModal();
     } catch {
       setActionError("Não foi possível registrar o problema.");
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleDeleteReport = async (shipmentId: string, issueId: string) => {
+    if (!window.confirm("Deseja excluir esta reportação?")) return;
+
+    setActionError(null);
+    setActionMessage(null);
+    setActionLoading(shipmentId);
+    try {
+      const res = await fetchWithToken(`${apiBase}/api/shipments/${shipmentId}/issues/${issueId}`, {
+        method: "DELETE",
+      });
+      if (!res.ok && res.status !== 204) {
+        throw new Error("delete issue failed");
+      }
+
+      let refreshedShipment: ClientShipment | null = null;
+      if (selectedBranchId) {
+        const refreshedItems = await loadBranchData(selectedBranchId);
+        refreshedShipment =
+          refreshedItems.find((item) => item.id === shipmentId) ?? null;
+      }
+      if (selectedShipment?.id === shipmentId && refreshedShipment) {
+        await openDetails(refreshedShipment);
+      }
+
+      setActionMessage("Reportação removida.");
+    } catch {
+      setActionError("Não foi possível excluir a reportação.");
     } finally {
       setActionLoading(null);
     }
@@ -613,22 +793,26 @@ export default function ClientPanelPage() {
   );
 
   const openDetails = async (shipment: ClientShipment) => {
-    setSelectedShipment(shipment);
+    const normalizedShipment = normalizeShipmentItem(shipment as unknown as Record<string, unknown>);
+    setSelectedShipment(normalizedShipment);
     setDetailLoading(true);
     try {
-      const photoPaths = Array.isArray(shipment.issuePhotos)
-        ? [...(shipment.photos ?? []), ...shipment.issuePhotos]
-        : shipment.photos ?? [];
+      const issueReports = normalizeShipmentIssueReports(
+        normalizedShipment as unknown as Record<string, unknown>
+      );
+      const issuePaths = issueReports.flatMap((report) => report.photos ?? []);
+      const photoPaths = Array.from(new Set([...(normalizedShipment.photos ?? []), ...issuePaths]));
       const photos = await resolveMedia(photoPaths);
       const docs = await resolveMedia(
-        (shipment.documents ?? []).map((doc) => doc.path)
+        (normalizedShipment.documents ?? []).map((doc) => doc.path)
       );
+      const docsMap = new Map(docs.map((item) => [item.path, item.url]));
       setDetailMedia({
         photos,
-        docs: (shipment.documents ?? []).map((doc, idx) => ({
+        docs: (normalizedShipment.documents ?? []).map((doc) => ({
           name: doc.name,
           path: doc.path,
-          url: docs[idx]?.url ?? "",
+          url: docsMap.get(doc.path) ?? "",
         })),
       });
     } catch {
@@ -758,6 +942,28 @@ export default function ClientPanelPage() {
     setBranchPickerOpen(false);
     const label = formatBranchLabel(branches.find((item) => item.id === branchPickerDraftId));
     setActionMessage(label ? `Filial ativa: ${label}` : "Filial selecionada.");
+  };
+
+  const selectedShipmentReports = useMemo(() => {
+    if (!selectedShipment) return [];
+    return normalizeShipmentIssueReports(
+      selectedShipment as unknown as Record<string, unknown>
+    );
+  }, [selectedShipment]);
+
+  const detailPhotoUrlByPath = useMemo(() => {
+    const map = new Map<string, string>();
+    detailMedia.photos.forEach((item) => {
+      if (!item.path || !item.url) return;
+      map.set(item.path, item.url);
+    });
+    return map;
+  }, [detailMedia.photos]);
+
+  const getDetailPhotoUrl = (path: string) => {
+    if (!path) return "";
+    if (path.startsWith("http")) return path;
+    return detailPhotoUrlByPath.get(path) ?? "";
   };
 
   const tabs = ["Resumo", "Envios", "Filiais", "Perfil"];
@@ -1731,8 +1937,103 @@ export default function ClientPanelPage() {
               </div>
             </div>
             <div className="mt-4 rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
+                  Reportações de problema
+                </p>
+                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790]">
+                  {selectedShipmentReports.length} registro(s)
+                </span>
+              </div>
+              {selectedShipmentReports.length ? (
+                <div className="mt-3 space-y-3">
+                  {selectedShipmentReports.map((report) => (
+                    <div
+                      key={report.id}
+                      className="rounded-2xl border border-[#730790]/15 bg-white/90 p-3 text-xs text-[#5f5668]"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span
+                          className={`rounded-full border px-2 py-1 text-[9px] font-semibold uppercase tracking-[0.2em] ${
+                            report.resolved
+                              ? "border-[#2ecc71]/35 bg-[#2ecc71]/10 text-[#217a46]"
+                              : "border-[#d63031]/35 bg-[#d63031]/10 text-[#b02728]"
+                          }`}
+                        >
+                          {report.resolved ? "Resolvida" : "Pendente"}
+                        </span>
+                        <span className="text-[10px] text-[#6b6275]">
+                          {formatIssueDateTime(report.createdAt)}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm text-[#2b2334]">
+                        {report.description || "Problema reportado"}
+                      </p>
+                      {report.resolutionNote ? (
+                        <p className="mt-2 text-[11px] text-[#217a46]">
+                          Resolução: {report.resolutionNote}
+                        </p>
+                      ) : null}
+                      {(report.photos?.length ?? 0) > 0 ? (
+                        <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                          {(report.photos ?? []).map((path, index) => {
+                            const src = getDetailPhotoUrl(path);
+                            return (
+                              <button
+                                key={`${report.id}-photo-${path}-${index}`}
+                                type="button"
+                                onClick={() => {
+                                  if (!src) return;
+                                  setLightboxUrl(src);
+                                }}
+                                className="relative h-24 overflow-hidden rounded-xl border border-[#730790]/15 bg-[#f4f0f8]"
+                              >
+                                {src ? (
+                                  <Image
+                                    src={src}
+                                    alt="Foto da reportação"
+                                    fill
+                                    className="object-cover"
+                                  />
+                                ) : (
+                                  <div className="h-full w-full animate-pulse bg-[#730790]/10" />
+                                )}
+                              </button>
+                            );
+                          })}
+                        </div>
+                      ) : null}
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleReport(selectedShipment.id, report)}
+                          disabled={actionLoading === selectedShipment.id}
+                          className="rounded-full border border-[#730790]/25 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#730790] disabled:opacity-60"
+                        >
+                          Editar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteReport(selectedShipment.id, report.id)}
+                          disabled={actionLoading === selectedShipment.id}
+                          className="rounded-full border border-[#d63031]/30 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#d63031] disabled:opacity-60"
+                        >
+                          Excluir
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-[#6b6275]">
+                  Nenhuma reportação registrada para este envio.
+                </p>
+              )}
+            </div>
+
+            <div className="mt-4 rounded-2xl border border-[#730790]/10 bg-white/80 p-4">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#6b6275]">
-                Fotos
+                Fotos do envio e reportações
               </p>
               {detailLoading ? (
                 <p className="mt-3 text-xs text-[#6b6275]">Carregando...</p>
@@ -1785,11 +2086,11 @@ export default function ClientPanelPage() {
           <div className="w-full max-w-xl max-h-[92svh] overflow-auto rounded-3xl border border-white/70 bg-white/95 p-5 shadow-2xl shadow-black/20 sm:p-6">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-semibold uppercase tracking-[0.2em] text-[#730790]">
-                Reportar problema
+                {reportEditingId ? "Editar reportação" : "Reportar problema"}
               </h3>
               <button
                 type="button"
-                onClick={() => setReportShipmentId(null)}
+                onClick={closeReportModal}
                 className="rounded-full border border-[#d9d2e3] px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#6b6275]"
               >
                 Fechar
@@ -1797,7 +2098,7 @@ export default function ClientPanelPage() {
             </div>
             <div className="mt-4 space-y-4 text-sm text-[#4f475b]">
               <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
-                Descricao do problema
+                Descrição do problema
                 <textarea
                   value={reportDescription}
                   onChange={(event) => setReportDescription(event.target.value)}
@@ -1806,8 +2107,29 @@ export default function ClientPanelPage() {
                   placeholder="Descreva o que aconteceu..."
                 />
               </label>
+              {reportExistingPhotos.length ? (
+                <div className="space-y-2">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
+                    Fotos já anexadas
+                  </p>
+                  <div className="flex flex-wrap gap-2 text-[11px] text-[#6b6275]">
+                    {reportExistingPhotos.map((path, index) => (
+                      <button
+                        key={`${path}-${index}`}
+                        type="button"
+                        onClick={() =>
+                          setReportExistingPhotos((prev) => prev.filter((_, itemIndex) => itemIndex !== index))
+                        }
+                        className="rounded-full border border-[#730790]/20 bg-white/80 px-3 py-1 text-left"
+                      >
+                        Remover foto {index + 1}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
               <label className="block text-xs font-semibold uppercase tracking-[0.2em] text-[#5f5668]">
-                Fotos (ate 3)
+                Novas fotos (até 3)
                 <input
                   type="file"
                   accept="image/*"
@@ -1824,7 +2146,7 @@ export default function ClientPanelPage() {
                 <div className="flex flex-wrap gap-2 text-[11px] text-[#6b6275]">
                   {reportFiles.map((file) => (
                     <span
-                      key={file.name}
+                      key={`${file.name}-${file.size}`}
                       className="rounded-full border border-[#730790]/20 bg-white/80 px-3 py-1"
                     >
                       {file.name}
@@ -1838,7 +2160,11 @@ export default function ClientPanelPage() {
                 disabled={actionLoading === reportShipmentId}
                 className="w-full rounded-full bg-[#d63031] px-4 py-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-white disabled:cursor-not-allowed disabled:opacity-70"
               >
-                {actionLoading === reportShipmentId ? "Enviando..." : "Enviar problema"}
+                {actionLoading === reportShipmentId
+                  ? "Enviando..."
+                  : reportEditingId
+                    ? "Salvar reportação"
+                    : "Enviar problema"}
               </button>
             </div>
           </div>
