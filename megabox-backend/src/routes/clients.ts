@@ -8,6 +8,7 @@ import { buildAbsoluteUrl, resolvePublicBaseUrls } from "../lib/public-base-url"
 const router = Router();
 const collection = firestore.collection("clients");
 const legacyCollection = firestore.collection("partners");
+const branchCnpjIndexCollection = firestore.collection("client_branch_cnpj_index");
 
 const readString = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const pickString = (...values: unknown[]) => {
@@ -19,6 +20,15 @@ const pickString = (...values: unknown[]) => {
 };
 
 const sanitizeCnpj = (value: string) => value.replace(/\D/g, "");
+const buildBranchCnpjIndexId = (accountId: string, cnpjDigits: string) =>
+  `${accountId}__${cnpjDigits}`;
+
+type BranchRouteErrorCode = "branch-cnpj-conflict" | "branch-not-found";
+const createBranchRouteError = (code: BranchRouteErrorCode, message: string) => {
+  const error = new Error(message) as Error & { code: BranchRouteErrorCode };
+  error.code = code;
+  return error;
+};
 
 const normalizeClientRecord = (
   id: string,
@@ -445,8 +455,46 @@ router.post("/clients/me/branches", requireAuth, requireRole(["client"]), async 
     createdAt: now,
     updatedAt: now,
   };
-
-  await docRef.set(payload, { merge: true });
+  try {
+    await firestore.runTransaction(async (tx) => {
+      if (cnpjDigits) {
+        const indexRef = branchCnpjIndexCollection.doc(buildBranchCnpjIndexId(uid, cnpjDigits));
+        const indexSnap = await tx.get(indexRef);
+        const takenByBranchId = readString((indexSnap.data() ?? {}).branchId);
+        if (takenByBranchId && takenByBranchId !== docRef.id) {
+          const takenDoc = await tx.get(collection.doc(takenByBranchId));
+          if (takenDoc.exists) {
+            const takenData = (takenDoc.data() ?? {}) as Record<string, any>;
+            const takenAccountId = pickString(takenData.accountId, takenData.uid, takenDoc.id);
+            if (takenAccountId === uid) {
+              throw createBranchRouteError(
+                "branch-cnpj-conflict",
+                "Branch with this CNPJ already exists"
+              );
+            }
+          }
+        }
+        tx.set(
+          indexRef,
+          {
+            accountId: uid,
+            branchId: docRef.id,
+            cnpjDigits,
+            createdAt: readString((indexSnap.data() ?? {}).createdAt) || now,
+            updatedAt: now,
+          },
+          { merge: true }
+        );
+      }
+      tx.set(docRef, payload, { merge: true });
+    });
+  } catch (error) {
+    const code = (error as { code?: string })?.code;
+    if (code === "branch-cnpj-conflict") {
+      return res.status(409).json({ message: "Branch with this CNPJ already exists" });
+    }
+    throw error;
+  }
 
   res.status(201).json(normalizeClientRecord(docRef.id, payload));
 });
@@ -506,34 +554,98 @@ router.patch("/clients/me/branches/:id", requireAuth, requireRole(["client"]), a
     return res.status(400).json({ message: "No fields to update" });
   }
 
-  if (cnpjValue) {
-    const accountBranches = await ensureAccountBranches(uid);
-    const cnpjDigits = sanitizeCnpj(cnpjValue);
-    if (
-      cnpjDigits &&
-      accountBranches.some(
-        (item) => item.id !== id && sanitizeCnpj(readString(item.cnpj)) === cnpjDigits
-      )
-    ) {
+  const statusValue = readString(status);
+  const now = new Date().toISOString();
+  const patchPayload = {
+    ...(branchNameValue && { branchName: branchNameValue }),
+    ...(razaoSocialValue && { razaoSocial: razaoSocialValue, company: razaoSocialValue }),
+    ...(responsavelValue && { responsavel: responsavelValue, name: responsavelValue }),
+    ...(telefoneValue && { telefone: telefoneValue, phone: telefoneValue }),
+    ...(cnpjValue && { cnpj: cnpjValue }),
+    ...(cidadeValue && { city: cidadeValue }),
+    ...(enderecoValue && { endereco: enderecoValue }),
+    ...(statusValue && { status: statusValue }),
+    ...(typeof notes === "string" ? { notes } : {}),
+    updatedAt: now,
+  };
+
+  try {
+    if (cnpjValue) {
+      const cnpjDigits = sanitizeCnpj(cnpjValue);
+      const accountBranches = await ensureAccountBranches(uid);
+      if (
+        cnpjDigits &&
+        accountBranches.some(
+          (item) => item.id !== id && sanitizeCnpj(readString(item.cnpj)) === cnpjDigits
+        )
+      ) {
+        return res.status(409).json({ message: "Branch with this CNPJ already exists" });
+      }
+
+      await firestore.runTransaction(async (tx) => {
+        const currentSnap = await tx.get(docRef);
+        if (!currentSnap.exists) {
+          throw createBranchRouteError("branch-not-found", "Not found");
+        }
+        const currentData = normalizeClientRecord(
+          currentSnap.id,
+          (currentSnap.data() ?? {}) as Record<string, any>
+        );
+        if (currentData.accountId !== uid) {
+          throw createBranchRouteError("branch-not-found", "Not found");
+        }
+
+        const currentCnpjDigits = sanitizeCnpj(readString(currentData.cnpj));
+
+        if (cnpjDigits) {
+          const indexRef = branchCnpjIndexCollection.doc(buildBranchCnpjIndexId(uid, cnpjDigits));
+          const indexSnap = await tx.get(indexRef);
+          const takenByBranchId = readString((indexSnap.data() ?? {}).branchId);
+          if (takenByBranchId && takenByBranchId !== id) {
+            const takenDoc = await tx.get(collection.doc(takenByBranchId));
+            if (takenDoc.exists) {
+              const takenData = (takenDoc.data() ?? {}) as Record<string, any>;
+              const takenAccountId = pickString(takenData.accountId, takenData.uid, takenDoc.id);
+              if (takenAccountId === uid) {
+                throw createBranchRouteError(
+                  "branch-cnpj-conflict",
+                  "Branch with this CNPJ already exists"
+                );
+              }
+            }
+          }
+          tx.set(
+            indexRef,
+            {
+              accountId: uid,
+              branchId: id,
+              cnpjDigits,
+              createdAt: readString((indexSnap.data() ?? {}).createdAt) || now,
+              updatedAt: now,
+            },
+            { merge: true }
+          );
+        }
+
+        if (currentCnpjDigits && currentCnpjDigits !== cnpjDigits) {
+          tx.delete(branchCnpjIndexCollection.doc(buildBranchCnpjIndexId(uid, currentCnpjDigits)));
+        }
+
+        tx.set(docRef, patchPayload, { merge: true });
+      });
+    } else {
+      await docRef.set(patchPayload, { merge: true });
+    }
+  } catch (error) {
+    const code = (error as { code?: string })?.code;
+    if (code === "branch-cnpj-conflict") {
       return res.status(409).json({ message: "Branch with this CNPJ already exists" });
     }
+    if (code === "branch-not-found") {
+      return res.status(404).json({ message: "Not found" });
+    }
+    throw error;
   }
-
-  await docRef.set(
-    {
-      ...(branchNameValue && { branchName: branchNameValue }),
-      ...(razaoSocialValue && { razaoSocial: razaoSocialValue, company: razaoSocialValue }),
-      ...(responsavelValue && { responsavel: responsavelValue, name: responsavelValue }),
-      ...(telefoneValue && { telefone: telefoneValue, phone: telefoneValue }),
-      ...(cnpjValue && { cnpj: cnpjValue }),
-      ...(cidadeValue && { city: cidadeValue }),
-      ...(enderecoValue && { endereco: enderecoValue }),
-      ...(readString(status) && { status: readString(status) }),
-      ...(typeof notes === "string" ? { notes } : {}),
-      updatedAt: new Date().toISOString(),
-    },
-    { merge: true }
-  );
 
   res.json({ id });
 });

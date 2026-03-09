@@ -1,4 +1,6 @@
 import "express-async-errors";
+import fs from "node:fs";
+import path from "node:path";
 import express from "express";
 import cors from "cors";
 import { env } from "./config/env";
@@ -19,6 +21,27 @@ import { startInviteCleanupJob } from "./jobs/invite-cleanup";
 
 const app = express();
 
+const resolveFrontendDir = () => {
+  const candidateDirs = [
+    process.env.FRONTEND_DIST_DIR,
+    path.resolve(__dirname, "../../out (front-end)"),
+    path.resolve(process.cwd(), "../out (front-end)"),
+    path.resolve(process.cwd(), "out (front-end)"),
+  ].filter((entry): entry is string => Boolean(entry && entry.trim()));
+
+  for (const candidate of candidateDirs) {
+    const absolutePath = path.resolve(candidate);
+    const indexFile = path.join(absolutePath, "index.html");
+    if (fs.existsSync(indexFile)) {
+      return absolutePath;
+    }
+  }
+
+  return null;
+};
+
+const frontendDir = resolveFrontendDir();
+
 const allowedOrigins = env.corsOrigin === "*"
   ? "*"
   : env.corsOrigin.split(",").map((origin) => origin.trim());
@@ -30,10 +53,6 @@ app.use(
   })
 );
 app.use(express.json({ limit: "10mb" }));
-
-app.get("/", (_req, res) => {
-  res.json({ name: "megabox-backend", status: "running" });
-});
 
 app.use("/api", healthRoutes);
 app.use("/api", clientRoutes);
@@ -48,6 +67,16 @@ app.use("/api", adminRoutes);
 app.use("/api", sellerRoutes);
 app.use("/api", authRoutes);
 app.use("/api", analyticsRoutes);
+
+if (frontendDir) {
+  console.log(`[front] serving static files from ${frontendDir}`);
+  app.use(express.static(frontendDir));
+} else {
+  console.warn("[front] static frontend not found. Keeping API-only root route.");
+  app.get("/", (_req, res) => {
+    res.json({ name: "megabox-backend", status: "running" });
+  });
+}
 
 // Central error handler (prevents async route rejections from crashing the process).
 // `express-async-errors` wires async handler rejections into this middleware.

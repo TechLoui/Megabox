@@ -301,7 +301,9 @@ router.post("/shipments", requireAuth, requireRole(["admin", "seller"]), async (
     documents,
     sellerId,
   } = req.body ?? {};
-  const resolvedBranchId = readString(clientBranchId) || readString(clientId);
+  const requestedAccountId = readString(clientId);
+  const requestedBranchId = readString(clientBranchId);
+  const resolvedBranchId = requestedBranchId || requestedAccountId;
 
   if (!resolvedBranchId || !code || !eta) {
     return res.status(400).json({ message: "clientId, code and eta are required" });
@@ -310,6 +312,9 @@ router.post("/shipments", requireAuth, requireRole(["admin", "seller"]), async (
   const clientBranch = await loadClientBranch(resolvedBranchId);
   if (!clientBranch) {
     return res.status(404).json({ message: "Not found" });
+  }
+  if (requestedBranchId && requestedAccountId && requestedAccountId !== clientBranch.accountId) {
+    return res.status(400).json({ message: "clientId must match the selected clientBranchId" });
   }
 
   const ownerSellerId = clientBranch.sellerId;
@@ -350,7 +355,7 @@ router.patch(
   requireRole(["admin", "seller", "client"]),
   async (req, res) => {
     const { id } = req.params;
-    const {
+  const {
       status,
       issueDescription,
       issuePhotos,
@@ -365,7 +370,9 @@ router.patch(
       sellerId: bodySellerId,
     } = req.body ?? {};
 
-    const nextClientId = readString(clientBranchId) || readString(clientId);
+    const requestedAccountId = readString(clientId);
+    const requestedBranchId = readString(clientBranchId);
+    const nextClientId = requestedBranchId || requestedAccountId;
 
     if (req.user?.role === "client") {
       const existing = await collection.doc(id).get();
@@ -433,6 +440,9 @@ router.patch(
       const branch = await loadClientBranch(nextClientId);
       if (!branch) {
         return res.status(404).json({ message: "Not found" });
+      }
+      if (requestedBranchId && requestedAccountId && requestedAccountId !== branch.accountId) {
+        return res.status(400).json({ message: "clientId must match the selected clientBranchId" });
       }
 
       if (isSeller && (!branch.sellerId || branch.sellerId !== req.user!.uid)) {
