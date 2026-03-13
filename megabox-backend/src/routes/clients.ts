@@ -9,6 +9,8 @@ const router = Router();
 const collection = firestore.collection("clients");
 const legacyCollection = firestore.collection("partners");
 const branchCnpjIndexCollection = firestore.collection("client_branch_cnpj_index");
+const shipmentsCollection = firestore.collection("shipments");
+const documentsCollection = firestore.collection("documents");
 
 const readString = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 const pickString = (...values: unknown[]) => {
@@ -22,6 +24,52 @@ const pickString = (...values: unknown[]) => {
 const sanitizeCnpj = (value: string) => value.replace(/\D/g, "");
 const buildBranchCnpjIndexId = (accountId: string, cnpjDigits: string) =>
   `${accountId}__${cnpjDigits}`;
+
+const chunkArray = <T>(items: T[], chunkSize: number) => {
+  const chunks: T[][] = [];
+  if (chunkSize <= 0) return chunks;
+  for (let index = 0; index < items.length; index += chunkSize) {
+    chunks.push(items.slice(index, index + chunkSize));
+  }
+  return chunks;
+};
+
+const deleteQueryInBatches = async (
+  query: FirebaseFirestore.Query,
+  batchSize = 200
+) => {
+  let deletedCount = 0;
+  while (true) {
+    const snapshot = await query.limit(batchSize).get();
+    if (snapshot.empty) break;
+    const batch = firestore.batch();
+    snapshot.docs.forEach((doc) => {
+      batch.delete(doc.ref);
+    });
+    await batch.commit();
+    deletedCount += snapshot.size;
+    if (snapshot.size < batchSize) break;
+  }
+  return deletedCount;
+};
+
+const deleteDocRefsInBatches = async (
+  docRefs: FirebaseFirestore.DocumentReference[],
+  batchSize = 400
+) => {
+  let deletedCount = 0;
+  const chunks = chunkArray(docRefs, batchSize);
+  for (const chunk of chunks) {
+    if (!chunk.length) continue;
+    const batch = firestore.batch();
+    chunk.forEach((docRef) => {
+      batch.delete(docRef);
+    });
+    await batch.commit();
+    deletedCount += chunk.length;
+  }
+  return deletedCount;
+};
 
 type BranchRouteErrorCode = "branch-cnpj-conflict" | "branch-not-found";
 const createBranchRouteError = (code: BranchRouteErrorCode, message: string) => {
@@ -39,6 +87,7 @@ const normalizeClientRecord = (
   const endereco = pickString(data.endereco, data.city);
   const telefone = pickString(data.telefone, data.phone);
   const city = pickString(data.city, data.endereco);
+  const state = pickString(data.state, data.uf);
   const accountId = pickString(data.accountId, data.uid) || id;
   const branchName =
     pickString(data.branchName, data.filialNome, data.razaoSocial, data.company) || "Matriz";
@@ -54,6 +103,8 @@ const normalizeClientRecord = (
     company: razaoSocial,
     phone: telefone,
     city,
+    state,
+    uf: state,
     accountId,
     branchName,
     isMainBranch: Boolean(data.isMainBranch ?? id === accountId),
@@ -68,6 +119,7 @@ const mapLegacyClient = (id: string, data: Record<string, any>) =>
     endereco: data.endereco ?? data.city ?? "",
     telefone: data.telefone ?? data.phone ?? "",
     email: data.email ?? "",
+    state: data.state ?? data.uf ?? "",
     notes: data.notes ?? "",
     status: data.status ?? "Ativo",
     createdAt: data.createdAt,
@@ -405,6 +457,8 @@ router.post("/clients/me/branches", requireAuth, requireRole(["client"]), async 
     company,
     cnpj,
     city,
+    state,
+    uf,
     endereco,
     responsavel,
     name,
@@ -417,13 +471,14 @@ router.post("/clients/me/branches", requireAuth, requireRole(["client"]), async 
   const branchNameValue = pickString(branchName, nomeFilial);
   const cnpjValue = readString(cnpj);
   const cityValue = readString(city);
+  const stateValue = pickString(state, uf);
   const enderecoValue = pickString(endereco, city);
   const responsavelValue = pickString(responsavel, name);
   const razaoSocialValue = pickString(razaoSocial, company);
   const telefoneValue = pickString(telefone, phone);
 
-  if (!branchNameValue || !cnpjValue || !cityValue) {
-    return res.status(400).json({ message: "branchName, cnpj and city are required" });
+  if (!branchNameValue || !cnpjValue || !cityValue || !stateValue) {
+    return res.status(400).json({ message: "branchName, cnpj, city and state are required" });
   }
 
   const accountBranches = await ensureAccountBranches(uid);
@@ -452,6 +507,8 @@ router.post("/clients/me/branches", requireAuth, requireRole(["client"]), async 
     company: razaoSocialValue || readString(template?.company) || "",
     phone: telefoneValue || readString(template?.phone) || "",
     city: cityValue,
+    state: stateValue,
+    uf: stateValue,
     createdAt: now,
     updatedAt: now,
   };
@@ -523,6 +580,8 @@ router.patch("/clients/me/branches/:id", requireAuth, requireRole(["client"]), a
     company,
     cnpj,
     city,
+    state,
+    uf,
     endereco,
     responsavel,
     name,
@@ -537,6 +596,7 @@ router.patch("/clients/me/branches/:id", requireAuth, requireRole(["client"]), a
   const responsavelValue = pickString(responsavel, name);
   const telefoneValue = pickString(telefone, phone);
   const cidadeValue = readString(city);
+  const stateValue = pickString(state, uf);
   const enderecoValue = pickString(endereco);
   const cnpjValue = readString(cnpj);
 
@@ -546,6 +606,7 @@ router.patch("/clients/me/branches/:id", requireAuth, requireRole(["client"]), a
     !responsavelValue &&
     !telefoneValue &&
     !cidadeValue &&
+    !stateValue &&
     !enderecoValue &&
     !cnpjValue &&
     !readString(status) &&
@@ -563,6 +624,7 @@ router.patch("/clients/me/branches/:id", requireAuth, requireRole(["client"]), a
     ...(telefoneValue && { telefone: telefoneValue, phone: telefoneValue }),
     ...(cnpjValue && { cnpj: cnpjValue }),
     ...(cidadeValue && { city: cidadeValue }),
+    ...(stateValue && { state: stateValue, uf: stateValue }),
     ...(enderecoValue && { endereco: enderecoValue }),
     ...(statusValue && { status: statusValue }),
     ...(typeof notes === "string" ? { notes } : {}),
@@ -815,8 +877,75 @@ router.delete(
     if (req.user!.role === "seller" && (!existingSellerId || existingSellerId !== req.user!.uid)) {
       return res.status(404).json({ message: "Not found" });
     }
+    const existingData = normalizeClientRecord(
+      existing.id,
+      (existing.data() ?? {}) as Record<string, any>
+    );
+    const accountId = pickString(existingData.accountId, existing.id) || existing.id;
 
-    await docRef.delete();
+    const branchById = new Map<string, Record<string, any>>();
+    const accountBranchesSnapshot = await collection.where("accountId", "==", accountId).limit(1000).get();
+    accountBranchesSnapshot.docs.forEach((branchDoc) => {
+      branchById.set(branchDoc.id, (branchDoc.data() ?? {}) as Record<string, any>);
+    });
+
+    if (!branchById.has(existing.id)) {
+      branchById.set(existing.id, (existing.data() ?? {}) as Record<string, any>);
+    }
+
+    const accountDoc = await collection.doc(accountId).get();
+    if (accountDoc.exists) {
+      branchById.set(accountDoc.id, (accountDoc.data() ?? {}) as Record<string, any>);
+    }
+
+    if (req.user!.role === "seller") {
+      for (const branchData of branchById.values()) {
+        const sellerId = getSellerId(branchData.sellerId);
+        if (!sellerId || sellerId !== req.user!.uid) {
+          return res.status(404).json({ message: "Not found" });
+        }
+      }
+    }
+
+    const branchIds = Array.from(branchById.keys());
+
+    await deleteQueryInBatches(shipmentsCollection.where("clientAccountId", "==", accountId));
+
+    for (const branchChunk of chunkArray(branchIds, 30)) {
+      if (!branchChunk.length) continue;
+      await deleteQueryInBatches(shipmentsCollection.where("clientId", "in", branchChunk));
+      await deleteQueryInBatches(shipmentsCollection.where("clientBranchId", "in", branchChunk));
+      await deleteQueryInBatches(documentsCollection.where("clientId", "in", branchChunk));
+    }
+
+    const branchIndexRefByPath = new Map<string, FirebaseFirestore.DocumentReference>();
+    for (const [branchId, branchData] of branchById.entries()) {
+      const cnpjDigits = sanitizeCnpj(readString(branchData.cnpj));
+      if (!cnpjDigits) continue;
+      const accountIndexRef = branchCnpjIndexCollection.doc(
+        buildBranchCnpjIndexId(accountId, cnpjDigits)
+      );
+      branchIndexRefByPath.set(accountIndexRef.path, accountIndexRef);
+      if (branchId === accountId) {
+        const mainIndexRef = branchCnpjIndexCollection.doc(
+          buildBranchCnpjIndexId(branchId, cnpjDigits)
+        );
+        branchIndexRefByPath.set(mainIndexRef.path, mainIndexRef);
+      }
+    }
+    await deleteDocRefsInBatches(Array.from(branchIndexRefByPath.values()));
+
+    const branchDocRefs = branchIds.map((branchId) => collection.doc(branchId));
+    await deleteDocRefsInBatches(branchDocRefs);
+
+    try {
+      await firebaseAuth.deleteUser(accountId);
+    } catch (error: any) {
+      if (error?.code !== "auth/user-not-found") {
+        console.error("Failed to delete Firebase auth user for client:", error);
+      }
+    }
+
     res.status(204).send();
   }
 );
