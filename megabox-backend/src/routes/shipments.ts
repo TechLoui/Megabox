@@ -36,6 +36,35 @@ const loadClientBranch = async (branchId: string) => {
   };
 };
 
+const resolveClientScopeBranchId = (req: any) =>
+  readString(req.query?.branchId) ||
+  readString(req.query?.clientBranchId) ||
+  readString(req.query?.clientId) ||
+  readString(req.body?.branchId) ||
+  readString(req.body?.clientBranchId) ||
+  readString(req.body?.clientId);
+
+const ensureClientBranchScope = async (req: any) => {
+  const branchId = resolveClientScopeBranchId(req);
+  if (!branchId) {
+    return { ok: false as const, status: 400, message: "branchId is required" };
+  }
+
+  const branch = await loadClientBranch(branchId);
+  if (!branch) {
+    if (branchId === req.user!.uid) {
+      return { ok: true as const, branchId, branch: null };
+    }
+    return { ok: false as const, status: 404, message: "Not found" };
+  }
+
+  if (branch.accountId !== req.user!.uid) {
+    return { ok: false as const, status: 404, message: "Not found" };
+  }
+
+  return { ok: true as const, branchId, branch };
+};
+
 type ShipmentIssueReport = {
   id: string;
   description: string;
@@ -168,8 +197,13 @@ const getShipmentAccessContext = async (shipmentId: string): Promise<ShipmentAcc
   };
 };
 
-const canClientAccessShipment = (context: ShipmentAccessContext, userUid: string) => {
+const canClientAccessShipment = (
+  context: ShipmentAccessContext,
+  userUid: string,
+  scopedBranchId?: string
+) => {
   if (!context.branchId) return false;
+  if (scopedBranchId && context.branchId !== scopedBranchId) return false;
   if (context.branch) {
     return context.branch.accountId === userUid;
   }
@@ -197,21 +231,17 @@ router.get(
     const limit = Number.isFinite(limitRaw) ? Math.min(Math.max(limitRaw, 1), 1000) : defaultLimit;
     const fallbackLimit = Math.min(Math.max(limit * 2, limit), 1000);
 
-    const resolvedClientId = isClient
-      ? requestedBranchId || requestedClientId || req.user!.uid
-      : requestedBranchId || requestedClientId;
-    const sellerId = isSeller ? req.user!.uid : isAdmin ? requestedSellerId || undefined : undefined;
-
-    if (isClient && resolvedClientId) {
-      const branch = await loadClientBranch(resolvedClientId);
-      if (branch) {
-        if (branch.accountId !== req.user!.uid) {
-          return res.status(404).json({ message: "Not found" });
-        }
-      } else if (resolvedClientId !== req.user!.uid) {
-        return res.status(404).json({ message: "Not found" });
+    let clientScopedBranchId = "";
+    if (isClient) {
+      const scope = await ensureClientBranchScope(req);
+      if (!scope.ok) {
+        return res.status(scope.status).json({ message: scope.message });
       }
+      clientScopedBranchId = scope.branchId;
     }
+
+    const resolvedClientId = isClient ? clientScopedBranchId : requestedBranchId || requestedClientId;
+    const sellerId = isSeller ? req.user!.uid : isAdmin ? requestedSellerId || undefined : undefined;
 
     if (isSeller && resolvedClientId) {
       const branch = await loadClientBranch(resolvedClientId);
@@ -225,7 +255,7 @@ router.get(
       let query = collection.orderBy("createdAt", "desc");
 
       if (isClient && resolvedClientId) {
-        query = query.where("clientId", "==", resolvedClientId);
+        query = query.where("clientBranchId", "==", resolvedClientId);
       } else {
         if (sellerId) {
           query = query.where("sellerId", "==", sellerId);
@@ -250,7 +280,10 @@ router.get(
           let snapshot: FirebaseFirestore.QuerySnapshot;
 
           if (isClient && resolvedClientId) {
-            snapshot = await collection.where("clientId", "==", resolvedClientId).limit(fallbackLimit).get();
+            snapshot = await collection
+              .where("clientBranchId", "==", resolvedClientId)
+              .limit(fallbackLimit)
+              .get();
           } else if (sellerId && resolvedClientId) {
             snapshot = await collection.where("clientId", "==", resolvedClientId).limit(fallbackLimit).get();
           } else if (sellerId) {
@@ -375,6 +408,11 @@ router.patch(
     const nextClientId = requestedBranchId || requestedAccountId;
 
     if (req.user?.role === "client") {
+      const scope = await ensureClientBranchScope(req);
+      if (!scope.ok) {
+        return res.status(scope.status).json({ message: scope.message });
+      }
+
       const existing = await collection.doc(id).get();
       if (!existing.exists) {
         return res.status(404).json({ message: "Not found" });
@@ -385,12 +423,7 @@ router.patch(
         return res.status(403).json({ message: "Forbidden" });
       }
 
-      const branch = await loadClientBranch(shipmentBranchId);
-      if (branch) {
-        if (branch.accountId !== req.user.uid) {
-          return res.status(403).json({ message: "Forbidden" });
-        }
-      } else if (shipmentBranchId !== req.user.uid) {
+      if (shipmentBranchId !== scope.branchId) {
         return res.status(403).json({ message: "Forbidden" });
       }
 
@@ -507,7 +540,11 @@ router.post(
     if (!context) {
       return res.status(404).json({ message: "Not found" });
     }
-    if (!canClientAccessShipment(context, req.user!.uid)) {
+    const scope = await ensureClientBranchScope(req);
+    if (!scope.ok) {
+      return res.status(scope.status).json({ message: scope.message });
+    }
+    if (!canClientAccessShipment(context, req.user!.uid, scope.branchId)) {
       return res.status(403).json({ message: "Forbidden" });
     }
 
@@ -557,8 +594,16 @@ router.patch(
     const isSeller = role === "seller";
     const isAdmin = role === "admin";
 
-    if (isClient && !canClientAccessShipment(context, req.user!.uid)) {
-      return res.status(403).json({ message: "Forbidden" });
+    let clientScopedBranchId = "";
+    if (isClient) {
+      const scope = await ensureClientBranchScope(req);
+      if (!scope.ok) {
+        return res.status(scope.status).json({ message: scope.message });
+      }
+      clientScopedBranchId = scope.branchId;
+      if (!canClientAccessShipment(context, req.user!.uid, clientScopedBranchId)) {
+        return res.status(403).json({ message: "Forbidden" });
+      }
     }
     if (isSeller && !canSellerAccessShipment(context, req.user!.uid)) {
       return res.status(404).json({ message: "Not found" });
@@ -667,7 +712,11 @@ router.delete(
     if (!context) {
       return res.status(404).json({ message: "Not found" });
     }
-    if (!canClientAccessShipment(context, req.user!.uid)) {
+    const scope = await ensureClientBranchScope(req);
+    if (!scope.ok) {
+      return res.status(scope.status).json({ message: scope.message });
+    }
+    if (!canClientAccessShipment(context, req.user!.uid, scope.branchId)) {
       return res.status(403).json({ message: "Forbidden" });
     }
 
