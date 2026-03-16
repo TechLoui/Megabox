@@ -1,6 +1,6 @@
-﻿import { cert, getApps, initializeApp } from "firebase-admin/app";
+import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
-import { getFirestore } from "firebase-admin/firestore";
+import { getFirestore, initializeFirestore } from "firebase-admin/firestore";
 import { getStorage } from "firebase-admin/storage";
 import { env } from "./env";
 
@@ -15,10 +15,14 @@ const initApp = () => {
       storageBucket: env.firebase.storageBucket,
     });
   }
+
+  return getApps()[0]!;
 };
 
-initApp();
+const firebaseApp = initApp();
 
-export const firebaseAuth = getAuth();
-export const firestore = getFirestore();
-export const storage = getStorage().bucket();
+export const firebaseAuth = getAuth(firebaseApp);
+export const firestore = env.firestorePreferRest
+  ? initializeFirestore(firebaseApp, { preferRest: true })
+  : getFirestore(firebaseApp);
+export const storage = getStorage(firebaseApp).bucket();

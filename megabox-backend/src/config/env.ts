@@ -44,6 +44,14 @@ const parseCsv = (value: string | undefined) =>
     .map((item) => item.trim())
     .filter(Boolean);
 
+const parseBoolean = (value: string | undefined, fallback: boolean) => {
+  if (value === undefined) return fallback;
+  const normalized = value.trim().toLowerCase();
+  if (["1", "true", "yes", "on"].includes(normalized)) return true;
+  if (["0", "false", "no", "off"].includes(normalized)) return false;
+  return fallback;
+};
+
 const inviteBaseUrls = Array.from(
   new Set(
     parseCsv(process.env.INVITE_BASE_URLS ?? process.env.INVITE_BASE_URL).map((baseUrl) =>
@@ -56,6 +64,10 @@ export const env = {
   nodeEnv: process.env.NODE_ENV ?? "development",
   port: Number(process.env.PORT ?? 8080),
   corsOrigin: process.env.CORS_ORIGIN ?? "*",
+  firestorePreferRest: parseBoolean(
+    process.env.FIRESTORE_PREFER_REST,
+    (process.env.NODE_ENV ?? "development") === "production",
+  ),
   inviteBaseUrl: inviteBaseUrls[0] ?? "",
   inviteBaseUrls,
   firebase: {

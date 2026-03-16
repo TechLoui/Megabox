@@ -2,7 +2,7 @@ import "express-async-errors";
 import fs from "node:fs";
 import path from "node:path";
 import express from "express";
-import cors from "cors";
+import cors, { CorsOptions } from "cors";
 import { env } from "./config/env";
 import healthRoutes from "./routes/health";
 import clientRoutes from "./routes/clients";
@@ -42,16 +42,47 @@ const resolveFrontendDir = () => {
 
 const frontendDir = resolveFrontendDir();
 
+const normalizeOrigin = (origin: string) => origin.trim().replace(/\/+$/, "");
+
+const defaultAllowedOrigins = [
+  "http://localhost:3000",
+  "http://127.0.0.1:3000",
+  "https://grupomegabox.com",
+  "https://www.grupomegabox.com",
+  "https://grupomegabox.com.br",
+  "https://www.grupomegabox.com.br",
+];
+
 const allowedOrigins = env.corsOrigin === "*"
   ? "*"
-  : env.corsOrigin.split(",").map((origin) => origin.trim());
+  : Array.from(
+      new Set(
+        [...defaultAllowedOrigins, ...env.corsOrigin.split(",")]
+          .map(normalizeOrigin)
+          .filter(Boolean),
+      ),
+    );
 
-app.use(
-  cors({
-    origin: allowedOrigins,
-    credentials: false,
-  })
-);
+const corsOptions: CorsOptions = {
+  origin(origin, callback) {
+    if (!origin || allowedOrigins === "*") {
+      return callback(null, true);
+    }
+
+    const isAllowed = allowedOrigins.includes(normalizeOrigin(origin));
+
+    if (!isAllowed) {
+      console.warn(`[cors] blocked origin ${origin}`);
+    }
+
+    return callback(null, isAllowed);
+  },
+  credentials: false,
+  optionsSuccessStatus: 204,
+};
+
+app.use(cors(corsOptions));
+app.options("*", cors(corsOptions));
 app.use(express.json({ limit: "10mb" }));
 
 app.use("/api", healthRoutes);
