@@ -1,0 +1,38 @@
+{
+  "checked_at_utc": "2026-11-27T11:26:23.129Z",
+  "base_url": "https://megabox-production.up.railway.app",
+  "health_status": 200,
+  "catalog_status": 200,
+  "catalog_items": 9,
+  "catalog_persisted_fields_sha256": "6886b5876e8e0f90115953da121bd5239a9467b91113f3d8faaa348861ab82d9",
+  "private_route_without_credentials_status": 401,
+  "integration_status": 503,
+  "integration_error": "integration_disabled",
+  "writes_performed": false,
+  "signed_image_samples": [
+    {
+      "status": 206,
+      "bytes": 16
+    },
+    {
+      "status": 206,
+      "bytes": 16
+    },
+    {
+      "status": 206,
+      "bytes": 16
+    }
+  ],
+  "deployment_status": "SUCCESS",
+  "deployment_id": "ca892402-65e9-4a68-b220-1f5338418551",
+  "deployed_commit": "791ce0c03f874d7c16abb57b24cd202873f174e6",
+  "branch": "codex/plataforma-php-integracao",
+  "local_integration_tests_passed": 111,
+  "production_integration_writes_enabled": false,
+  "limits": [
+    "Public read-only deployment smoke checks; no authenticated three-profile regression on Railway in this run.",
+    "No integration writes or test provider homologation.",
+    "Catalog hash records the observed snapshot; no full before/after database comparison is claimed.",
+    "Hostinger deployment remains pending."
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "checked_at_utc": "2026-11-27T11:29:23.571Z",
+  "git_public_files_verified": 1389,
+  "git_public_bytes_match_validated_package": true,
+  "executable_backend_unchanged_since_111_test_version": true,
+  "pdf_sha256": "e3b69cf13475f7fe9f30cec6817a1f50316fbcaa27428363ccd2fc4ba85607c9",
+  "pdf_pages": 36,
+  "keys_verified_count": 2,
+  "keys_activated": false,
+  "secrets_in_report": false,
+  "main_preserved": true
+}

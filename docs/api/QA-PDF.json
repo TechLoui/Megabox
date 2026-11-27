@@ -1,0 +1,22 @@
+{
+  "pdf": "C:\\Users\\Lenovo\\Documents\\ChatGPT\\Megabox-Entregas\\API-Bubble-V2-20261127\\output\\pdf\\megabox-api-integracao-v2.pdf",
+  "pages": 36,
+  "operations": 11,
+  "schemas": 17,
+  "schema_fields_including_nested": 141,
+  "characters_extracted": 71014,
+  "real_keys_in_pdf": false,
+  "sha256": "e3b69cf13475f7fe9f30cec6817a1f50316fbcaa27428363ccd2fc4ba85607c9",
+  "source_files": [
+    "bubble-v2-initialize.json",
+    "bubble-v2.openapi.json",
+    "INTEGRACAO-BUBBLE-V2.md",
+    "VALIDACAO-BUBBLE-V2.json",
+    "VALIDACAO-CNPJ-PDF.md"
+  ],
+  "source_directory": "megabox-backend/docs",
+  "rendered_pages": 36,
+  "visual_review": "Todas as 36 páginas inspecionadas em contact sheets; capa e páginas 7 e 21 em resolução individual. Sem cortes, sobreposições ou glifos ausentes.",
+  "words_outside_page_bounds": 0,
+  "rendering_tool": "Poppler pdftoppm -r 85 -png"
+}

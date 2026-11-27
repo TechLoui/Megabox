@@ -1,5 +1,7 @@
 # Publicar a API no serviço atual
 
+Roteiro e inventário registrados antes da implantação. A autorização e a publicação efetivamente executadas, a branch ativa e os testes posteriores estão em `STATUS-DA-ENTREGA.md`, na raiz. A ativação das chaves continua separada.
+
 Alvo confirmado por metadados Railway, sem alterar recursos: projeto Megabox `9303f73a-0bb7-48e3-8963-1dc4382eb9c6`, serviço `42d0c034-1414-4325-a83f-d1ea4a7f47e9`, ambiente production `9fd4e58d-3487-4cce-bb68-5cf73ff028a4`. A implantação publicada `5aa8789c-64c1-4630-a8b0-073da9dbc592` usa o commit `49da3f45338eb60120d647e2652307326e7d7df3`, mesma base desta alteração, repositório `TechLoui/Megabox`, branch `main`, raiz `megabox-backend` e porta 8080.
 
 O código foi preparado em `codex/bubble-integration-api`, num worktree separado. Nenhuma variável, serviço, banco, bucket, usuário, domínio ou implantação da Railway foi alterado. O site PHP original e a proposta Diretor V7 permanecem separados.

@@ -1,5 +1,7 @@
 # Validação da API Bubble v2
 
+Registro dos ensaios locais anteriores à publicação. Os campos `deployed=false` e `keys_activated=false` no JSON descrevem aquele ensaio; consulte `STATUS-DA-ENTREGA.md` na raiz para o estado operacional atualizado.
+
 **111 testes passaram, sem falhas ou casos ignorados**, e o build TypeScript passou em 27/11/2026. Detalhes e contagens por arquivo em [VALIDACAO-BUBBLE-V2.json](VALIDACAO-BUBBLE-V2.json). As baterias usam memória isolada e HTTP real em loopback; não usaram credenciais nem provedores reais.
 
 O fluxo HTTP cobriu cadastro de matriz/filial, criação de identidade nova com login/senha/link, consulta de status, criação de envio com pedido/NF/datas, anexos PDF nos três transportes e atualização por versão/revisão. Simulou perda da resposta após a operação, repetição idêntica, corpo conflitante, revogação, ambientes cruzados e falhas entre Auth, Firestore e Storage.

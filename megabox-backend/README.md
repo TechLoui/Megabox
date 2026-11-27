@@ -1,6 +1,6 @@
 ﻿# Megabox Backend
 
-Backend inicial para Railway + Firebase Auth/Storage/Firestore.
+API Node/TypeScript do portal, com Firebase Auth/Storage/Firestore e módulo próprio de integração Bubble v2. Consulte o estado de implantação em `../STATUS-DA-ENTREGA.md`.
 
 ## Requisitos
 - Node 20 a 24 (validação local com Node 24)
