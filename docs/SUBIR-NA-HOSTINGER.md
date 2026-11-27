@@ -1,6 +1,6 @@
 # Publicar o site sem a proposta
 
-Enviar **somente o conteúdo de `public_html/`**, incluindo `.htaccess`, para a raiz pública do domínio. Alternativa equivalente: extrair `dist/megabox-php-public_html.zip` diretamente nessa raiz. Não enviar `megabox-backend`, `docs`, `tests`, `scripts`, `legado`, `.git` nem o projeto inteiro.
+Enviar **somente o conteúdo de `public_html/`**, incluindo `.htaccess`, para a raiz pública do domínio. Alternativa equivalente: extrair `dist/megabox-php-public_html-login-unificado.zip` diretamente nessa raiz. Esse é o pacote atualizado com o login único. O ZIP anterior foi preservado para retorno. Não enviar `megabox-backend`, `docs`, `tests`, `scripts`, `tools`, `legado`, `.runtime`, `.git` nem o projeto inteiro.
 
 O pacote usa a API Railway existente em `https://megabox-production.up.railway.app`; preserve `api_mode=proxy` nesta primeira publicação. Não exige importar banco nem configurar conta de serviço Firebase na Hostinger nesse modo. Não desligue a Railway.
 
@@ -15,7 +15,7 @@ O pacote usa a API Railway existente em `https://megabox-production.up.railway.a
 
 ## Acessos e páginas
 
-Acrescentar os caminhos abaixo ao domínio do site:
+Entrada única: **`/login/`**. O perfil é confirmado depois da senha, a foto muda com uma transição e o usuário é encaminhado ao painel correspondente. As URLs abaixo continuam funcionando com a mesma tela unificada:
 
 | Área | Login | Painel |
 | --- | --- | --- |

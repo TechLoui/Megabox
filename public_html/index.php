@@ -30,18 +30,24 @@ if (is_file($asset) && in_array($ext, ['js','css','txt','json','xml','png','jpg'
 $aliases = ['/sobre' => '/quem-somos', '/contato' => '/#contato'];
 if (isset($aliases[$path])) { header('Location: ' . $aliases[$path], true, 301); exit; }
 
-if (preg_match('~^/(login|painel)/(administrador|vendedor)(?:/(heatmap))?$~', $path, $matches)) {
-    $role = $matches[2] === 'administrador' ? 'admin' : 'seller';
+if ($path === '/login' || preg_match('~^/login/(administrador|vendedor|cliente)$~', $path)) {
     start_app_session();
     header('Cache-Control: no-store');
     header('X-Robots-Tag: noindex, nofollow');
     $token = session_token();
-    if ($matches[1] === 'painel') {
-        if (!$token || ($_SESSION['auth']['role'] ?? '') !== $role) { header('Location: /login/' . $matches[2] . '/'); exit; }
-        render_with_tracking(__DIR__ . '/_app/views/dashboard.php', ['role' => $role, 'user' => $_SESSION['auth']['user'], 'csrf' => $_SESSION['csrf'], 'initialTab' => isset($matches[3]) ? 'heatmap' : 'shipments']);
-    }
-    if ($token && ($_SESSION['auth']['role'] ?? '') === $role) { header('Location: /painel/' . $matches[2] . '/'); exit; }
-    render_with_tracking(__DIR__ . '/_app/views/login.php', ['role' => $role, 'csrf' => $_SESSION['csrf'], 'recovery' => false]);
+    $areas = ['admin'=>'administrador','seller'=>'vendedor'];
+    $currentRole = $_SESSION['auth']['role'] ?? '';
+    if ($token && isset($areas[$currentRole])) { header('Location: /painel/'.$areas[$currentRole].'/'); exit; }
+    render_with_tracking(__DIR__ . '/_app/views/login.php', ['role'=>'auto', 'csrf'=>$_SESSION['csrf'], 'recovery'=>false]);
+}
+if (preg_match('~^/painel/(administrador|vendedor)(?:/(heatmap))?$~', $path, $matches)) {
+    $role = $matches[1] === 'administrador' ? 'admin' : 'seller';
+    start_app_session();
+    header('Cache-Control: no-store');
+    header('X-Robots-Tag: noindex, nofollow');
+    $token = session_token();
+    if (!$token || ($_SESSION['auth']['role'] ?? '') !== $role) { header('Location: /login/' . $matches[1] . '/'); exit; }
+    render_with_tracking(__DIR__ . '/_app/views/dashboard.php', ['role' => $role, 'user' => $_SESSION['auth']['user'], 'csrf' => $_SESSION['csrf'], 'initialTab' => isset($matches[2]) ? 'heatmap' : 'shipments']);
 }
 if ($path === '/login/recuperar') {
     start_app_session();

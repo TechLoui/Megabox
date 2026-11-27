@@ -1,10 +1,12 @@
+param([string]$ArchiveName = 'megabox-php-public_html-login-unificado.zip')
 $ErrorActionPreference='Stop'
+if ($ArchiveName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*\.zip$') { throw 'Nome de arquivo ZIP inválido.' }
 Set-StrictMode -Version Latest
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $projectRoot=[System.IO.Path]::GetFullPath((Split-Path -Parent $PSScriptRoot))
 $publicRoot=[System.IO.Path]::GetFullPath((Join-Path $projectRoot 'public_html'))
 $publicPrefix=$publicRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar)+[System.IO.Path]::DirectorySeparatorChar
-$zipPath=Join-Path $projectRoot 'dist/megabox-php-public_html.zip'
+$zipPath=Join-Path $projectRoot ('dist/' + $ArchiveName)
 $archive=[System.IO.Compression.ZipFile]::OpenRead($zipPath)
 $verified=0
 $uncompressed=[long]0

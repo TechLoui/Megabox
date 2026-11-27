@@ -50,7 +50,8 @@ try{
  let state=await (await request('/_system/session')).json();assert.equal(state.authenticated,false);assert.ok(state.csrf);
  let result=await json('/_system/login',{email:'admin@example.test',password:'senha-de-teste',role:'admin'});assert.equal(result.response.status,419);
  result=await json('/_system/login',{email:'admin@example.test',password:'errada',role:'admin',csrf:state.csrf});assert.equal(result.response.status,401);
- result=await json('/_system/login',{email:'client@example.test',password:'senha-de-teste',role:'admin',csrf:state.csrf});assert.equal(result.response.status,403);
+ result=await json('/_system/login',{email:'client@example.test',password:'senha-de-teste',role:'admin',csrf:state.csrf});assert.equal(result.response.status,200);assert.equal(result.data.role,'client');assert.equal(result.data.redirect,'/painel/cliente/');
+ state=await (await request('/_system/session')).json();assert.equal(state.authenticated,false);
  result=await json('/_system/login',{email:'admin@example.test',password:'senha-de-teste',role:'admin',csrf:state.csrf});assert.equal(result.response.status,200);assert.equal(result.data.redirect,'/painel/administrador/');
  state=await (await request('/_system/session')).json();assert.equal(state.authenticated,true);assert.equal(state.role,'admin');assert.equal(JSON.stringify(state).includes('id_token'),false);
  const dashboard=await request('/painel/administrador/');assert.equal(dashboard.status,200);assert.match(await dashboard.text(),/MEGABOX_ADMIN/);

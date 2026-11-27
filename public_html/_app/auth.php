@@ -43,10 +43,11 @@ function system_endpoint(string $path): never {
     }
     if ($path !== '/_system/login') json_response(['error' => 'Recurso não encontrado.'], 404);
     throttle_login();
-    $role = $input['role'] ?? '';
+    // The form may keep an old role hint; it never selects the permission.
+    $requestedRole = $input['role'] ?? 'auto';
     $email = trim((string)($input['email'] ?? ''));
     $password = (string)($input['password'] ?? '');
-    if (!in_array($role, ['admin', 'seller'], true) || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') json_response(['error' => 'Informe seu e-mail e senha.'], 422);
+    if (!in_array($requestedRole, ['auto', 'admin', 'seller', 'client'], true) || !filter_var($email, FILTER_VALIDATE_EMAIL) || $password === '') json_response(['error' => 'Informe seu e-mail e senha.'], 422);
     $result = firebase_request('signInWithPassword', ['email' => $email, 'password' => $password, 'returnSecureToken' => true]);
     if ($result['status'] !== 200 || empty($result['data']['idToken'])) {
         throttle_login(true);
@@ -55,20 +56,29 @@ function system_endpoint(string $path): never {
     }
     $data = $result['data'];
     require_once __DIR__ . '/native.php';
-    $prefix = '/api/' . $role;
-    // Existing accounts only need their current role read. Do not rewrite their
-    // profiles or require bootstrap permissions to authenticate an established user.
-    $profile = staff_backend_request($prefix . '/me','GET',[],$data['idToken']);
+    // This existing endpoint verifies the token for every authenticated role.
+    // Reading the signed identity avoids choosing a role from an email address.
+    $profile = staff_backend_request('/api/admin/me','GET',[],$data['idToken']);
     $profileData = json_decode($profile['body'], true) ?: [];
     $profileUser = $profileData['user'] ?? $profileData['admin'] ?? $profileData['seller'] ?? $profileData;
-    if ($profile['status'] === 200 && ($profileUser['role'] ?? '') !== $role && !$config['read_only']) {
-        $bootstrap = staff_backend_request($prefix . '/bootstrap','POST',[],$data['idToken']);
+    $role = $profileUser['role'] ?? 'unknown';
+    if ($role === 'partner') $role = 'client';
+    if ($profile['status'] === 200 && $role === 'unknown' && !$config['read_only']) {
+        // Preserve recovery of a pre-existing staff profile. Never auto-create
+        // a first administrator/seller or choose one when both records exist.
+        $sellerProfile = staff_backend_request('/api/seller/me','GET',[],$data['idToken']);
+        $sellerData = json_decode($sellerProfile['body'], true) ?: [];
+        $recoverable = [];
+        if (($profileData['bootstrapState'] ?? '') === 'recoverable-admin') $recoverable[] = 'admin';
+        if ($sellerProfile['status'] === 200 && ($sellerData['bootstrapState'] ?? '') === 'recoverable-seller') $recoverable[] = 'seller';
+        if ($sellerProfile['status'] >= 500) json_response(['error' => 'O serviço de dados está indisponível. Tente novamente em instantes.'], 503);
+        $bootstrap = count($recoverable) === 1 ? staff_backend_request('/api/'.$recoverable[0].'/bootstrap','POST',[],$data['idToken']) : ['status'=>403];
         if ($bootstrap['status'] === 200) {
             $fresh = remote_request(rtrim($config['firebase_token_base_url'],'/').'/token?key='.rawurlencode($config['firebase_api_key']),'POST',http_build_query(['grant_type'=>'refresh_token','refresh_token'=>$data['refreshToken']]),['Content-Type: application/x-www-form-urlencoded']);
             $freshData=json_decode($fresh['body'],true);
             if($fresh['status']!==200||empty($freshData['id_token']))json_response(['error'=>'Não foi possível atualizar sua autenticação. Tente novamente.'],503);
             $data['idToken']=$freshData['id_token'];$data['refreshToken']=$freshData['refresh_token']??$data['refreshToken'];$data['expiresIn']=$freshData['expires_in']??3600;
-            $profile = staff_backend_request($prefix . '/me','GET',[],$data['idToken']);
+            $profile = staff_backend_request('/api/admin/me','GET',[],$data['idToken']);
         }
     }
     if ($profile['status'] !== 200) {
@@ -77,13 +87,25 @@ function system_endpoint(string $path): never {
     }
     $profileData = json_decode($profile['body'], true) ?: [];
     $user = $profileData['user'] ?? $profileData['admin'] ?? $profileData['seller'] ?? $profileData;
-    if(($user['role']??'')!==$role)json_response(['error'=>'Seu usuário não possui permissão para acessar este painel.'],403);
+    $role = ($user['role'] ?? '') === 'partner' ? 'client' : ($user['role'] ?? 'unknown');
+    if (!in_array($role, ['admin','seller','client'], true) || ($user['uid'] ?? '') !== ($data['localId'] ?? null)) {
+        throttle_login(true);
+        json_response(['error'=>'Seu acesso ainda precisa ser regularizado. Entre em contato com a equipe Megabox.'],403);
+    }
     $user = array_intersect_key(is_array($user) ? $user : [], array_flip(['uid', 'email', 'displayName', 'role', 'name']));
     $user['email'] ??= $data['email'] ?? $email;
     $user['uid'] ??= $data['localId'] ?? '';
+    $user['role'] = $role;
     session_regenerate_id(true);
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
-    $_SESSION['auth'] = ['role' => $role, 'user' => $user, 'id_token' => $data['idToken'], 'refresh_token' => $data['refreshToken'], 'expires_at' => time() + (int)($data['expiresIn'] ?? 3600)];
+    if ($role === 'client') {
+        // The existing client portal signs in with its browser Firebase SDK.
+        // Its own logout must not leave a PHP session causing a redirect loop.
+        unset($_SESSION['auth']);
+    } else {
+        $_SESSION['auth'] = ['role' => $role, 'user' => $user, 'id_token' => $data['idToken'], 'refresh_token' => $data['refreshToken'], 'expires_at' => time() + (int)($data['expiresIn'] ?? 3600)];
+    }
     throttle_login(false, true);
-    json_response(['ok' => true, 'redirect' => '/painel/' . ($role === 'admin' ? 'administrador' : 'vendedor') . '/']);
+    $areas = ['admin'=>'administrador','seller'=>'vendedor','client'=>'cliente'];
+    json_response(['ok' => true, 'role' => $role, 'uid' => $user['uid'], 'csrf' => $_SESSION['csrf'], 'redirect' => '/painel/' . $areas[$role] . '/']);
 }

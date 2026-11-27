@@ -1,0 +1,12 @@
+{
+  "Arquivo": "C:\\Users\\Lenovo\\Documents\\ChatGPT\\Megabox\\dist\\megabox-php-public_html.zip",
+  "ArquivosIncluidos": 1389,
+  "ArquivosRuntimeExcluidos": 0,
+  "BytesSemCompressao": 468922664,
+  "BytesZip": 432460271,
+  "Sha256": "1f072cebba120f1ad0f8c4db1157b64fcae1c7202fd3c59bda9523dbbbbee866",
+  "Estrutura": "Conteudo de public_html na raiz do ZIP, incluindo .htaccess.",
+  "ArquivosConferidosPorHash": 1389,
+  "Integridade": "Todos os arquivos conferidos contra public_html final.",
+  "VerificadoEm": "2026-11-26T16:59:22.7407486Z"
+}

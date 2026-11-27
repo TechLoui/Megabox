@@ -10,7 +10,7 @@ function h(mixed $value): string { return htmlspecialchars((string)$value, ENT_Q
 function intro_preload_markup(string $path): string {
     if(($_GET['heatmap']??null)==='1')return '';
     $path='/'.trim($path,'/');
-    if(!in_array($path,['/','/catalogo','/produtos-e-servicos','/cadastro/cliente','/login/cliente','/login/administrador','/login/vendedor','/login/recuperar'],true))return '';
+    if(!in_array($path,['/','/catalogo','/produtos-e-servicos','/cadastro/cliente','/login','/login/cliente','/login/administrador','/login/vendedor','/login/recuperar'],true))return '';
     return '<link rel="preload" as="image" type="image/gif" href="/intro/intro-mobile.gif" media="(max-width: 1024px)"><link rel="preload" as="image" type="image/gif" href="/intro/intro-desktop.gif" media="not all and (max-width: 1024px)">';
 }
 function json_response(array $value, int $status = 200): never {
@@ -108,11 +108,13 @@ function render_with_tracking(string $file, array $variables = []): never {
     $html = ob_get_clean();
     $tracking = file_get_contents(__DIR__ . '/views/tracking.php');
     $trackingBody = file_get_contents(__DIR__ . '/views/tracking-body.php');
-    if (basename($file) === 'login.php') {
+    $requestPath=rawurldecode(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/');
+    // The exported client login had this pixel; keep it on its existing URL.
+    // Other login routes retain their previous tracking behavior.
+    if (basename($file) === 'login.php' && !preg_match('~^/login/cliente(?:/index\.html)?/?$~',$requestPath)) {
         $tracking = preg_replace('~<script id="meta-pixel">.*?</script>~s', '', $tracking);
         $trackingBody = preg_replace('~<noscript><img.*?</noscript>~s', '', $trackingBody);
     }
-    $requestPath=rawurldecode(parse_url($_SERVER['REQUEST_URI']??'/',PHP_URL_PATH)?:'/');
     $html = str_replace('</head>', intro_preload_markup($requestPath) . $tracking . '</head>', $html);
     echo preg_replace('~<body([^>]*)>~', '<body$1>' . $trackingBody, $html, 1);
     exit;

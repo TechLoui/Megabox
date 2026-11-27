@@ -2,7 +2,7 @@
 
 Data: 27/11/2026. Branch: `codex/plataforma-php-integracao`.
 
-- Site PHP: pacote validado sem proposta, com 251 rotas e mesmos dados externos. Publicação/homologação na Hostinger ainda pendente.
+- Site PHP: login de administrador, vendedor e cliente unificado no modelo visual administrativo, com entrada `/login/` e aliases existentes preservados. Fotos e transição mudam após confirmação do perfil. Todas as 251 rotas anteriores e o sitemap de 238 páginas públicas permanecem. Pacote atual: `dist/megabox-php-public_html-login-unificado.zip`; seu envio/conferência na Hostinger ficam pendentes. Consulte `docs/LOGIN-UNIFICADO.md`.
 - Backend/API v2: **publicado e com produção ativada** no serviço atual Railway, em 27/11/2026. Implantação de ativação `aed1075c-7dee-4876-aeb7-b6216fd4f194`, commit `bd4eddc57928693bca263cd2d0eb8ee85f8c57d1`, branch `codex/plataforma-php-integracao`, raiz `megabox-backend`. A branch `main` foi preservada.
 - Chave de produção: autenticação e escrita habilitadas. As operações ficam limitadas às contas criadas pela mesma integração; clientes antigos não foram liberados automaticamente. Novos clientes entram sem vendedor atribuído (`seller_id=null`), para atribuição posterior pelo administrador.
 - Chave de teste: autentica a consulta de configuração, mas **as operações e a escrita continuam bloqueadas**. O usuário confirmou que não existe Firebase/Auth/Storage e portal de homologação separados. Ela não utiliza o banco de produção como alternativa.

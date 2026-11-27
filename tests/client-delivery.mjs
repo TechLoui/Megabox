@@ -3,14 +3,19 @@ import {readFile} from 'node:fs/promises';
 import {execFileSync} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
-const root=new URL('../',import.meta.url),php=fileURLToPath(new URL('.runtime/php83/php.exe',root)),router=fileURLToPath(new URL('public_html/index.php',root)).replaceAll('\\','/');
+const root=new URL('../',import.meta.url),php=process.env.PHP_BINARY||fileURLToPath(new URL('.runtime/php83/php.exe',root)),router=fileURLToPath(new URL('public_html/index.php',root)).replaceAll('\\','/');
 const sha=data=>createHash('sha256').update(data).digest('hex').slice(0,12);
 const scripts=['7233ab4cb7798741.railwayfix1.js','94d2a6712199a13d.js','87549cb0fae3c0db.js'];
 const expected=Object.fromEntries(await Promise.all(scripts.map(async name=>[name,sha(await readFile(new URL('public_html/_next/static/chunks/'+name,root)))])));
 const helperHash=sha(await readFile(new URL('public_html/assets/client-portal-support.js',root))),compatHash=sha(await readFile(new URL('public_html/assets/php-compat.js',root)));let checks=0;
 for(const route of ['/login/cliente','/painel/cliente','/cadastro/cliente']){
  // Render only local exported views. No browser, Firebase or upstream is used.
- const html=execFileSync(php,['-r',`$_SERVER['REQUEST_URI']='${route}';$_SERVER['REQUEST_METHOD']='GET';include '${router}';`],{encoding:'utf8',env:{...process.env,MEGABOX_READ_ONLY:'0'}});
+ const html=execFileSync(php,['-r',`$_SERVER['REQUEST_URI']='${route}';$_SERVER['REQUEST_METHOD']='GET';include '${router}';`],{encoding:'utf8',env:{...process.env,MEGABOX_READ_ONLY:'0',MEGABOX_STORAGE_PATH:fileURLToPath(new URL('.runtime/client-delivery-'+process.pid,root))}});
+ if(route==='/login/cliente'){
+  assert.ok(html.includes('name="role" value="auto"')&&html.includes('data-client-auth-src="/assets/client-auth.js?v='),'client route uses unified PHP login and native SDK bridge');checks++;
+  assert.ok(!html.includes('turbopack')&&html.includes('/assets/intro.js?v=1')&&html.includes('GTM-K6QFSTZ8'),'client login preserves intro/tracking without old React form');checks++;
+  continue;
+ }
  assert.ok(html.includes(`/assets/client-portal-support.js?v=${helperHash}`),route+' helper version');checks++;
  assert.ok(html.includes(`/assets/php-compat.js?v=${compatHash}`),route+' compatibility version');checks++;
  const helperPosition=html.indexOf('/assets/client-portal-support.js?v=');

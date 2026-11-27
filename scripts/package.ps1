@@ -1,4 +1,6 @@
+param([string]$ArchiveName = 'megabox-php-public_html-login-unificado.zip')
 $ErrorActionPreference = 'Stop'
+if ($ArchiveName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*\.zip$') { throw 'Nome de arquivo ZIP inválido.' }
 Set-StrictMode -Version Latest
 
 Add-Type -AssemblyName System.IO.Compression
@@ -9,7 +11,7 @@ $workspacePrefix = $workspaceRoot.TrimEnd([System.IO.Path]::DirectorySeparatorCh
 $publicRoot = [System.IO.Path]::GetFullPath((Join-Path $workspaceRoot 'public_html'))
 $publicPrefix = $publicRoot.TrimEnd([System.IO.Path]::DirectorySeparatorChar) + [System.IO.Path]::DirectorySeparatorChar
 $distRoot = [System.IO.Path]::GetFullPath((Join-Path $workspaceRoot 'dist'))
-$zipPath = [System.IO.Path]::GetFullPath((Join-Path $distRoot 'megabox-php-public_html.zip'))
+$zipPath = [System.IO.Path]::GetFullPath((Join-Path $distRoot $ArchiveName))
 
 foreach ($checkedPath in @($publicRoot, $distRoot, $zipPath)) {
     if (-not $checkedPath.StartsWith($workspacePrefix, [System.StringComparison]::OrdinalIgnoreCase)) {
@@ -114,7 +116,7 @@ $requiredFiles = @(
     '_app/views/tracking-body.php', 'assets/php-compat.js', 'assets/client-portal-support.js',
     'assets/intro.js', 'assets/intro.css',
     '_app/storage/.gitkeep', 'assets/admin.js', 'assets/admin.css',
-    'assets/access.js', 'assets/access.css', 'robots.txt', 'sitemap.xml'
+    'assets/access.js', 'assets/access.css', 'assets/client-auth.js', 'robots.txt', 'sitemap.xml'
 )
 foreach ($requiredPath in $requiredFiles) {
     if (-not $includedPaths.Contains($requiredPath)) {

@@ -112,7 +112,7 @@ export function createMockServer() {
       if ((route === '/api/clients' || route === '/api/clients/manual') && account.role === 'client') return fail('Perfil de teste sem permissão.', 403);
       if (/^\/api\/clients\/me(?:\/|$)/.test(route) && account.role !== 'client') return fail('Perfil de teste sem permissão.', 403);
       const sellerAdministration = /^\/api\/seller\/users(?:\/role)?$/.test(route);
-      if ((route.startsWith('/api/admin/') && account.role !== 'admin') || (sellerAdministration && account.role !== 'admin') || (route.startsWith('/api/seller/') && !sellerAdministration && account.role !== 'seller') || (/^\/api\/analytics\/(report|heatmap)$/.test(route) && account.role !== 'admin')) return fail('Perfil de teste sem permissão.', 403);
+      if ((route.startsWith('/api/admin/') && route !== '/api/admin/me' && account.role !== 'admin') || (sellerAdministration && account.role !== 'admin') || (route.startsWith('/api/seller/') && route !== '/api/seller/me' && !sellerAdministration && account.role !== 'seller') || (/^\/api\/analytics\/(report|heatmap)$/.test(route) && account.role !== 'admin')) return fail('Perfil de teste sem permissão.', 403);
     }
     if (route === '/api/seller/users' && req.method === 'GET') return json({ sellers: state.users.filter(item => item.role === 'seller') });
     if (route === '/api/admin/users' && req.method === 'GET') return json({ users: state.users, nextPageToken: null });

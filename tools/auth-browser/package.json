@@ -1,0 +1,10 @@
+{
+  "name": "megabox-client-auth-browser",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/client-auth.js --bundle --minify --format=iife --platform=browser --target=es2020 --outfile=../../public_html/assets/client-auth.js --legal-comments=eof"
+  },
+  "dependencies": { "firebase": "12.8.0" },
+  "devDependencies": { "esbuild": "0.25.12" }
+}

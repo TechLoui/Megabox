@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
 const root=path.resolve(import.meta.dirname,'..');
-const original=path.join(root,'original');
+const original=path.resolve(process.argv[2]||path.join(root,'original'));
 const published=path.join(root,'public_html');
 const nativeIntro=createRequire(import.meta.url)('../public_html/assets/intro.js');
 const digest=value=>createHash('sha256').update(value).digest('hex');
@@ -127,7 +127,7 @@ for(const filename of walk(original).filter(name=>name.endsWith('.html'))){
 const expectedRoutes=['/','/cadastro/cliente','/catalogo','/login/administrador','/login/cliente','/login/recuperar','/login/vendedor','/produtos-e-servicos'];
 check(JSON.stringify(introRoutes.sort())===JSON.stringify(expectedRoutes.sort()),'Oito rotas originais com intro estão identificadas.');
 const portable=path.join(root,'.runtime','php83','php.exe'),php=process.env.PHP_BINARY||(fs.existsSync(portable)?portable:'php');
-for(const [role,recovery]of [['admin',false],['seller',false],['admin',true]]){
+for(const [role,recovery]of [['auto',false],['client',false],['admin',false],['seller',false],['admin',true]]){
   const html=execFileSync(php,['-n','-r','$role=$argv[1];$recovery=$argv[2]==="1";$csrf="fixture";function h($value){return htmlspecialchars((string)$value,ENT_QUOTES,"UTF-8");}require $argv[3];',role,recovery?'1':'0',path.join(published,'_app','views','login.php')],{encoding:'utf8'});
   check((html.match(/src="\/assets\/intro\.js\?v=1"/g)||[]).length===1,'Tela PHP '+role+'/'+recovery+' carrega exatamente uma intro.');
   check(html.includes('/assets/intro.css?v=1')&&html.includes('/assets/intro.js?v=1" defer'),'CSS e script defer da intro estão ligados à tela PHP.');
@@ -136,6 +136,6 @@ check(!fs.readFileSync(path.join(published,'_app','views','dashboard.php'),'utf8
 const css=fs.readFileSync(path.join(published,'assets','intro.css'),'utf8');
 for(const style of ['position: fixed','inset: 0','z-index: 60','background: #000','width: 100%','height: 100%','object-fit: cover'])check(css.includes(style),'Estilo original preservado: '+style);
 check(!/transition|animation|prefers-reduced-motion/.test(css),'Nenhum fade/duração/redução de movimento extra é inventado.');
-const report={ok:true,checks,assets,compiledFactoriesPreserved:factories.size,originalRoutes:introRoutes,nativeLoginRoutesRestored:['/login/administrador','/login/vendedor','/login/recuperar'],timing:{durationMs:4100,fallbackMs:6000,mobileMaxWidth:1024},browserAutomationUsed:false,productionRequests:0};
+const report={ok:true,checks,assets,compiledFactoriesPreserved:factories.size,originalRoutes:introRoutes,nativeLoginRoutesRestored:['/login','/login/cliente','/login/administrador','/login/vendedor','/login/recuperar'],timing:{durationMs:4100,fallbackMs:6000,mobileMaxWidth:1024},browserAutomationUsed:false,productionRequests:0};
 fs.writeFileSync(path.join(root,'docs','VERIFICACAO_INTROS.json'),JSON.stringify(report,null,2)+'\n');
 console.log(JSON.stringify(report,null,2));

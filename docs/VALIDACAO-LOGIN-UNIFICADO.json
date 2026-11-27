@@ -1,0 +1,104 @@
+{
+  "checked_at_utc": "2026-11-27T12:10:16.77706Z",
+  "status": "passed_local_and_visual",
+  "suites": [
+    {
+      "checks": 29,
+      "name": "access"
+    },
+    {
+      "checks": 77,
+      "name": "client-auth"
+    },
+    {
+      "checks": 14,
+      "name": "client-delivery"
+    },
+    {
+      "checks": 143,
+      "name": "unified-login-http"
+    },
+    {
+      "checks": 288,
+      "name": "integration"
+    },
+    {
+      "checks": 42,
+      "name": "legacy-aliases"
+    },
+    {
+      "checks": 26,
+      "name": "compat"
+    },
+    {
+      "checks": 119,
+      "name": "intros"
+    },
+    {
+      "checks": 43,
+      "name": "client-portal"
+    },
+    {
+      "checks": 20,
+      "name": "read-only-http"
+    },
+    {
+      "checks": 52,
+      "name": "native-admin"
+    }
+  ],
+  "prior_routes_preserved": 251,
+  "canonical_private_login": "/login/",
+  "public_sitemap_urls": 238,
+  "snapshots_checked": 251,
+  "html_asset_references": 5556,
+  "css_asset_references": 274,
+  "php_lint_files": 276,
+  "php_lint_failures": 0,
+  "browser_review": {
+    "horizontal_overflow_observed": false,
+    "recovery_button_return_gap_px": 24,
+    "viewport_sizes": [
+      {
+        "width": 390,
+        "height": 844
+      },
+      {
+        "width": 1366,
+        "height": 900
+      }
+    ],
+    "real_firebase_browser_login_performed": false,
+    "client_redirect": "/painel/cliente?selectBranch=1",
+    "recovery_email_button_gap_px": 24,
+    "fixture_only": true,
+    "profile_photo_and_confirmation_observed": "admin",
+    "admin_redirect": "/painel/administrador/"
+  },
+  "browser_sdk_version": "12.8.0",
+  "browser_bundle": "public_html/assets/client-auth.js",
+  "credentials_in_package": false,
+  "production_data_writes": 0,
+  "backend_code_changed": false,
+  "hostinger_update_deployed_by_agent": false,
+  "limits": [
+    "Local fixtures and injected Firebase dependencies; no real customer password/authentication was exercised.",
+    "Hostinger runtime/cache/domain and actual recovery mail delivery require destination checks.",
+    "Pixel code presence does not verify receipt in advertising accounts."
+  ],
+  "previous_hosting_zip_sha256": "1f072cebba120f1ad0f8c4db1157b64fcae1c7202fd3c59bda9523dbbbbee866",
+  "previous_login_sources_backup_sha256": "648e3a43ddfb2f9f34d3b5da571fb668190b493a67400b2da2d34414d88bde29",
+  "total_local_checks": 853.0,
+  "package": {
+    "Arquivo": "C:\\Users\\Lenovo\\Documents\\ChatGPT\\Megabox-Plataforma\\dist\\megabox-php-public_html-login-unificado.zip",
+    "ArquivosIncluidos": 1390,
+    "ArquivosRuntimeExcluidos": 0,
+    "BytesSemCompressao": 469076402,
+    "BytesZip": 432500735,
+    "Sha256": "72b7d6e402dd1ac367c73ed06acc21bf56e2cfe856f036a577c12bedc8a288dc",
+    "Estrutura": "Conteudo de public_html na raiz do ZIP, incluindo .htaccess.",
+    "ArquivosConferidosPorHash": 1390,
+    "Integridade": "Todos os arquivos conferidos contra public_html final.",
+    "VerificadoEm": "2026-11-27T12:10:35.395092Z"
+  }
+}
