@@ -2,6 +2,8 @@
 
 As rotas `/login/`, `/login/cliente/`, `/login/vendedor/` e `/login/administrador/` usam a mesma tela PHP no modelo administrativo. Recuperação também usa esse visual. Logo oficial, fotos locais da Megabox, gradiente, teclado, mostrar/ocultar senha, feedback de erros, layout móvel e redução de movimento foram conferidos. A recuperação tem 24 px entre e-mail e botão e entre botão e retorno.
 
+Na revisão visual seguinte foram retirados os selos de acesso, o texto introdutório abaixo do título de login e o cabeçalho PORTAL MEGABOX da recuperação, conforme solicitado. O título da recuperação começa sem espaço vazio do cabeçalho anterior; os 24 px do formulário foram mantidos. A descrição e seu vínculo de acessibilidade existem somente na recuperação.
+
 O perfil é confirmado após a autenticação por senha, sem consulta pública de tipo de conta por e-mail. O papel retornado por `GET /api/admin/me` vem do token validado no backend existente, inclusive para vendedor/cliente. O campo `role` do formulário não concede nem escolhe permissões. Depois da confirmação, foto/textos mudam e há uma transição de 750 ms, dispensada quando o navegador pede redução de movimento.
 
 Administrador e vendedor mantêm sessão PHP, renovação, CSRF e seus painéis existentes. Cliente não recebe sessão PHP residual: o bundle local `client-auth.js` usa a mesma versão Firebase 12.8.0 e app `[DEFAULT]` do portal publicado. Valida novamente a senha no SDK, confere o mesmo UID e o claim client/partner, preserva a persistência nativa e só então abre o portal. Nenhum token do servidor é devolvido ao navegador para essa ponte, nem há escrita manual de senha/token no armazenamento. Um ID de filial pode ser salvo como antes.

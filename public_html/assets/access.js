@@ -23,9 +23,9 @@
   return clientAuthPromise;
  }
  const profiles={
-  admin:{path:'/painel/administrador',label:'Administração',title:'Seu painel está pronto.',description:'Organização e controle para movimentar o negócio.'},
-  seller:{path:'/painel/vendedor',label:'Área comercial',title:'Boas conexões começam aqui.',description:'Seus clientes e suas entregas, no mesmo lugar.'},
-  client:{path:'/painel/cliente',label:'Área do cliente',title:'Seu portal está pronto.',description:'Acompanhe suas entregas e encontre seus documentos.'}
+  admin:{path:'/painel/administrador',title:'Seu painel está pronto.',description:'Organização e controle para movimentar o negócio.'},
+  seller:{path:'/painel/vendedor',title:'Boas conexões começam aqui.',description:'Seus clientes e suas entregas, no mesmo lugar.'},
+  client:{path:'/painel/cliente',title:'Seu portal está pronto.',description:'Acompanhe suas entregas e encontre seus documentos.'}
  };
  form.addEventListener('submit',async event=>{
   event.preventDefault();if(busy||navigating||button.dataset.previewDisabled)return;
@@ -52,7 +52,7 @@
      if(target.origin!==window.location.origin||target.pathname.replace(/\/$/,'')!==profile.path||(target.search&&target.search!=='?selectBranch=1')||target.hash)throw Error('Não foi possível abrir o portal. Tente novamente.');
     }
     document.body.dataset.profile=data.role;
-    for(const [selector,text]of [['#access-profile-label',profile.label],['#access-title',profile.title],['#access-description',profile.description]]){const element=document.querySelector(selector);if(element)element.textContent=text;}
+    for(const [selector,text]of [['#access-title',profile.title],['#access-description',profile.description]]){const element=document.querySelector(selector);if(element)element.textContent=text;}
     const password=document.querySelector('#password');if(password)password.value='';
     buttonLabel.textContent='Acesso confirmado';status('Tudo pronto. Abrindo seu painel…',true);
     if(!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)await new Promise(resolve=>window.setTimeout(resolve,750));

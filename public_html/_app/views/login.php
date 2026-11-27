@@ -38,14 +38,13 @@ $assetVersion = static function (string $name): string {
    <div class="brand-signature" aria-hidden="true"><span></span> Soluções que seguem com você.</div>
   </section>
   <section class="access-card<?= $recovery ? ' access-card-recovery' : '' ?>" aria-labelledby="access-title">
-   <div class="access-card-heading">
+   <?php if (!$recovery): ?><div class="access-card-heading">
     <span class="eyebrow">PORTAL MEGABOX</span>
-    <span class="access-profile" id="access-profile-label" aria-live="polite"><?= $recovery ? 'Recuperação de acesso' : 'Acesso único' ?></span>
-   </div>
+   </div><?php endif; ?>
    <h1 id="access-title"><?= $recovery ? 'Recuperar senha' : 'Acesse sua conta' ?></h1>
-   <p id="access-description"><?= $recovery ? 'Informe o e-mail da sua conta para receber as instruções.' : 'Entre com seu e-mail e senha. Seu painel estará pronto para você.' ?></p>
+   <?php if ($recovery): ?><p id="access-description">Informe o e-mail da sua conta para receber as instruções.</p><?php endif; ?>
    <?php if ($previewRecovery): ?><p class="preview-notice" role="status">A recuperação de senha está desativada nesta prévia. Nenhum e-mail será enviado.</p><?php endif; ?>
-   <form id="access-form" method="post" action="<?= h($endpoint) ?>" data-endpoint="<?= h($endpoint) ?>" data-client-auth-src="/assets/client-auth.js?v=<?= h($assetVersion('client-auth.js')) ?>" aria-describedby="access-description">
+   <form id="access-form" method="post" action="<?= h($endpoint) ?>" data-endpoint="<?= h($endpoint) ?>" data-client-auth-src="/assets/client-auth.js?v=<?= h($assetVersion('client-auth.js')) ?>"<?= $recovery ? ' aria-describedby="access-description"' : '' ?>>
     <input type="hidden" name="csrf" value="<?= h($csrf) ?>"><input type="hidden" name="role" value="auto">
     <label for="email">E-mail</label>
     <input id="email" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" required placeholder="seu@email.com">
