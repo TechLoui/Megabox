@@ -87,3 +87,85 @@ html[data-megabox-panel="client"] .mesh-bg > [class~="fixed"][class~="inset-0"] 
 @media(prefers-reduced-motion:reduce){
  html[data-megabox-panel="client"] .mesh-bg *,html[data-megabox-panel="client"] .mesh-bg *::before,html[data-megabox-panel="client"] .mesh-bg *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
 }
+
+/* Floating workspace based on the reviewed Fernly layout.
+   The original React hierarchy and every functional control remain in place. */
+html[data-megabox-panel="client"]{--cp-bg:#f2f4f7;--cp-line:#e7e9ef;--cp-muted:#7a7d8c;--cp-ink:#282738;--cp-shadow:0 3px 16px #25304d03}
+html[data-megabox-panel="client"] body{font-size:14px;background:var(--cp-bg)}
+html[data-megabox-panel="client"] .mesh-bg{background:var(--cp-bg)}
+html[data-megabox-panel="client"] .mesh-bg h1{font-size:29px;letter-spacing:-.045em;font-weight:700;line-height:1.25}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{background:transparent;border:0;box-shadow:none;border-radius:0;padding:0 0 3px}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child > div:first-child > p:first-child{color:var(--cp-muted);font-size:11px;letter-spacing:0;text-transform:none;font-weight:500;margin-bottom:4px}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child > div:first-child > p:last-child{font-size:12px;margin-top:5px;color:var(--cp-muted)}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div + div{margin-top:22px}
+html[data-megabox-panel="client"] .mesh-bg > main > section [class~="rounded-3xl"][class~="border"]{border-color:#e9ebf0;border-radius:22px;background:#fff;box-shadow:none}
+html[data-megabox-panel="client"] .mesh-bg > main > section [class~="rounded-3xl"] h2{font-size:14px;letter-spacing:-.02em;color:#333043;font-weight:700}
+html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"]{gap:16px}
+html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"] > [class~="border-2"]{min-width:0;min-height:125px;padding:20px;border-radius:20px;border-color:#e7e9ef!important;background:#fff;box-shadow:none}
+html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"] > [class~="border-2"] > p:first-child{font-size:11px;font-weight:500;line-height:1.55;letter-spacing:0;color:#7b7d8d;text-transform:none}
+html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"] > [class~="border-2"] > p + p{font-size:31px;font-weight:650;line-height:1.2;letter-spacing:-.045em;color:#2f293d;margin-top:14px}
+html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"] > [class~="border-2"]:first-child{background:linear-gradient(115deg,#730790,#8c24a4);border-color:transparent!important;box-shadow:0 7px 20px #73079012}
+html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"] > [class~="border-2"]:first-child > p:first-child{color:#ffffffd9}
+html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"] > [class~="border-2"]:first-child > p + p{color:#fff}
+html[data-megabox-panel="client"] .mesh-bg > main > section [class~="grid"][class~="lg:grid-cols-[1.1fr_0.9fr]"]{gap:18px;align-items:start}
+html[data-megabox-panel="client"] .mesh-bg > main > section [class~="rounded-2xl"][class~="border-2"]{border-radius:15px;border-color:#ece8f0!important;box-shadow:none}
+html[data-megabox-panel="client"] .mesh-bg > main > section form[class~="rounded-3xl"]{border-radius:22px}
+@media(min-width:768px){
+ html[data-megabox-panel="client"] .mesh-bg{--cp-sidebar-width:232px;--cp-shell-gap:16px;padding:12px;min-height:100svh}
+ html[data-megabox-panel="client"] .mesh-bg > header{position:relative;width:calc(100% - var(--cp-sidebar-width) - var(--cp-shell-gap));max-width:none;min-height:76px;padding:14px 24px;margin:0 0 12px auto;background:#fff;border:1px solid #e8ebf0;border-radius:24px;box-shadow:none;gap:18px}
+ html[data-megabox-panel="client"] .mesh-bg > header > a{gap:0;max-width:45%}
+ html[data-megabox-panel="client"] .mesh-bg > header > a img[alt="Grupo Megabox"]{position:fixed;left:34px;top:28px;z-index:31;width:150px;height:62px;object-fit:contain;content:url('/imagens_megabox/logo_megabox.png')}
+ html[data-megabox-panel="client"] .mesh-bg > header > a p:first-child{font-size:12px;font-weight:650;color:#40394c}
+ html[data-megabox-panel="client"] .mesh-bg > header > a p + p{font-size:10px;line-height:1.5;color:#8b8997}
+ html[data-megabox-panel="client"] .mesh-bg > header > div{min-width:0;max-width:55%;gap:8px}
+ html[data-megabox-panel="client"] .mesh-bg > header > div > button{max-width:100%;font-size:11px;letter-spacing:0}
+ html[data-megabox-panel="client"] .mesh-bg > main{grid-template-columns:var(--cp-sidebar-width) minmax(0,1fr);gap:var(--cp-shell-gap);width:100%;max-width:none;padding:0;margin:0;min-height:calc(100svh - 112px)}
+ html[data-megabox-panel="client"] .mesh-bg > main > aside{position:fixed;left:12px;top:12px;bottom:12px;z-index:30;width:var(--cp-sidebar-width);height:calc(100svh - 24px);overflow-y:auto;border:1px solid #e8ebf0;border-radius:24px;background:#fff;box-shadow:none;scrollbar-width:thin;scrollbar-color:#e1d8e8 transparent}
+ html[data-megabox-panel="client"] .mesh-bg > main > aside > div{min-height:100%;padding:110px 14px 24px;border:0;border-radius:0;background:transparent;box-shadow:none}
+ html[data-megabox-panel="client"] .mesh-bg > main > aside > div > div:first-child{padding:0 7px;gap:4px}
+ html[data-megabox-panel="client"] .mesh-bg > main > aside > div > div:first-child > p{color:#a4a1b1;font-size:9px;letter-spacing:.1em;text-transform:uppercase;font-weight:600}
+ html[data-megabox-panel="client"] .mesh-bg > main > aside nav{margin-top:14px;gap:8px}
+ html[data-megabox-panel="client"] .mesh-bg > main > aside nav button{min-height:50px;padding-top:11px;padding-bottom:11px;font-size:12px;letter-spacing:0}
+ html[data-megabox-panel="client"] .mesh-bg > main > section{grid-column:2;min-height:calc(100svh - 112px);padding:25px;border:1px solid #e9ecf1;border-radius:28px;background:#f8f9fb}
+ html[data-megabox-panel="client"] .mesh-bg > main[class~="md:grid-cols-[96px_1fr]"]{grid-template-columns:82px minmax(0,1fr)}
+ html[data-megabox-panel="client"] .mesh-bg > main[class~="md:grid-cols-[96px_1fr]"] > aside{width:82px}
+ html[data-megabox-panel="client"] .mesh-bg > main[class~="md:grid-cols-[96px_1fr]"] > aside > div{padding:89px 8px 22px}
+ html[data-megabox-panel="client"] .mesh-bg > main[class~="md:grid-cols-[96px_1fr]"] > aside > div > div:first-child{justify-content:center;padding:0}
+ html[data-megabox-panel="client"] .mesh-bg > main[class~="md:grid-cols-[96px_1fr]"] > aside nav button{padding-left:8px;padding-right:8px}
+ @supports selector(:has(*)){
+  html[data-megabox-panel="client"] .mesh-bg:has(> main[class~="md:grid-cols-[96px_1fr]"]){--cp-sidebar-width:82px}
+  html[data-megabox-panel="client"] .mesh-bg:has(> main[class~="md:grid-cols-[96px_1fr]"]) > header > a img[alt="Grupo Megabox"]{left:30px;top:27px;width:46px;height:46px;content:url('/imagens_megabox/logo%20minimalista.png')}
+ }
+}
+@media(min-width:768px) and (max-width:1100px){
+ html[data-megabox-panel="client"] .mesh-bg{--cp-sidebar-width:210px;--cp-shell-gap:14px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section{padding:21px}
+ html[data-megabox-panel="client"] .mesh-bg > header{padding-left:21px;padding-right:21px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{gap:17px}
+ html[data-megabox-panel="client"] .mesh-bg h1{font-size:27px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"]{gap:12px}
+}
+@media(min-width:1600px){
+ html[data-megabox-panel="client"] .mesh-bg > main > section{padding:29px 30px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{padding:0 0 5px}
+}
+@media(max-width:767px){
+ html[data-megabox-panel="client"] .mesh-bg{padding:0}
+ html[data-megabox-panel="client"] .mesh-bg > main{padding:17px 14px 112px;gap:0;max-width:100%}
+ html[data-megabox-panel="client"] .mesh-bg > main > section{min-width:0;border:0;border-radius:0;padding:0;background:transparent}
+ html[data-megabox-panel="client"] .mesh-bg > main > section::before{width:130px;height:54px;margin:0 auto 16px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{padding:19px;border:1px solid #e8ebf0;border-radius:22px;background:#fff;gap:17px;box-shadow:none}
+ html[data-megabox-panel="client"] .mesh-bg h1{font-size:27px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div + div{margin-top:19px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"] > [class~="border-2"]{min-height:120px;padding:18px 16px;border-radius:20px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"] > [class~="border-2"] > p + p{font-size:29px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section [class~="rounded-3xl"][class~="p-6"]{padding:19px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section [class~="grid"][class~="lg:grid-cols-[1.1fr_0.9fr]"]{gap:17px}
+}
+@media(max-width:380px){
+ html[data-megabox-panel="client"] .mesh-bg > main{padding-left:12px;padding-right:12px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{padding:17px}
+ html[data-megabox-panel="client"] .mesh-bg h1{font-size:25px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"] > [class~="border-2"]{padding:16px 14px}
+}

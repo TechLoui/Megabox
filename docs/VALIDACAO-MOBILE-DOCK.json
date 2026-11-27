@@ -1,0 +1,58 @@
+{
+  "checked_on": "2026-11-27",
+  "timezone": "America/Sao_Paulo",
+  "status": "passed_local_and_visual",
+  "scope": "Floating horizontal mobile navigation for administrator, seller and client; generated transparent navigation assets",
+  "suites": [
+    {"file": "tests/admin-dom.mjs", "checks": 111, "result": "PASS"},
+    {"file": "tests/client-mobile-nav.mjs", "groups": 12, "result": "PASS"},
+    {"file": "tests/client-delivery.mjs", "checks": 19, "result": "PASS"},
+    {"file": "tests/client-portal.mjs", "checks": 43, "result": "PASS"},
+    {"file": "tests/integration.mjs", "http_checks": 288, "result": "PASS"},
+    {"file": "tests/public-audit.mjs", "routes": 251, "snapshots": 251, "html_references": 5556, "css_references": 288, "failures": 0, "result": "PASS"},
+    {"type": "syntax", "files": ["public_html/_app/views/dashboard.php", "public_html/index.php", "public_html/assets/admin.js", "public_html/assets/client-mobile-nav.js"], "result": "PASS"}
+  ],
+  "browser_review": {
+    "tool": "CUA in-app browser, loopback preview",
+    "administrator": {
+      "mobile_viewports": [[390,844],[320,568]],
+      "desktop_viewport": [1440,1000],
+      "dock_items": 5,
+      "all_areas_in_more": 7,
+      "checked": ["active state including secondary areas", "generated images loaded", "More dialog, focus and Escape", "main content inert while More is open", "internal sheet scrolling on small screens", "light and dark themes", "native form dialog hides dock", "closing dialog restores dock", "desktop resize closes More and restores content", "search image placement", "no horizontal page overflow"]
+    },
+    "seller": {
+      "viewport": [390,844],
+      "dock_items": 4,
+      "all_areas_in_more": 3,
+      "checked": ["only permitted menu areas", "Escape and focus return", "all generated images loaded", "no horizontal page overflow", "normal path without console errors"]
+    },
+    "client": {
+      "mobile_viewport": [390,844],
+      "desktop_viewport": [1440,1000],
+      "dock_items": 4,
+      "checked": ["original navigation handlers receive clicks", "active state follows original selected control", "More options opens original branch/account drawer", "overlay hides dock", "desktop sidebar and original drawer use generated images", "no horizontal mobile page overflow"]
+    }
+  },
+  "subsequent_layout_review": "docs/VALIDACAO-PAINEIS-FERNLY.json",
+  "assets": {
+    "tool": "built-in image_gen",
+    "icons": 16,
+    "dimensions": [256,256],
+    "total_bytes": 172398,
+    "alpha_verified": true,
+    "background_tiles": false,
+    "manifest": "docs/ICONES-PAINEIS-ASSETS.json",
+    "prompts": "docs/ICONES-PAINEIS-PROMPTS.md"
+  },
+  "boundaries": {
+    "staff_preview": "Real PHP view and JavaScript with local fake API",
+    "client_preview": "Reconstructed published DOM/classes and original-control simulation; not live React/Firebase end-to-end",
+    "client_navigation": "Progressive enhancement; original controls remain authoritative; fallback restores existing navigation",
+    "production_data_writes": 0,
+    "production_auth_or_permission_changes": 0,
+    "emails_sent": 0,
+    "deployments": 0,
+    "destination_hosting_review": "Still required after upload"
+  }
+}

@@ -1,12 +1,12 @@
 {
   "Arquivo": "C:\\Users\\Lenovo\\Documents\\ChatGPT\\Megabox-Plataforma\\dist\\megabox-php-public_html-paineis.zip",
-  "ArquivosIncluidos": 1395,
+  "ArquivosIncluidos": 1414,
   "ArquivosRuntimeExcluidos": 0,
-  "BytesSemCompressao": 469256052,
-  "BytesZip": 432604688,
-  "Sha256": "b646f1dc294decfbf9563a6c62224a58d1fe5090e040912aba192fb8abb875b3",
+  "BytesSemCompressao": 469494688,
+  "BytesZip": 432793214,
+  "Sha256": "b5dd7ac77a842cf23d00653ee8bf01f7b0b6e065eabc2a3e237204e29994f720",
   "Estrutura": "Conteudo de public_html na raiz do ZIP, incluindo .htaccess.",
-  "ArquivosConferidosPorHash": 1395,
+  "ArquivosConferidosPorHash": 1414,
   "Integridade": "Todos os arquivos conferidos contra public_html final.",
-  "VerificadoEm": "2026-11-27T13:25:48.3024583Z"
+  "VerificadoEm": "2026-11-27T14:02:03.3149177Z"
 }

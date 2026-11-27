@@ -85,7 +85,14 @@ if ($route) {
         if(is_file($clientStyle)){
             $clientStyleVersion=substr(hash_file('sha256',$clientStyle),0,12);
             $html=preg_replace('~<html([^>]*)>~i','<html$1 data-megabox-panel="client">',$html,1);
-            $html=str_replace('</head>','<link rel="stylesheet" href="/assets/client-polish.css?v='.$clientStyleVersion.'"></head>',$html);
+            $clientAssets='<link rel="stylesheet" href="/assets/client-polish.css?v='.$clientStyleVersion.'">';
+            $clientMobileStyle=__DIR__.'/assets/client-mobile.css';
+            $clientMobileScript=__DIR__.'/assets/client-mobile-nav.js';
+            if(is_file($clientMobileStyle) && is_file($clientMobileScript)){
+                $clientAssets.='<link rel="stylesheet" href="/assets/client-mobile.css?v='.substr(hash_file('sha256',$clientMobileStyle),0,12).'">';
+                $clientAssets.='<script src="/assets/client-mobile-nav.js?v='.substr(hash_file('sha256',$clientMobileScript),0,12).'" defer></script>';
+            }
+            $html=str_replace('</head>',$clientAssets.'</head>',$html);
         }
     }
     if(preg_match('~^/(?:login|painel|cadastro)(?:/|$)~',$path))header('Cache-Control: no-store');

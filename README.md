@@ -12,11 +12,11 @@ Branch de entrega: `codex/plataforma-php-integracao`. O site foi recuperado do p
 | `legado/github-antigo/` | Frontend e materiais antigos do GitHub preservados | Referência histórica; não publicar |
 | `dist/` | ZIP local de hospedagem, ignorado pelo Git | Extrair somente seu conteúdo na raiz web |
 
-O `public_html` parte do pacote validado de 1.389 arquivos e agora inclui o login unificado, seu bundle Firebase local, o fundo animado e a revisão visual dos painéis (1.395 arquivos). Os pacotes anteriores foram preservados. O ZIP atual é `dist/megabox-php-public_html-paineis.zip`, com integridade registrada em `docs/PACOTE.json`. As contas e os dados continuam no Firebase existente. O modo padrão do site é `proxy`, usando a mesma API Railway; a API PHP nativa é uma opção separada.
+O `public_html` parte do pacote validado de 1.389 arquivos e agora inclui o login unificado, seu bundle Firebase local, o fundo animado, a revisão visual dos painéis e a navegação móvel com ícones próprios (1.414 arquivos). Os pacotes anteriores foram preservados. O ZIP atual é `dist/megabox-php-public_html-paineis.zip`, com integridade registrada em `docs/PACOTE.json`. As contas e os dados continuam no Firebase existente. O modo padrão do site é `proxy`, usando a mesma API Railway; a API PHP nativa é uma opção separada.
 
 Leia [SUBIR-NA-HOSTINGER.md](docs/SUBIR-NA-HOSTINGER.md) para os caminhos e os cuidados de publicação; [STATUS-DA-ENTREGA.md](STATUS-DA-ENTREGA.md) descreve o estado efetivamente observado da implantação. O resultado local não substitui a conferência no servidor Hostinger.
 
-Painéis: administrador e vendedor recebem uma Visão geral com indicadores, gráficos por período, prioridades, envios recentes e busca sobre seus dados autorizados. O cliente mantém Resumo, Envios, Filiais e Perfil com uma camada visual isolada. Veja [PAINEIS-REDESIGN.md](docs/PAINEIS-REDESIGN.md) para o escopo, testes e limites da prévia.
+Painéis: administrador e vendedor recebem uma Visão geral com indicadores, gráficos por período, prioridades, envios recentes e busca sobre seus dados autorizados. O cliente mantém Resumo, Envios, Filiais e Perfil com uma camada visual isolada. No celular, os três perfis usam navegação horizontal flutuante no rodapé, com destaque da área ativa e ícones gerados transparentes. Veja [PAINEIS-REDESIGN.md](docs/PAINEIS-REDESIGN.md) para o escopo, testes e limites da prévia.
 
 Os backups anteriores e a proposta Diretor permanecem em pastas separadas no computador. Os backups de código não equivalem a um backup do banco de produção. Consulte [BACKUPS-PRESERVADOS.md](docs/BACKUPS-PRESERVADOS.md). Não versionar credenciais, chaves, sessões ou arquivos de clientes.
 

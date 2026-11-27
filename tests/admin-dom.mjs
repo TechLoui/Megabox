@@ -11,7 +11,7 @@ const root=path.resolve(import.meta.dirname,'..');
 const {Window}=await import(pathToFileURL(path.join(root,'.runtime/test-dom/node_modules/happy-dom/lib/index.js')).href);
 const script=fs.readFileSync(path.join(root,'public_html/assets/admin.js'),'utf8');
 const dashboardScript=fs.readFileSync(path.join(root,'public_html/assets/admin-dashboard.js'),'utf8');
-const css=fs.readFileSync(path.join(root,'public_html/assets/admin.css'),'utf8');
+const css=['admin.css','admin-polish.css','panel-mobile.css'].map(name=>fs.readFileSync(path.join(root,'public_html/assets',name),'utf8')).join('\n');
 const php=process.env.PHP_BINARY || path.join(root,'.runtime/php83/php.exe');
 const windows=[];let checks=0;
 const check=(condition,message)=>{checks++;assert.ok(condition,message);};
@@ -65,6 +65,9 @@ async function setup({role='admin',readOnly=false,width=1280,initialTab='shipmen
   window.document.write(renderHTML(role,readOnly));
   const style=window.document.createElement('style');style.textContent=css;window.document.head.appendChild(style);
   window.eval(dashboardScript);window.eval(script);
+  // Happy DOM initializes media-listener state as false, even on a matching
+  // viewport. Prime its observer before testing a true-to-false resize.
+  window.dispatchEvent(new window.Event('resize'));
   if(!defer)await settle(window);
   return {window,requests,records,opened,release};
 }
@@ -78,6 +81,7 @@ try {
 
   const {window,requests,records,opened}=await setup();
   check(window.document.querySelectorAll('[data-tab]').length===7,'Administrator has every original management tab and the overview');
+  check(window.document.querySelectorAll('.navigation .panel-custom-icon').length===7&&!window.document.querySelector('.sidebar svg,.topbar svg'),'Sidebar and header use transparent custom icon images');
   check(window.document.querySelector('#content').textContent.includes('Unidade de teste'),'Shipment points to the correct branch');
   check(window.document.querySelector('.table-scroll')?.tabIndex===0,'Wide tables can receive keyboard focus for horizontal navigation');
   click(window,'#theme-toggle');check(window.document.documentElement.dataset.theme==='dark'&&window.document.querySelector('#theme-toggle').getAttribute('aria-pressed')==='true','Theme control communicates its active state');click(window,'#theme-toggle');
@@ -164,14 +168,69 @@ try {
 
   const mobile=await setup({role:'seller',width:390});
   check(mobile.window.document.querySelectorAll('[data-tab]').length===3,'Seller navigation is limited to overview, shipments and clients');
+  check(mobile.window.document.querySelectorAll('.mobile-dock .dock-item').length===4&&mobile.window.document.querySelectorAll('[data-mobile-tab]').length===3,'Seller dock has four items and More preserves the three authorized areas');
+  check(!mobile.window.document.querySelector('[data-mobile-tab="users"],[data-mobile-tab="catalog"],[data-mobile-tab="reports"],[data-mobile-tab="heatmap"]'),'Seller More never exposes administrative areas');
   check(!mobile.requests.some(request=>request.path.startsWith('/api/admin/')),'Seller bootstrapping never requests administrator endpoints');
   check(mobile.window.document.querySelector('#sidebar').inert===true,'Closed mobile sidebar is removed from keyboard navigation');
-  click(mobile.window,'#mobile-menu');
-  check(mobile.window.document.querySelector('#mobile-menu').getAttribute('aria-expanded')==='true','Mobile menu exposes expanded state');
+  check(mobile.window.document.querySelector('#mobile-menu').hidden&&mobile.window.document.querySelector('#mobile-menu').disabled,'The former mobile hamburger is hidden and disabled');
+  click(mobile.window,'#dock-more');
+  check(mobile.window.document.querySelector('#dock-more').getAttribute('aria-expanded')==='true'&&!mobile.window.document.querySelector('#mobile-more').hidden,'More exposes its expanded state and visible dialog');
   check(mobile.window.document.querySelector('.main-shell').inert===true,'Open mobile menu prevents background focus');
+  check(mobile.window.document.querySelector('.skip-link').inert===true&&mobile.window.document.body.classList.contains('more-open'),'More also removes the skip link from focus and locks background scrolling');
+  const more=mobile.window.document.querySelector('#mobile-more');
+  check(more.contains(mobile.window.document.activeElement),'Opening More focuses a control inside the sheet');
+  const moreControls=[...more.querySelectorAll('button:not([disabled])')],firstMore=moreControls[0],lastMore=moreControls.at(-1);
+  lastMore.focus();lastMore.dispatchEvent(new mobile.window.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true}));
+  check(mobile.window.document.activeElement===firstMore,'Tab on the last More control wraps focus to the first control');
+  firstMore.dispatchEvent(new mobile.window.KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true}));
+  check(mobile.window.document.activeElement===lastMore,'Shift+Tab on the first More control wraps focus to the last control');
+  lastMore.dispatchEvent(new mobile.window.KeyboardEvent('keydown',{key:'/',bubbles:true,cancelable:true}));
+  check(more.contains(mobile.window.document.activeElement),'The global search shortcut cannot move focus behind More');
   mobile.window.document.dispatchEvent(new mobile.window.KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
-  check(mobile.window.document.querySelector('#mobile-menu').getAttribute('aria-expanded')==='false','Escape closes mobile navigation');
-  check(mobile.window.document.activeElement.id==='mobile-menu','Closing mobile navigation returns focus to its trigger');
+  check(mobile.window.document.querySelector('#dock-more').getAttribute('aria-expanded')==='false'&&more.hidden,'Escape closes More and collapses its trigger');
+  check(mobile.window.document.activeElement.id==='dock-more'&&!mobile.window.document.querySelector('.main-shell').inert,'Closing More restores focus to its trigger and releases the workspace');
+  click(mobile.window,'#dock-more');click(mobile.window,'#mobile-more-backdrop');
+  check(more.hidden&&mobile.window.document.activeElement.id==='dock-more','Tapping the backdrop closes More and restores the trigger');
+  click(mobile.window,'#dock-more');click(mobile.window,'[data-mobile-tab="clients"]');
+  check(more.hidden&&mobile.window.document.querySelector('[data-dock-tab="clients"]').getAttribute('aria-current')==='page','More navigation opens the original client area and updates the dock');
+  check(!mobile.window.document.querySelector('.main-shell').inert&&mobile.window.document.activeElement.id==='page-title','Selecting a page releases the sheet and focuses the new heading');
+
+  const mobileAdmin=await setup({width:390});
+  check(mobileAdmin.window.document.querySelectorAll('.mobile-dock .dock-item').length===5&&mobileAdmin.window.document.querySelectorAll('[data-mobile-tab]').length===7,'Administrator has five dock items and all seven areas in More');
+  for(const tab of ['overview','shipments','clients','users','catalog','reports','heatmap']){
+    click(mobileAdmin.window,'#dock-more');click(mobileAdmin.window,`[data-mobile-tab="${tab}"]`);await settle(mobileAdmin.window);
+    check(mobileAdmin.window.document.querySelector('#page-title').textContent.length>0&&mobileAdmin.window.document.querySelector('[data-mobile-tab="'+tab+'"]').getAttribute('aria-current')==='page','More preserves access to the administrator area '+tab);
+  }
+  const moreTrigger=mobileAdmin.window.document.querySelector('#dock-more');
+  check(moreTrigger.classList.contains('is-active')&&moreTrigger.textContent.includes('Mais')&&moreTrigger.textContent.includes('Mapa de calor')&&moreTrigger.querySelector('img').getAttribute('src').includes('/heatmap.webp'),'More indicates a secondary active area while retaining its discovery label');
+  click(mobileAdmin.window,'[data-dock-tab="shipments"]');
+  check(!moreTrigger.classList.contains('is-active')&&moreTrigger.querySelector('img').getAttribute('src').includes('/more.webp'),'Selecting a primary dock item clears the secondary active state');
+  click(mobileAdmin.window,'[data-action="shipment-detail"]');
+  check(mobileAdmin.window.document.body.classList.contains('panel-dialog-open')&&mobileAdmin.window.document.querySelector('#app-dialog').open,'Native form/detail dialogs set the dock visibility guard');
+  mobileAdmin.window.document.querySelector('#app-dialog').dispatchEvent(new mobileAdmin.window.Event('cancel',{cancelable:true}));
+  check(!mobileAdmin.window.document.body.classList.contains('panel-dialog-open')&&!mobileAdmin.window.document.querySelector('#app-dialog').open,'Native Escape cancellation releases the dock visibility guard');
+  click(mobileAdmin.window,'#dock-more');
+  mobileAdmin.window.happyDOM.setWindowSize({width:1280,height:900});await settle(mobileAdmin.window);
+  check(mobileAdmin.window.document.querySelector('#mobile-more').hidden&&!mobileAdmin.window.document.querySelector('.main-shell').inert&&!mobileAdmin.window.document.querySelector('#sidebar').inert,'Changing to desktop closes More and releases desktop navigation');
+  mobileAdmin.window.happyDOM.setWindowSize({width:390,height:900});await settle(mobileAdmin.window);
+  click(mobileAdmin.window,'#dock-more');click(mobileAdmin.window,'[data-dock-utility="theme"]');
+  check(mobileAdmin.window.document.documentElement.dataset.theme==='dark'&&mobileAdmin.window.document.querySelector('#mobile-more').hidden,'More theme utility delegates the existing toggle and closes the sheet');
+  click(mobileAdmin.window,'#dock-more');
+  check(mobileAdmin.window.document.querySelector('[data-dock-utility="theme"]').getAttribute('aria-pressed')==='true'&&mobileAdmin.window.document.querySelector('[data-dock-utility="theme"]').textContent.includes('claro'),'More theme state stays synchronized with the existing control');
+  const beforeRefresh=mobileAdmin.requests.filter(request=>request.path==='/api/admin/shipments').length;
+  click(mobileAdmin.window,'[data-dock-utility="refresh"]');click(mobileAdmin.window,'[data-dock-utility="refresh"]');await settle(mobileAdmin.window);
+  check(mobileAdmin.requests.filter(request=>request.path==='/api/admin/shipments').length===beforeRefresh+1,'Repeated refresh taps delegate one existing read cycle instead of duplicating requests');
+  let siteClicks=0;mobileAdmin.window.document.querySelector('.site-link').addEventListener('click',event=>{event.preventDefault();siteClicks++;});
+  click(mobileAdmin.window,'#dock-more');click(mobileAdmin.window,'[data-dock-utility="site"]');
+  check(siteClicks===1&&mobileAdmin.window.document.querySelector('#mobile-more').hidden,'More site utility reuses the existing authorized link');
+
+  const mobilePreview=await setup({role:'seller',readOnly:true,width:390,failPath:'/_system/logout',failStatus:503});
+  click(mobilePreview.window,'#dock-more');click(mobilePreview.window,'[data-dock-utility="refresh"]');await settle(mobilePreview.window);
+  check(!mobilePreview.requests.some(request=>request.method!=='GET'),'Read-only More refresh only performs existing reads');
+  click(mobilePreview.window,'#dock-more');click(mobilePreview.window,'[data-dock-utility="logout"]');click(mobilePreview.window,'[data-dock-utility="logout"]');await settle(mobilePreview.window);
+  const logoutRequests=mobilePreview.requests.filter(request=>request.path==='/_system/logout');
+  check(logoutRequests.length===1&&logoutRequests[0].method==='POST'&&logoutRequests[0].body.csrf==='fixture-csrf','More logout delegates one original CSRF-protected session request even in read-only mode');
+  check(!mobilePreview.window.document.querySelector('#logout').disabled&&!mobilePreview.window.document.querySelector('[data-dock-utility="logout"]').disabled,'A failed logout restores both original and More controls for retry');
 
   const empty=await setup({emptyCollections:['clients','shipments','shipment-statuses']});
   check(empty.window.document.querySelector('#content').textContent.includes('Nenhum envio encontrado'),'A successful empty query has an explicit empty state');

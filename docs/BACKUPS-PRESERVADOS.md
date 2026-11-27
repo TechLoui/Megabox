@@ -14,6 +14,8 @@ Foram mantidos os arquivos anteriores, sem sobrescrever seus bytes. São backups
 | Fontes de acesso antes do fundo GlassFold | `../Megabox-Backups/20261127-glass-acesso/fontes-acesso-anterior.zip` | `3dbf49b09d4e37e1aae021f6937b23b5b338f50ae40be98ae4fc1b25afb598d1` |
 | Fontes antes da revisão visual dos painéis | `../Megabox-Backups/20261127-paineis-elegantes/fontes-paineis-anteriores.zip` | `625826021356586c49e96adc7a9fdbac9712a8f29724ab3981f9bfaa931bae63` |
 | Pacote com login unificado antes dos novos painéis | `../Megabox-Backups/20261127-paineis-elegantes/pacote-anterior.zip` | `51621f134ccb619c22c11356b95faf0f43975cde3747be2d8f7b159727b75e91` |
+| Fontes dos painéis antes da barra móvel | `../Megabox-Backups/20261127-mobile-dock/fontes-paineis-antes-dock.zip` | `1550ed4975d93e829d95589ec916fae0a7b1ba1d7db6611fa179e0987df930ed` |
+| Pacote dos painéis antes da barra móvel | `../Megabox-Backups/20261127-mobile-dock/pacote-antes-dock.zip` | `b646f1dc294decfbf9563a6c62224a58d1fe5090e040912aba192fb8abb875b3` |
 
 O ZIP publicado recebido do usuário e a pasta `Megabox/original` permanecem como referência. A pasta `Megabox` e a proposta `Megabox-Proposta-Diretor` não foram movidas para esta entrega. O frontend antigo do GitHub está preservado em `legado/github-antigo`, além do histórico Git da branch `main`.
 

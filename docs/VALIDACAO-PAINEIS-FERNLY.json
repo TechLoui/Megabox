@@ -1,0 +1,56 @@
+{
+  "checked_on": "2026-11-27",
+  "timezone": "America/Sao_Paulo",
+  "status": "passed_local_and_visual",
+  "reference": {
+    "url": "https://demo.codeandchill.store/fernly/",
+    "directly_viewed": true,
+    "desktop_and_mobile": true,
+    "pages": ["Dashboard", "Tasks"],
+    "implementation": "Megabox PHP and native JavaScript staff panels; scoped CSS for the existing client application"
+  },
+  "layout": [
+    "Floating rounded desktop sidebar and header",
+    "Official logo and transparent generated Megabox icons",
+    "Light workspace with modular white cards and violet accents",
+    "Four staff KPIs before compact greeting and analytics",
+    "Client status indicators and existing summary, shipment, branch and profile areas",
+    "Two-column mobile KPIs and floating bottom navigation",
+    "Existing functional controls and authorized data sources preserved"
+  ],
+  "browser_review": {
+    "tool": "CUA in-app browser",
+    "source": "Local fixture preview, not production",
+    "administrator": {
+      "viewports": [[1440,1000],[1280,720],[1024,768],[390,844],[320,568]],
+      "reviewed": ["overview", "catalog", "generated images", "More navigation", "active secondary area", "dark theme", "responsive switch", "no horizontal page overflow"]
+    },
+    "seller": {
+      "viewports": [[1440,1000],[390,844]],
+      "reviewed": ["scoped overview", "bottom navigation", "shipment details modal", "dock hidden during modal", "collapsed desktop sidebar", "no horizontal page overflow"]
+    },
+    "client": {
+      "viewports": [[1440,1000],[1024,768],[768,1024],[390,844],[320,568]],
+      "reviewed": ["overview and status cards", "shipments", "branches", "profile", "account drawer", "active tab follows original control", "expanded and collapsed sidebar", "official logo", "no horizontal page overflow"]
+    }
+  },
+  "checks": {
+    "staff_dom": {"file": "tests/admin-dom.mjs", "passed": 111},
+    "dashboard": {"file": "tests/admin-dashboard.cjs", "passed": 13},
+    "client_navigation": {"file": "tests/client-mobile-nav.mjs", "passed": 12},
+    "client_delivery": {"file": "tests/client-delivery.mjs", "passed": 19},
+    "client_portal": {"file": "tests/client-portal.mjs", "passed": 43},
+    "http_integration": {"file": "tests/integration.mjs", "passed": 288},
+    "public_audit": {"routes": 251, "snapshots": 251, "html_references": 5556, "css_references": 288, "failures": 0},
+    "syntax": {"php": ["public_html/_app/views/dashboard.php", "public_html/index.php"], "javascript": ["public_html/assets/admin.js", "public_html/assets/admin-dashboard.js", "public_html/assets/client-mobile-nav.js"], "result": "PASS"}
+  },
+  "limits": {
+    "staff": "Real PHP view and JavaScript with fake local API",
+    "client": "Published DOM/classes reconstructed for visual review and original-control simulation; not real Firebase/React end-to-end",
+    "production_data_writes": 0,
+    "production_auth_or_permission_changes": 0,
+    "emails_sent": 0,
+    "deployments": 0,
+    "destination_hosting": "Upload and review on Hostinger remain pending"
+  }
+}

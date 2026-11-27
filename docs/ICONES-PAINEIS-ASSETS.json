@@ -1,0 +1,182 @@
+{
+  "tool": "built-in image_gen",
+  "processing": "Transparent padding normalization, WebP encoding; no generated background or tile.",
+  "icons": [
+    {
+      "name": "overview",
+      "file": "public_html/assets/panel-icons/overview.webp",
+      "bytes": 12024,
+      "sha256": "97a93e45afaa07c77630f2269c60e7f7cce5b6305f3848886ec18e022deb5d4d",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "shipments",
+      "file": "public_html/assets/panel-icons/shipments.webp",
+      "bytes": 10336,
+      "sha256": "34df03e3af38c67486ffcd21e0d11956e0387594b6f03f6f8e1732689647b5fa",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "clients",
+      "file": "public_html/assets/panel-icons/clients.webp",
+      "bytes": 13308,
+      "sha256": "f0e037059122f320ab799c673c98fac222407c8b10be6418c0bde0c63ea4afa3",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "reports",
+      "file": "public_html/assets/panel-icons/reports.webp",
+      "bytes": 7702,
+      "sha256": "b4bdaf27becd437db74129809c1add4000fc0c1cae74beaaee81cbfb7f888f13",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "users",
+      "file": "public_html/assets/panel-icons/users.webp",
+      "bytes": 13812,
+      "sha256": "6b15dd175f89cf5886fd1ebf823f6966bb39ccba268dda9533e4cdc086765c4e",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "catalog",
+      "file": "public_html/assets/panel-icons/catalog.webp",
+      "bytes": 12640,
+      "sha256": "384deb9e475ac9ffb932b15766e31b4b12e82c4e6bea1e438ccff9c536a20d84",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "heatmap",
+      "file": "public_html/assets/panel-icons/heatmap.webp",
+      "bytes": 9572,
+      "sha256": "1d6366fde932a82a3ed16525f4870b77253ff77a23b11c448d7825a1e38cd6ac",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "branches",
+      "file": "public_html/assets/panel-icons/branches.webp",
+      "bytes": 11876,
+      "sha256": "1295c9e916e320204bce5665563dbef3d66eeac6e6cb6b82b80cab0a8a367181",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "profile",
+      "file": "public_html/assets/panel-icons/profile.webp",
+      "bytes": 10174,
+      "sha256": "c1adb47700f2c2800668ae1e22a0555748e71a372bc3420af81ddcfcc194b440",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "more",
+      "file": "public_html/assets/panel-icons/more.webp",
+      "bytes": 5348,
+      "sha256": "ab00fb2f84b9d41daab51fb70ff633c56a1b5a58138bcd0e416a1dd8118c1f28",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "refresh",
+      "file": "public_html/assets/panel-icons/refresh.webp",
+      "bytes": 14666,
+      "sha256": "a5f52f2c3a05c88762f9f6a0d054bad64fbccd75a90228cfdb5f0256a930f748",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "theme",
+      "file": "public_html/assets/panel-icons/theme.webp",
+      "bytes": 9514,
+      "sha256": "7071d209e6b58dc19231d3a25e833da5b28a03cb7a6008fda3edd2acbadc8581",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "logout",
+      "file": "public_html/assets/panel-icons/logout.webp",
+      "bytes": 9546,
+      "sha256": "637066a5697f31417d34bdd500b12a6cfc29e0ea044e055795dfa3647cc61059",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "search",
+      "file": "public_html/assets/panel-icons/search.webp",
+      "bytes": 10162,
+      "sha256": "a6499260b5f06f5b31ed995200e86ab1ec377e995d82eabeb2f139357f304fad",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "site",
+      "file": "public_html/assets/panel-icons/site.webp",
+      "bytes": 10794,
+      "sha256": "40a8693df283e85c9732d0c381a7fa633022a7d63ee2c27c2ff19becdd79f0f5",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    },
+    {
+      "name": "collapse",
+      "file": "public_html/assets/panel-icons/collapse.webp",
+      "bytes": 10924,
+      "sha256": "4e7847ca76cb2a56856772d700f33c273583564cb55a1d6ad3029d16203ddafd",
+      "transparent": true,
+      "dimensions": [
+        256,
+        256
+      ]
+    }
+  ]
+}

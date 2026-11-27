@@ -117,8 +117,11 @@ $requiredFiles = @(
     'assets/intro.js', 'assets/intro.css',
     '_app/storage/.gitkeep', 'assets/admin.js', 'assets/admin.css',
     'assets/admin-dashboard.js', 'assets/admin-polish.css', 'assets/admin/overview-logistics.webp', 'assets/client-polish.css',
+    'assets/panel-mobile.css', 'assets/client-mobile.css', 'assets/client-mobile-nav.js',
     'assets/access.js', 'assets/access.css', 'assets/access-background.js', 'assets/client-auth.js', 'robots.txt', 'sitemap.xml'
 )
+$panelIconNames = @('overview','shipments','clients','reports','users','catalog','heatmap','branches','profile','more','refresh','theme','logout','search','site','collapse')
+$requiredFiles += @($panelIconNames | ForEach-Object { 'assets/panel-icons/' + $_ + '.webp' })
 foreach ($requiredPath in $requiredFiles) {
     if (-not $includedPaths.Contains($requiredPath)) {
         throw "Arquivo necessario ausente: $requiredPath"
