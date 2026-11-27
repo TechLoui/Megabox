@@ -91,15 +91,15 @@
   "total_local_checks": 853.0,
   "package": {
     "Arquivo": "C:\\Users\\Lenovo\\Documents\\ChatGPT\\Megabox-Plataforma\\dist\\megabox-php-public_html-login-unificado.zip",
-    "ArquivosIncluidos": 1390,
+    "ArquivosIncluidos": 1391,
     "ArquivosRuntimeExcluidos": 0,
-    "BytesSemCompressao": 469076929,
-    "BytesZip": 432500774,
-    "Sha256": "09a40a06a92f831cd2b15bbd43196a0bc2e895c5fbcaafbb650b0f262550f8d4",
+    "BytesSemCompressao": 469095155,
+    "BytesZip": 432505918,
+    "Sha256": "51621f134ccb619c22c11356b95faf0f43975cde3747be2d8f7b159727b75e91",
     "Estrutura": "Conteudo de public_html na raiz do ZIP, incluindo .htaccess.",
-    "ArquivosConferidosPorHash": 1390,
+    "ArquivosConferidosPorHash": 1391,
     "Integridade": "Todos os arquivos conferidos contra public_html final.",
-    "VerificadoEm": "2026-11-27T12:33:00.851208Z"
+    "VerificadoEm": "2026-11-27T12:43:26.9536161Z"
   },
   "latest_visual_trim": {
     "checked_at_utc": "2026-11-27T12:16:46.6176331Z",
@@ -175,5 +175,88 @@
     "backend_changed": false,
     "minimum_input_height_px": 44,
     "input_font_size_px": 16
+  },
+  "latest_glass_background": {
+    "checked_at_utc": "2026-11-27T12:43:47.7806151Z",
+    "stack": "PHP + vanilla JavaScript + WebGL1",
+    "colors": [
+      "#730790",
+      "#210b2f",
+      "#e4c8ef"
+    ],
+    "access_checks_passed": 29,
+    "isolated_background_tests_passed": 9,
+    "php_view_syntax": "PASS",
+    "real_webgl_browser_rendering": "PASS",
+    "console_errors_or_warnings_observed": 0,
+    "public_audit": {
+      "css_references": 278,
+      "failures": 0,
+      "routes": 251,
+      "snapshots": 251,
+      "html_references": 5556
+    },
+    "browser_cases": [
+      {
+        "width": 1366,
+        "hidden_mobile_motion": "paused",
+        "desktop_state": "ready",
+        "height": 900,
+        "page": "login",
+        "desktop_motion": "animated"
+      },
+      {
+        "card_bottom": 522,
+        "document_width": 320,
+        "height": 568,
+        "logo_above_card": true,
+        "page": "login",
+        "logo_center_x": 160,
+        "width": 320,
+        "button_bottom": 472,
+        "document_height": 568
+      },
+      {
+        "card_bottom": 608,
+        "document_width": 390,
+        "height": 667,
+        "logo_above_card": true,
+        "page": "login",
+        "logo_center_x": 195,
+        "width": 390,
+        "button_bottom": 523,
+        "document_height": 667
+      },
+      {
+        "card_bottom": 519,
+        "document_width": 320,
+        "email_button_gap": 24,
+        "height": 568,
+        "logo_above_card": true,
+        "page": "recovery",
+        "logo_center_x": 160,
+        "width": 320,
+        "button_bottom": 405,
+        "document_height": 568
+      }
+    ],
+    "breakpoint_switch_verified": true,
+    "intro_pause_and_resume_observed": true,
+    "isolated_failure_lifecycle_coverage": [
+      "WebGL unavailable",
+      "shader compile/link/draw failure",
+      "reduced motion and resize",
+      "frame limit and no per-frame DOM mutations/layout reads",
+      "intro/visibility/intersection pause",
+      "dynamic motion preference",
+      "context loss/restoration",
+      "pagehide and BFCache pageshow"
+    ],
+    "fallback_and_reduced_motion_browser_emulation_performed": false,
+    "authentication_changed": false,
+    "backend_changed": false,
+    "production_data_writes": 0,
+    "hostinger_deployed": false,
+    "source_backup_sha256": "3dbf49b09d4e37e1aae021f6937b23b5b338f50ae40be98ae4fc1b25afb598d1"
   }
 }

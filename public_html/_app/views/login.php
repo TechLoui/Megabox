@@ -23,7 +23,7 @@ $assetVersion = static function (string $name): string {
 </head>
 <body data-profile="neutral">
  <main class="access-shell">
-  <div class="access-background" aria-hidden="true">
+  <div class="access-background" data-glass-fold="desktop" aria-hidden="true">
    <div class="access-photo access-photo-neutral"></div>
    <div class="access-photo access-photo-admin"></div>
    <div class="access-photo access-photo-seller"></div>
@@ -38,6 +38,7 @@ $assetVersion = static function (string $name): string {
    <div class="brand-signature" aria-hidden="true"><span></span> Soluções que seguem com você.</div>
   </section>
   <section class="access-card<?= $recovery ? ' access-card-recovery' : '' ?>" aria-labelledby="access-title">
+   <div class="access-card-accent" data-glass-fold="mobile" aria-hidden="true"></div>
    <?php if (!$recovery): ?><div class="access-card-heading">
     <span class="eyebrow">PORTAL MEGABOX</span>
    </div><?php endif; ?>
@@ -69,5 +70,6 @@ $assetVersion = static function (string $name): string {
  <script id="client-auth-config" type="application/json"><?= json_encode(['apiKey'=>$config['firebase_api_key'] ?? '', 'authDomain'=>($config['firebase_project_id'] ?? 'megabox-2f011').'.firebaseapp.com', 'projectId'=>$config['firebase_project_id'] ?? 'megabox-2f011'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES) ?></script>
  <?php endif; ?>
  <script src="/assets/access.js?v=<?= h($assetVersion('access.js')) ?>" defer></script>
+ <script src="/assets/access-background.js?v=<?= h($assetVersion('access-background.js')) ?>" defer></script>
 </body>
 </html>

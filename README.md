@@ -12,7 +12,7 @@ Branch de entrega: `codex/plataforma-php-integracao`. O site foi recuperado do p
 | `legado/github-antigo/` | Frontend e materiais antigos do GitHub preservados | Referência histórica; não publicar |
 | `dist/` | ZIP local de hospedagem, ignorado pelo Git | Extrair somente seu conteúdo na raiz web |
 
-O `public_html` parte do pacote validado de 1.389 arquivos e agora inclui o login unificado dos três perfis e seu bundle Firebase local (1.390 arquivos). O pacote anterior, SHA256 `1f072cebba120f1ad0f8c4db1157b64fcae1c7202fd3c59bda9523dbbbbee866`, foi preservado. O ZIP atual é `dist/megabox-php-public_html-login-unificado.zip`, com integridade registrada em `docs/PACOTE.json`. As contas e os dados continuam no Firebase existente. O modo padrão do site é `proxy`, usando a mesma API Railway; a API PHP nativa é uma opção separada.
+O `public_html` parte do pacote validado de 1.389 arquivos e agora inclui o login unificado dos três perfis, seu bundle Firebase local e o fundo animado em JavaScript nativo (1.391 arquivos). O pacote anterior, SHA256 `1f072cebba120f1ad0f8c4db1157b64fcae1c7202fd3c59bda9523dbbbbee866`, foi preservado. O ZIP atual é `dist/megabox-php-public_html-login-unificado.zip`, com integridade registrada em `docs/PACOTE.json`. As contas e os dados continuam no Firebase existente. O modo padrão do site é `proxy`, usando a mesma API Railway; a API PHP nativa é uma opção separada.
 
 Leia [SUBIR-NA-HOSTINGER.md](docs/SUBIR-NA-HOSTINGER.md) para os caminhos e os cuidados de publicação; [STATUS-DA-ENTREGA.md](STATUS-DA-ENTREGA.md) descreve o estado efetivamente observado da implantação. O resultado local não substitui a conferência no servidor Hostinger.
 

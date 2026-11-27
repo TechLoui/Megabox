@@ -116,7 +116,7 @@ $requiredFiles = @(
     '_app/views/tracking-body.php', 'assets/php-compat.js', 'assets/client-portal-support.js',
     'assets/intro.js', 'assets/intro.css',
     '_app/storage/.gitkeep', 'assets/admin.js', 'assets/admin.css',
-    'assets/access.js', 'assets/access.css', 'assets/client-auth.js', 'robots.txt', 'sitemap.xml'
+    'assets/access.js', 'assets/access.css', 'assets/access-background.js', 'assets/client-auth.js', 'robots.txt', 'sitemap.xml'
 )
 foreach ($requiredPath in $requiredFiles) {
     if (-not $includedPaths.Contains($requiredPath)) {

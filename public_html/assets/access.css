@@ -5,7 +5,11 @@ body{margin:0;color:var(--access-ink);font-family:Megabox,Inter,Arial,sans-serif
 a,button,input{-webkit-tap-highlight-color:transparent}
 .access-shell{isolation:isolate;min-height:100vh;min-height:100svh;position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,480px);gap:8vw;align-items:center;padding:100px 9vw 70px;overflow:hidden}
 .access-background{position:absolute;inset:0;z-index:-2;background:#3b124b;overflow:hidden}
-.access-background::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(37,9,49,.89),rgba(74,13,93,.78) 47%,rgba(246,242,248,.97) 47.1%,rgba(246,242,248,.99));z-index:1}
+.access-background::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(37,9,49,.89),rgba(74,13,93,.78) 47%,rgba(246,242,248,.97) 47.1%,rgba(246,242,248,.99));z-index:2}
+.glass-fold-canvas{position:absolute;inset:0;display:block;width:100%;height:100%;z-index:1;opacity:0;pointer-events:none;transition:opacity .7s ease}
+.glass-fold-ready>.glass-fold-canvas{opacity:.9}
+.access-background.glass-fold-ready::after{background:linear-gradient(100deg,rgba(30,6,42,.28),rgba(84,14,109,.12) 47%,rgba(250,247,252,.90) 47.1%,rgba(250,247,252,.94))}
+.access-card-accent{display:none;pointer-events:none}
 .access-photo{position:absolute;inset:0;background-position:center;background-size:cover;opacity:0;transform:scale(1.025);transition:opacity .65s ease,transform 1.2s ease;will-change:opacity}
 .access-photo-neutral{background-image:url('/imagens_megabox/hero-2.png');opacity:1;transform:scale(1)}
 .access-photo-admin{background-image:url('/imagens_megabox/hero-quemsomos.jpeg');background-position:35% center}
@@ -62,7 +66,7 @@ form[aria-busy="true"] .submit-button::after{content:"";width:14px;height:14px;b
 body[data-profile="admin"] .access-card,body[data-profile="seller"] .access-card,body[data-profile="client"] .access-card{border-color:#ddc5e7;box-shadow:0 24px 74px #52096315}
 @keyframes access-spin{to{transform:rotate(360deg)}}
 @media(min-width:1600px){.access-shell{gap:10vw;padding-left:12vw;padding-right:12vw}}
-@media(max-width:1050px) and (min-width:801px){.access-shell{padding-left:6vw;padding-right:6vw;gap:5vw;grid-template-columns:minmax(0,1fr) minmax(340px,440px)}.access-card{padding:34px}.access-brand .brand-title{font-size:44px}.brand-kicker{font-size:13px}.access-brand>img{width:220px}.access-background::after{background:linear-gradient(100deg,rgba(37,9,49,.89),rgba(74,13,93,.78) 48.5%,rgba(246,242,248,.97) 48.6%,rgba(246,242,248,.99))}}
+@media(max-width:1050px) and (min-width:801px){.access-shell{padding-left:6vw;padding-right:6vw;gap:5vw;grid-template-columns:minmax(0,1fr) minmax(340px,440px)}.access-card{padding:34px}.access-brand .brand-title{font-size:44px}.brand-kicker{font-size:13px}.access-brand>img{width:220px}.access-background::after{background:linear-gradient(100deg,rgba(37,9,49,.89),rgba(74,13,93,.78) 48.5%,rgba(246,242,248,.97) 48.6%,rgba(246,242,248,.99))}.access-background.glass-fold-ready::after{background:linear-gradient(100deg,rgba(30,6,42,.28),rgba(84,14,109,.12) 48.5%,rgba(250,247,252,.90) 48.6%,rgba(250,247,252,.94))}}
 @media(max-width:800px){
  .access-shell{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:52px 16px 16px;overflow:visible}
  .access-background{display:none}
@@ -71,7 +75,7 @@ body[data-profile="admin"] .access-card,body[data-profile="seller"] .access-card
  .access-brand>img{width:156px;height:auto;margin:0 auto;filter:none;object-position:center}
  .brand-kicker,.access-brand .brand-title,.access-brand .brand-description,.brand-signature{display:none}
  .access-card{--card-photo:url('/imagens_megabox/hero-2.png');position:relative;isolation:isolate;overflow:hidden;flex:none;max-width:420px;margin:0;padding:24px 24px 20px;border-radius:24px;background:#fff}
- .access-card::before{content:"";position:absolute;top:0;right:0;left:0;height:80px;background:linear-gradient(130deg,#730790eb,#8c1aa6f2),var(--card-photo) center/cover;clip-path:polygon(70% 0,100% 0,100% 100%);z-index:-1;pointer-events:none}
+ .access-card-accent{display:block;position:absolute;top:0;right:0;left:0;height:80px;background:linear-gradient(130deg,#730790eb,#8c1aa6f2),var(--card-photo) center/cover;clip-path:polygon(70% 0,100% 0,100% 100%);z-index:-1}
  body[data-profile="admin"] .access-card{--card-photo:url('/imagens_megabox/hero-quemsomos.jpeg')}
  body[data-profile="seller"] .access-card{--card-photo:url('/imagens_megabox/quemsomos3.jpeg')}
  body[data-profile="client"] .access-card{--card-photo:url('/imagens_megabox/galpao_logistica.webp')}
