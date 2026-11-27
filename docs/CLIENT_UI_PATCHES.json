@@ -1,0 +1,35 @@
+{
+  "version": 1,
+  "script": "scripts/refine-client-ui.mjs",
+  "support": "assets/client-portal-support.js",
+  "patches": [
+    {
+      "file": "7233ab4cb7798741.railwayfix1.js",
+      "changes": [
+        "branch request generation and abort",
+        "clear stale branch effect on change/unmount",
+        "announce errors accessibly"
+      ],
+      "sha256": "b89cd37c0bc7deaf20e2c78a67311d51f4408589220e945fae4d78e23607d704",
+      "beforeSha256": "94c122c5414d1d643635cca0076ba01a298844a42ac1075c296227549e6782e2"
+    },
+    {
+      "file": "94d2a6712199a13d.js",
+      "changes": [
+        "useful unresolved profile and loading state"
+      ],
+      "sha256": "3951d4a90126a9fbc6bb32964e780018a24bb975a4a2cc1a456645e35c99af9d",
+      "beforeSha256": "6d234809cde672ed2ed156bb26faa68d15b85b20f88b285db549587e66ced491"
+    },
+    {
+      "file": "87549cb0fae3c0db.js",
+      "changes": [
+        "registration resume with explicit password proof and no automatic account deletion",
+        "registration error announcement",
+        "prevent fallback GET form submission"
+      ],
+      "sha256": "84981bd3952b761b5f913f96b6908deb38b5505e0c3bca8df7ec4bcb292698b9",
+      "beforeSha256": "a0f6fffa71c7df0ba93b0a857c4eefbd410c082d160dd714b70a9a1b8728fd97"
+    }
+  ]
+}

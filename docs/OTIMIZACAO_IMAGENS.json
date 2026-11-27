@@ -1,0 +1,2868 @@
+{
+  "_meta": {
+    "version": 1,
+    "generator": "scripts/optimize-images.py",
+    "generatedAtUtc": "2026-11-26T14:46:58.988072+00:00",
+    "encoder": "Pillow 13.0.0/libwebp 1.6.0",
+    "lossless": true,
+    "exact": true,
+    "minimumReductionPercent": 10,
+    "originalsUnchanged": true
+  },
+  "settings": {
+    "maximumUniqueImages": 12,
+    "workers": 2,
+    "method": 4,
+    "minimumSourceBytes": 256000,
+    "quality": 100,
+    "alphaQuality": 100
+  },
+  "summary": {
+    "selectedUniqueSources": 12,
+    "acceptedUniqueSources": 12,
+    "distinctVariantFiles": 12,
+    "mappedAliases": 23,
+    "variantBytesAdded": 21966002,
+    "originalAssetsChecked": 327,
+    "originalsUnchanged": true,
+    "apacheRules": 12,
+    "acceptHeaderChecks": 11,
+    "networkRequests": 0,
+    "databaseWrites": 0
+  },
+  "selected": [
+    {
+      "sourceSha256": "02edbbe18d568994bf43fcf70e5cc1e14b77a427b82a84251465eec64f7e3617",
+      "sourceBytes": 2123652,
+      "aliases": [
+        "/imagens_megabox/hero-2.png",
+        "/imagens_megabox/paletes-madeira.png"
+      ],
+      "source": "/imagens_megabox/hero-2.png",
+      "htmlPageCount": 195,
+      "htmlExamples": [
+        "/cadastro/cliente/",
+        "/",
+        "/login/administrador/",
+        "/login/cliente/",
+        "/login/recuperar/",
+        "/login/vendedor/",
+        "/palete-de-aco/",
+        "/palete-de-aluminio/"
+      ],
+      "weightedScore": 414112140,
+      "forcedHomeImages": [
+        "/imagens_megabox/hero-2.png"
+      ],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/7aabb7dc5fab42fae0dfc8fcccac7e94824bd8dcd1b898bb659045151643c47a.webp",
+      "variantSha256": "7aabb7dc5fab42fae0dfc8fcccac7e94824bd8dcd1b898bb659045151643c47a",
+      "variantBytes": 1466554,
+      "savedBytesPerRequest": 657098,
+      "reductionPercent": 30.94,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "rgbaSha256": "3bf8a2bcc105c474bb9f182c1d30f30fb37ca631ed173ad32bc72d894a8a5cff",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 1.87
+    },
+    {
+      "sourceSha256": "0f1647ad7f3c5484a90ed2db2820275810e3d87db154f7512e49cb28c319042c",
+      "sourceBytes": 2439189,
+      "aliases": [
+        "/imagens_megabox/hero-3.png"
+      ],
+      "source": "/imagens_megabox/hero-3.png",
+      "htmlPageCount": 1,
+      "htmlExamples": [
+        "/"
+      ],
+      "weightedScore": 2439189,
+      "forcedHomeImages": [
+        "/imagens_megabox/hero-3.png"
+      ],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/9bc84eb2dce7b37ea6f3f50689a8329307d1c6a035d93b270543c80e864ace4d.webp",
+      "variantSha256": "9bc84eb2dce7b37ea6f3f50689a8329307d1c6a035d93b270543c80e864ace4d",
+      "variantBytes": 1583134,
+      "savedBytesPerRequest": 856055,
+      "reductionPercent": 35.1,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "rgbaSha256": "52943a67c9ecf4e419cba4766e170e322e7dc821c6f6b1324fcc9fc0f66664cb",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 1.68
+    },
+    {
+      "sourceSha256": "d1d3271ccd0d802462ab55440b43a3cc6330419b2449d8b2044f4fefdacdd7b1",
+      "sourceBytes": 3502816,
+      "aliases": [
+        "/imagens_megabox/Paletes de plastico.png",
+        "/imagens_megabox/Paletes de plÃ¡stico.png",
+        "/imagens_megabox/Paletes de plástico.png",
+        "/imagens_megabox/palete_plastico.webp"
+      ],
+      "source": "/imagens_megabox/Paletes de plastico.png",
+      "htmlPageCount": 184,
+      "htmlExamples": [
+        "/paletes/",
+        "/paletes-em-alexania/",
+        "/paletes-em-almirante-tamandare/",
+        "/paletes-em-ananindeua/",
+        "/paletes-em-anapolis/",
+        "/paletes-em-andrelandia/",
+        "/paletes-em-aparecida-de-goiania/",
+        "/paletes-em-araguari/"
+      ],
+      "weightedScore": 644518144,
+      "forcedHomeImages": [],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/e1578772471f2f686563336c3e2bbba9e56f654dc2a854106909eaaf2f9e23ac.webp",
+      "variantSha256": "e1578772471f2f686563336c3e2bbba9e56f654dc2a854106909eaaf2f9e23ac",
+      "variantBytes": 2012018,
+      "savedBytesPerRequest": 1490798,
+      "reductionPercent": 42.56,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "rgbaSha256": "3772e82f8f5d1dda5d2c021fadb827cd0e37236bf436de2135acd8e5f5136a3e",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 2.18
+    },
+    {
+      "sourceSha256": "35feba0db67d3c6eba515e65ed35632365692e13e825a54caf64b51f7d09dc51",
+      "sourceBytes": 2671527,
+      "aliases": [
+        "/imagens_megabox/Paletes de madeira.png"
+      ],
+      "source": "/imagens_megabox/Paletes de madeira.png",
+      "htmlPageCount": 184,
+      "htmlExamples": [
+        "/paletes/",
+        "/paletes-em-alexania/",
+        "/paletes-em-almirante-tamandare/",
+        "/paletes-em-ananindeua/",
+        "/paletes-em-anapolis/",
+        "/paletes-em-andrelandia/",
+        "/paletes-em-aparecida-de-goiania/",
+        "/paletes-em-araguari/"
+      ],
+      "weightedScore": 491560968,
+      "forcedHomeImages": [],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/6113608650208dcecdaee41fb4e55a6bc0fd486b04a7d763c802a6ff9d52860c.webp",
+      "variantSha256": "6113608650208dcecdaee41fb4e55a6bc0fd486b04a7d763c802a6ff9d52860c",
+      "variantBytes": 1709030,
+      "savedBytesPerRequest": 962497,
+      "reductionPercent": 36.03,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "rgbaSha256": "b0645bef573f73f57dd95b0c93ae7111fe527dcb2b9db4a8f4e7857732b0ce87",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 2.36
+    },
+    {
+      "sourceSha256": "38b5ddf2db0aa5e5fa0b35213f7410a243cfff015243e380e579fdc3a4572232",
+      "sourceBytes": 2565299,
+      "aliases": [
+        "/imagens_megabox/hero-paletenovo.png"
+      ],
+      "source": "/imagens_megabox/hero-paletenovo.png",
+      "htmlPageCount": 184,
+      "htmlExamples": [
+        "/palete-novo/",
+        "/paletes-em-alexania/",
+        "/paletes-em-almirante-tamandare/",
+        "/paletes-em-ananindeua/",
+        "/paletes-em-anapolis/",
+        "/paletes-em-andrelandia/",
+        "/paletes-em-aparecida-de-goiania/",
+        "/paletes-em-araguari/"
+      ],
+      "weightedScore": 472015016,
+      "forcedHomeImages": [],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/6979ef66dc12ac1441050bc83168341a3e26e004b7d7a0aff98c755e5b75f8be.webp",
+      "variantSha256": "6979ef66dc12ac1441050bc83168341a3e26e004b7d7a0aff98c755e5b75f8be",
+      "variantBytes": 1678656,
+      "savedBytesPerRequest": 886643,
+      "reductionPercent": 34.56,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "rgbaSha256": "70729b5ad1a4785b557b267bfafe484e67dedd401de59e54167ebad6c7c2e56c",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 1.99
+    },
+    {
+      "sourceSha256": "c028f320f7d31ae5ef8fdd741bdb07271b216e35f878d4405641c575058d3af4",
+      "sourceBytes": 2491912,
+      "aliases": [
+        "/imagens_megabox/Paletes de metal.png",
+        "/imagens_megabox/palete_metal.png"
+      ],
+      "source": "/imagens_megabox/Paletes de metal.png",
+      "htmlPageCount": 188,
+      "htmlExamples": [
+        "/palete-de-aco/",
+        "/palete-de-aluminio/",
+        "/palete-de-ferro/",
+        "/paletes/",
+        "/paletes-de-metal/",
+        "/paletes-em-alexania/",
+        "/paletes-em-almirante-tamandare/",
+        "/paletes-em-ananindeua/"
+      ],
+      "weightedScore": 468479456,
+      "forcedHomeImages": [],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/77d79f990a631367d0ecc9f377f75885d2be40b295da1bbfd219e968772988a7.webp",
+      "variantSha256": "77d79f990a631367d0ecc9f377f75885d2be40b295da1bbfd219e968772988a7",
+      "variantBytes": 1657802,
+      "savedBytesPerRequest": 834110,
+      "reductionPercent": 33.47,
+      "width": 1536,
+      "height": 1024,
+      "mode": "RGB",
+      "rgbaSha256": "521e7099ef84cacd74f123a7428545e485d42e3288e095f1280599510e3d6fd6",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 2.3
+    },
+    {
+      "sourceSha256": "7e2bcfc88c9f4acca5ca6d95bddea48773231160a4b1c6a6f480a272f05a1a82",
+      "sourceBytes": 2938826,
+      "aliases": [
+        "/imagens_megabox/palete-usado.png"
+      ],
+      "source": "/imagens_megabox/palete-usado.png",
+      "htmlPageCount": 38,
+      "htmlExamples": [
+        "/palete-retornavel/",
+        "/paletes-de-madeira/",
+        "/paletes-em-barra-mansa/",
+        "/paletes-em-barretos/",
+        "/paletes-em-barroso/",
+        "/paletes-em-bicas/",
+        "/paletes-em-bocaina-de-minas/",
+        "/paletes-em-caete/"
+      ],
+      "weightedScore": 111675388,
+      "forcedHomeImages": [],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/dafdc94e2398a5173bac75118d2ce523fbc0024d515f8df9f981ea9a4e53e5f6.webp",
+      "variantSha256": "dafdc94e2398a5173bac75118d2ce523fbc0024d515f8df9f981ea9a4e53e5f6",
+      "variantBytes": 1808196,
+      "savedBytesPerRequest": 1130630,
+      "reductionPercent": 38.47,
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "rgbaSha256": "d09751b54d8669a86ac60afaf77612eb9e8e5b7b58032b140c2a83eba8a611cd",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 1.61
+    },
+    {
+      "sourceSha256": "d401c1df1879cd022d4bb416aacf2f5a63bf6d9d34a3321fa1c49e60b47423b1",
+      "sourceBytes": 3420453,
+      "aliases": [
+        "/imagens_megabox/novas fotos/palete-eucalipto.png",
+        "/imagens_megabox/palete-eucalipto.png"
+      ],
+      "source": "/imagens_megabox/palete-eucalipto.png",
+      "htmlPageCount": 2,
+      "htmlExamples": [
+        "/palete-de-madeira-eucalipto/",
+        "/paletes-de-madeira/"
+      ],
+      "weightedScore": 6840906,
+      "forcedHomeImages": [],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/31ea1d21f81bbdcebda357492843554a807f6d16512e329caa7f925e3d16a37a.webp",
+      "variantSha256": "31ea1d21f81bbdcebda357492843554a807f6d16512e329caa7f925e3d16a37a",
+      "variantBytes": 2181126,
+      "savedBytesPerRequest": 1239327,
+      "reductionPercent": 36.23,
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "rgbaSha256": "334b696cfe667deb735f5325a46192ee6e3a4c06df68a3f9bd7e6af7e6fd9ad7",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 1.89
+    },
+    {
+      "sourceSha256": "3f1de81f67d9b9a0ef03698e07887513e8610327903a148d39d5674990898bf9",
+      "sourceBytes": 3216456,
+      "aliases": [
+        "/imagens_megabox/novas fotos/palete-pbr (plastico).png",
+        "/imagens_megabox/palete-pbr (plastico).png",
+        "/imagens_megabox/palete-pbr-plastico.png"
+      ],
+      "source": "/imagens_megabox/palete-pbr-plastico.png",
+      "htmlPageCount": 2,
+      "htmlExamples": [
+        "/palete-de-pvc/",
+        "/paletes-de-plastico/"
+      ],
+      "weightedScore": 6432912,
+      "forcedHomeImages": [],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/007e7c5d40a159a7d19431e7864910557ff0c194d755663d1b2c6eb3d08d57d7.webp",
+      "variantSha256": "007e7c5d40a159a7d19431e7864910557ff0c194d755663d1b2c6eb3d08d57d7",
+      "variantBytes": 2039290,
+      "savedBytesPerRequest": 1177166,
+      "reductionPercent": 36.6,
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "rgbaSha256": "bfdbf8c4d35d99b33e975f340f8bcd657a2799c4c4bb7fbd7303a1a57d68911a",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 2.73
+    },
+    {
+      "sourceSha256": "5f3952bbf03a713e141c88af3beb3a644fb0aa7947b45e7b90bd38a3071dd17d",
+      "sourceBytes": 3060209,
+      "aliases": [
+        "/imagens_megabox/paletesquatroentradas.png"
+      ],
+      "source": "/imagens_megabox/paletesquatroentradas.png",
+      "htmlPageCount": 2,
+      "htmlExamples": [
+        "/palete-quatro-entradas/",
+        "/paletes-de-madeira/"
+      ],
+      "weightedScore": 6120418,
+      "forcedHomeImages": [],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/f1eae0dd2c4aace2245774226d5ccb3229cc844c9c38f3f966b96a259af79db6.webp",
+      "variantSha256": "f1eae0dd2c4aace2245774226d5ccb3229cc844c9c38f3f966b96a259af79db6",
+      "variantBytes": 2056470,
+      "savedBytesPerRequest": 1003739,
+      "reductionPercent": 32.8,
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "rgbaSha256": "6e8cfa69b163268b48eac73164a99b92d86c43784ee7351492cb76aa59518023",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 2.56
+    },
+    {
+      "sourceSha256": "3656349f5659999f8a370d7f240930fe5a264a86d57c38f226133d3c80f92129",
+      "sourceBytes": 2878914,
+      "aliases": [
+        "/imagens_megabox/novas fotos/palete-oneway.png",
+        "/imagens_megabox/palete-oneway.png"
+      ],
+      "source": "/imagens_megabox/palete-oneway.png",
+      "htmlPageCount": 2,
+      "htmlExamples": [
+        "/palete-one-way/",
+        "/paletes-de-madeira/"
+      ],
+      "weightedScore": 5757828,
+      "forcedHomeImages": [],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/fa4ce4dfcef8d83dc29515c3aaf3b5dabfeb98da462cb75cd1ab1cb5bda1b10b.webp",
+      "variantSha256": "fa4ce4dfcef8d83dc29515c3aaf3b5dabfeb98da462cb75cd1ab1cb5bda1b10b",
+      "variantBytes": 1894670,
+      "savedBytesPerRequest": 984244,
+      "reductionPercent": 34.19,
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "rgbaSha256": "9b76c038b16ebe7207b086103b35f49071e12a15f69f85bede618c53fee0f3b6",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 1.87
+    },
+    {
+      "sourceSha256": "acead6524218a2edb6988cc4bc4b0400f99c48272262e47be22c4059cacfba6a",
+      "sourceBytes": 2847357,
+      "aliases": [
+        "/imagens_megabox/novas fotos/palete-reversível (plastico).png",
+        "/imagens_megabox/palete-reversivel-plastico.png",
+        "/imagens_megabox/palete-reversível (plastico).png"
+      ],
+      "source": "/imagens_megabox/palete-reversivel-plastico.png",
+      "htmlPageCount": 2,
+      "htmlExamples": [
+        "/palete-dupla-face/",
+        "/paletes-de-madeira/"
+      ],
+      "weightedScore": 5694714,
+      "forcedHomeImages": [],
+      "accepted": true,
+      "reason": "verified_lossless",
+      "variant": "assets/optimized-images/27ba84c5f8f1cfd46147c06698fa1436df59ee3397f1cfda8120ec219b0c7499.webp",
+      "variantSha256": "27ba84c5f8f1cfd46147c06698fa1436df59ee3397f1cfda8120ec219b0c7499",
+      "variantBytes": 1879056,
+      "savedBytesPerRequest": 968301,
+      "reductionPercent": 34.01,
+      "width": 1024,
+      "height": 1536,
+      "mode": "RGB",
+      "rgbaSha256": "640748051364d9f45d226714151857ac15012fb0888cebe17a9274d67ac54a33",
+      "proof": {
+        "dimensionsExact": true,
+        "rgbaExact": true,
+        "iccExact": true,
+        "exifExact": true,
+        "xmpExact": true
+      },
+      "metadataBytes": {
+        "icc_profile": 0,
+        "exif": 0,
+        "xmp": 0
+      },
+      "standardSrgbGamma": null,
+      "otherOriginalMetadataKeys": [],
+      "seconds": 2.24
+    }
+  ],
+  "originals": {
+    "/_next/static/media/0a7740363b4d4863-s.95e4158a.woff2": {
+      "bytes": 39384,
+      "sha256": "6d8ef422be4d827037f6f2d5766a0808018876fa5e9aa9a92787fad9d1f17938",
+      "actualPng": false,
+      "sha256After": "6d8ef422be4d827037f6f2d5766a0808018876fa5e9aa9a92787fad9d1f17938",
+      "unchanged": true
+    },
+    "/_next/static/media/0b1dc8ddaa74ba49-s.8624a701.woff2": {
+      "bytes": 1716,
+      "sha256": "a16f29d7d2a21a4f9b3249a82eb2725ed5bdb91500dfb5c4758977de27477f20",
+      "actualPng": false,
+      "sha256After": "a16f29d7d2a21a4f9b3249a82eb2725ed5bdb91500dfb5c4758977de27477f20",
+      "unchanged": true
+    },
+    "/_next/static/media/0c89a48fa5027cee-s.p.4564287c.woff2": {
+      "bytes": 22320,
+      "sha256": "a0d054c4af557de20afd6ca59f47ab353bcaec49c63ff04b6c9d39d0f8910557",
+      "actualPng": false,
+      "sha256After": "a0d054c4af557de20afd6ca59f47ab353bcaec49c63ff04b6c9d39d0f8910557",
+      "unchanged": true
+    },
+    "/_next/static/media/0da9c7f357bd9d4d-s.b2288445.woff2": {
+      "bytes": 5496,
+      "sha256": "f8f0c28661c88edbcee022a4a80657619e8931af8c2a47c28e230307e2af30e5",
+      "actualPng": false,
+      "sha256After": "f8f0c28661c88edbcee022a4a80657619e8931af8c2a47c28e230307e2af30e5",
+      "unchanged": true
+    },
+    "/_next/static/media/1a099d89ee94ee96-s.f6ed4c33.woff2": {
+      "bytes": 21688,
+      "sha256": "0303e02b53b0298fb26a0193941a2e8754f0f9a9fce50d90b178d8da3424873f",
+      "actualPng": false,
+      "sha256After": "0303e02b53b0298fb26a0193941a2e8754f0f9a9fce50d90b178d8da3424873f",
+      "unchanged": true
+    },
+    "/_next/static/media/28868e710e86be81-s.c30238d4.woff2": {
+      "bytes": 18924,
+      "sha256": "054c266fbb441ee059365dba0885d206f67ca05b375de869b88e02ebfccc9b9d",
+      "actualPng": false,
+      "sha256After": "054c266fbb441ee059365dba0885d206f67ca05b375de869b88e02ebfccc9b9d",
+      "unchanged": true
+    },
+    "/_next/static/media/32687112bd2dd8db-s.cfdd66c2.woff2": {
+      "bytes": 6772,
+      "sha256": "d699664b145bfeeccc66a4cce7fa55e14eb63efd7ec6b0b2ec52e25dd98f3917",
+      "actualPng": false,
+      "sha256After": "d699664b145bfeeccc66a4cce7fa55e14eb63efd7ec6b0b2ec52e25dd98f3917",
+      "unchanged": true
+    },
+    "/_next/static/media/41e95f694c5c4549-s.666bad7d.woff2": {
+      "bytes": 39504,
+      "sha256": "23617a1bf667dd6a29e2724ac6595e75924549d1c25e8672e2346ef38bc9984a",
+      "actualPng": false,
+      "sha256After": "23617a1bf667dd6a29e2724ac6595e75924549d1c25e8672e2346ef38bc9984a",
+      "unchanged": true
+    },
+    "/_next/static/media/47fe1b7cd6e6ed85-s.p.855a563b.woff2": {
+      "bytes": 7848,
+      "sha256": "197a3cbd7290c242c5c765268cdd69a9a39867fdc80cd13071f243a81c56fb76",
+      "actualPng": false,
+      "sha256After": "197a3cbd7290c242c5c765268cdd69a9a39867fdc80cd13071f243a81c56fb76",
+      "unchanged": true
+    },
+    "/_next/static/media/5f9d24ebef5d5292-s.bd593fbe.woff2": {
+      "bytes": 5552,
+      "sha256": "72efc6a32cfd37c557108628cffa01153c480c3d4cde556744406e50b9d8e9f7",
+      "actualPng": false,
+      "sha256After": "72efc6a32cfd37c557108628cffa01153c480c3d4cde556744406e50b9d8e9f7",
+      "unchanged": true
+    },
+    "/_next/static/media/6c55a692938ebbbc-s.0a77efb4.woff2": {
+      "bytes": 5640,
+      "sha256": "1fae5e73d2788ee1dea1d76eca3a9f157a0386de6be8c280d076a53a64c358a1",
+      "actualPng": false,
+      "sha256After": "1fae5e73d2788ee1dea1d76eca3a9f157a0386de6be8c280d076a53a64c358a1",
+      "unchanged": true
+    },
+    "/_next/static/media/798ea22d9983e047-s.b460e02c.woff2": {
+      "bytes": 5448,
+      "sha256": "2477683a4b1200680780a759cc1b93b816410362dc5f4c74ebfeafa212bcb74d",
+      "actualPng": false,
+      "sha256After": "2477683a4b1200680780a759cc1b93b816410362dc5f4c74ebfeafa212bcb74d",
+      "unchanged": true
+    },
+    "/_next/static/media/8e6fa89aa22d24ec-s.p.3aec397d.woff2": {
+      "bytes": 7740,
+      "sha256": "289e0afc8be731a86822349e54557296f145926496bd2138db1bac0db77f77a2",
+      "actualPng": false,
+      "sha256After": "289e0afc8be731a86822349e54557296f145926496bd2138db1bac0db77f77a2",
+      "unchanged": true
+    },
+    "/_next/static/media/a218039a3287bcfd-s.p.4a23d71b.woff2": {
+      "bytes": 7900,
+      "sha256": "3dc5d0c52428fe1696264907a1054ebbaac07f8cbe45832c105f819c2ae397c0",
+      "actualPng": false,
+      "sha256After": "3dc5d0c52428fe1696264907a1054ebbaac07f8cbe45832c105f819c2ae397c0",
+      "unchanged": true
+    },
+    "/_next/static/media/b53057dbf91a7acf-s.c55744ae.woff2": {
+      "bytes": 39204,
+      "sha256": "6eb8802d7319fcd48850eb38e41ed6ea12d917faafdfac7dae5614a517dc2b54",
+      "actualPng": false,
+      "sha256After": "6eb8802d7319fcd48850eb38e41ed6ea12d917faafdfac7dae5614a517dc2b54",
+      "unchanged": true
+    },
+    "/_next/static/media/bdc7e24a509eb931-s.43b0b13e.woff2": {
+      "bytes": 39160,
+      "sha256": "9c8c47ee0aeaa2d378f4e5d5719ecbf05a601a35c285d0d48b888106bb15cf49",
+      "actualPng": false,
+      "sha256After": "9c8c47ee0aeaa2d378f4e5d5719ecbf05a601a35c285d0d48b888106bb15cf49",
+      "unchanged": true
+    },
+    "/_next/static/media/e2334d715941921e-s.p.d82a9aff.woff2": {
+      "bytes": 7992,
+      "sha256": "872e862918591a9e824dc03ed92f05729435ffbb8ebbb10eff7eda26592b1798",
+      "actualPng": false,
+      "sha256After": "872e862918591a9e824dc03ed92f05729435ffbb8ebbb10eff7eda26592b1798",
+      "unchanged": true
+    },
+    "/_next/static/media/e629b5bc06499d58-s.8e66b869.woff2": {
+      "bytes": 8292,
+      "sha256": "5c913fc1b1f86f4b475e5df45a796aa480d1f7f0891ed6f1a5991d6d1be887c3",
+      "actualPng": false,
+      "sha256After": "5c913fc1b1f86f4b475e5df45a796aa480d1f7f0891ed6f1a5991d6d1be887c3",
+      "unchanged": true
+    },
+    "/_next/static/media/favicon.0a3d1f3b.ico": {
+      "bytes": 53254,
+      "sha256": "5c2ef1001ade4f760b9b01f3f65f2105ac13f0ee63140e14da596587652ac050",
+      "actualPng": false,
+      "sha256After": "5c2ef1001ade4f760b9b01f3f65f2105ac13f0ee63140e14da596587652ac050",
+      "unchanged": true
+    },
+    "/_next/static/media/fba5a26ea33df6a3-s.p.1bbdebe6.woff2": {
+      "bytes": 27272,
+      "sha256": "cd8db90cd950e26bc8761f65d323588bd5cd112d326d6d322bc7c8ea86771215",
+      "actualPng": false,
+      "sha256After": "cd8db90cd950e26bc8761f65d323588bd5cd112d326d6d322bc7c8ea86771215",
+      "unchanged": true
+    },
+    "/favicon.ico": {
+      "bytes": 53254,
+      "sha256": "5c2ef1001ade4f760b9b01f3f65f2105ac13f0ee63140e14da596587652ac050",
+      "actualPng": false,
+      "sha256After": "5c2ef1001ade4f760b9b01f3f65f2105ac13f0ee63140e14da596587652ac050",
+      "unchanged": true
+    },
+    "/file.svg": {
+      "bytes": 391,
+      "sha256": "2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4",
+      "actualPng": false,
+      "sha256After": "2b67812c325c199a02536cdbeea0c593a72f707d323b72ee3e08dbab06753bd4",
+      "unchanged": true
+    },
+    "/globe.svg": {
+      "bytes": 1035,
+      "sha256": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf",
+      "actualPng": false,
+      "sha256After": "b614b9bf183925957661ac851498fe1d8029fd43a62fbfed86f9e2624a57e7cf",
+      "unchanged": true
+    },
+    "/imagens_megabox/atendimento.png": {
+      "bytes": 2161360,
+      "sha256": "68c2a1bef4c73666e364b9b7f2bb4a97756b588dcf83d68f589c42502da94968",
+      "actualPng": true,
+      "sha256After": "68c2a1bef4c73666e364b9b7f2bb4a97756b588dcf83d68f589c42502da94968",
+      "unchanged": true
+    },
+    "/imagens_megabox/br.png": {
+      "bytes": 1786,
+      "sha256": "7cbd456fd79dc81cbd72dd6be279efc007f79715f2bc509815e4a953a25c7bba",
+      "actualPng": true,
+      "sha256After": "7cbd456fd79dc81cbd72dd6be279efc007f79715f2bc509815e4a953a25c7bba",
+      "unchanged": true
+    },
+    "/imagens_megabox/Caixa Plástica para Hortifrúti-hero.png": {
+      "bytes": 2758200,
+      "sha256": "109835eb6e3d4d29095ce2097bdcce90e63dcd127b6596c7f55324e13abc9b84",
+      "actualPng": true,
+      "sha256After": "109835eb6e3d4d29095ce2097bdcce90e63dcd127b6596c7f55324e13abc9b84",
+      "unchanged": true
+    },
+    "/imagens_megabox/caixa-plastica-hortifruti-hero.png": {
+      "bytes": 2758200,
+      "sha256": "109835eb6e3d4d29095ce2097bdcce90e63dcd127b6596c7f55324e13abc9b84",
+      "actualPng": true,
+      "sha256After": "109835eb6e3d4d29095ce2097bdcce90e63dcd127b6596c7f55324e13abc9b84",
+      "unchanged": true
+    },
+    "/imagens_megabox/caixa-plastica-para-hortifruti-hero.png": {
+      "bytes": 2758200,
+      "sha256": "109835eb6e3d4d29095ce2097bdcce90e63dcd127b6596c7f55324e13abc9b84",
+      "actualPng": true,
+      "sha256After": "109835eb6e3d4d29095ce2097bdcce90e63dcd127b6596c7f55324e13abc9b84",
+      "unchanged": true
+    },
+    "/imagens_megabox/caixapalete-hero.png": {
+      "bytes": 2237890,
+      "sha256": "8b0ef63cb14bb10158472c9cd9478634e9d4e9517f4e1656314d805a01caf459",
+      "actualPng": true,
+      "sha256After": "8b0ef63cb14bb10158472c9cd9478634e9d4e9517f4e1656314d805a01caf459",
+      "unchanged": true
+    },
+    "/imagens_megabox/Caixas Plásticas e Bin Industriais-hero.png": {
+      "bytes": 2568740,
+      "sha256": "256505eee785466ee508788963b4341ad1566f9cf81082f6f4c2fb4f45ec1351",
+      "actualPng": true,
+      "sha256After": "256505eee785466ee508788963b4341ad1566f9cf81082f6f4c2fb4f45ec1351",
+      "unchanged": true
+    },
+    "/imagens_megabox/caixas-plasticas-e-bin-industriais-hero.png": {
+      "bytes": 2568740,
+      "sha256": "256505eee785466ee508788963b4341ad1566f9cf81082f6f4c2fb4f45ec1351",
+      "actualPng": true,
+      "sha256After": "256505eee785466ee508788963b4341ad1566f9cf81082f6f4c2fb4f45ec1351",
+      "unchanged": true
+    },
+    "/imagens_megabox/chapatex-hero.png": {
+      "bytes": 3043001,
+      "sha256": "3816f3701d71522cd4531165ea883842719f3bab38a1561068751575b0f2333a",
+      "actualPng": true,
+      "sha256After": "3816f3701d71522cd4531165ea883842719f3bab38a1561068751575b0f2333a",
+      "unchanged": true
+    },
+    "/imagens_megabox/chapatex.png": {
+      "bytes": 3043001,
+      "sha256": "3816f3701d71522cd4531165ea883842719f3bab38a1561068751575b0f2333a",
+      "actualPng": true,
+      "sha256After": "3816f3701d71522cd4531165ea883842719f3bab38a1561068751575b0f2333a",
+      "unchanged": true
+    },
+    "/imagens_megabox/chapatex.webp": {
+      "bytes": 3043001,
+      "sha256": "3816f3701d71522cd4531165ea883842719f3bab38a1561068751575b0f2333a",
+      "actualPng": true,
+      "sha256After": "3816f3701d71522cd4531165ea883842719f3bab38a1561068751575b0f2333a",
+      "unchanged": true
+    },
+    "/imagens_megabox/cobertura-nacional.png": {
+      "bytes": 2247399,
+      "sha256": "ce0bc0bf32cb2e1f128c86431e8fea2e88d593dbbbbb55a44372d675555c58b4",
+      "actualPng": true,
+      "sha256After": "ce0bc0bf32cb2e1f128c86431e8fea2e88d593dbbbbb55a44372d675555c58b4",
+      "unchanged": true
+    },
+    "/imagens_megabox/Credibilidade e Resultados Comprovados.jpeg": {
+      "bytes": 273295,
+      "sha256": "847f9df3cab45e4dab1f8ad31020e3dca5a650c61b087c15d4aecdc6d2d59f51",
+      "actualPng": false,
+      "sha256After": "847f9df3cab45e4dab1f8ad31020e3dca5a650c61b087c15d4aecdc6d2d59f51",
+      "unchanged": true
+    },
+    "/imagens_megabox/credibilidade.png": {
+      "bytes": 2224597,
+      "sha256": "b0876cdcf95ef92a2b333c2f5a9094f5baf6078fbe317853251e0e060fb35f04",
+      "actualPng": true,
+      "sha256After": "b0876cdcf95ef92a2b333c2f5a9094f5baf6078fbe317853251e0e060fb35f04",
+      "unchanged": true
+    },
+    "/imagens_megabox/desquinado-hero.png": {
+      "bytes": 3087991,
+      "sha256": "ccc3acece0a197741e8a780ee4970be171d20ca68db122602091fb97c3dd8905",
+      "actualPng": true,
+      "sha256After": "ccc3acece0a197741e8a780ee4970be171d20ca68db122602091fb97c3dd8905",
+      "unchanged": true
+    },
+    "/imagens_megabox/desquinado1.png": {
+      "bytes": 1281552,
+      "sha256": "ee2cce9443328941c6decce920890b57a44bb61b1cddb45b35ffe1949cd7b7dd",
+      "actualPng": true,
+      "sha256After": "ee2cce9443328941c6decce920890b57a44bb61b1cddb45b35ffe1949cd7b7dd",
+      "unchanged": true
+    },
+    "/imagens_megabox/Diferenciais e Compromisso com o Cliente.jpeg": {
+      "bytes": 307684,
+      "sha256": "fddcc9eafc4abacaee8a514ee12a55025677349d2de445f019514cead0a8a179",
+      "actualPng": false,
+      "sha256After": "fddcc9eafc4abacaee8a514ee12a55025677349d2de445f019514cead0a8a179",
+      "unchanged": true
+    },
+    "/imagens_megabox/diferenciais.png": {
+      "bytes": 2326832,
+      "sha256": "4407028a718d50aeb4e512312f54bbe1df5a3e95b29a0954e605b9a8b4ef3cb5",
+      "actualPng": true,
+      "sha256After": "4407028a718d50aeb4e512312f54bbe1df5a3e95b29a0954e605b9a8b4ef3cb5",
+      "unchanged": true
+    },
+    "/imagens_megabox/drivein-hero.png": {
+      "bytes": 2679402,
+      "sha256": "4c8a2ee266e4993798d01b7deb905ff51fa4e9813522b1b7487897055cecbe75",
+      "actualPng": true,
+      "sha256After": "4c8a2ee266e4993798d01b7deb905ff51fa4e9813522b1b7487897055cecbe75",
+      "unchanged": true
+    },
+    "/imagens_megabox/empilhadeira.png": {
+      "bytes": 176372,
+      "sha256": "bfd3a2e2be238ff6b47eda1e99fd154bb3265e25f13be3d9ab566dc2eda60465",
+      "actualPng": false,
+      "sha256After": "bfd3a2e2be238ff6b47eda1e99fd154bb3265e25f13be3d9ab566dc2eda60465",
+      "unchanged": true
+    },
+    "/imagens_megabox/estrado_plastico.jpeg": {
+      "bytes": 8053,
+      "sha256": "10fdd7fe2f8c51fb1d92f9e3f3a1be49a4e9bf9c9d955ebc1479a686d8569eec",
+      "actualPng": false,
+      "sha256After": "10fdd7fe2f8c51fb1d92f9e3f3a1be49a4e9bf9c9d955ebc1479a686d8569eec",
+      "unchanged": true
+    },
+    "/imagens_megabox/estradometalico-hero.png": {
+      "bytes": 3750467,
+      "sha256": "83aff3821f25748d25205d4bbaacebf10080bdcc469ac35481ef8f46da71ca5f",
+      "actualPng": true,
+      "sha256After": "83aff3821f25748d25205d4bbaacebf10080bdcc469ac35481ef8f46da71ca5f",
+      "unchanged": true
+    },
+    "/imagens_megabox/film_stretch-2.png": {
+      "bytes": 2061447,
+      "sha256": "6b422e642a526ea6c7997de7106d4101f5fdca25fe825af5206650c4a80ffe73",
+      "actualPng": true,
+      "sha256After": "6b422e642a526ea6c7997de7106d4101f5fdca25fe825af5206650c4a80ffe73",
+      "unchanged": true
+    },
+    "/imagens_megabox/film_stretch.webp": {
+      "bytes": 56090,
+      "sha256": "184c6346a152068fe2f733cd49bf68ae5d8a55d3a4674bec2b822d1f6fadb4a4",
+      "actualPng": false,
+      "sha256After": "184c6346a152068fe2f733cd49bf68ae5d8a55d3a4674bec2b822d1f6fadb4a4",
+      "unchanged": true
+    },
+    "/imagens_megabox/filmestretch-hero.png": {
+      "bytes": 2109915,
+      "sha256": "861e0168d626655e8edbd869ce8ca4a39429773bd1b70feff1948cf3631fa536",
+      "actualPng": true,
+      "sha256After": "861e0168d626655e8edbd869ce8ca4a39429773bd1b70feff1948cf3631fa536",
+      "unchanged": true
+    },
+    "/imagens_megabox/filmestretch.png": {
+      "bytes": 2055077,
+      "sha256": "f6546f9c0cfb4e08ad5b8052b33ea87b10ff6afb214a4fa53032ded3f002dce8",
+      "actualPng": true,
+      "sha256After": "f6546f9c0cfb4e08ad5b8052b33ea87b10ff6afb214a4fa53032ded3f002dce8",
+      "unchanged": true
+    },
+    "/imagens_megabox/formulario.png": {
+      "bytes": 718170,
+      "sha256": "c263e81219bd5db72e8f9c7aef81253aab9d0c3d3d87d365c483a0c64dddf621",
+      "actualPng": true,
+      "sha256After": "c263e81219bd5db72e8f9c7aef81253aab9d0c3d3d87d365c483a0c64dddf621",
+      "unchanged": true
+    },
+    "/imagens_megabox/formulário.png": {
+      "bytes": 718170,
+      "sha256": "c263e81219bd5db72e8f9c7aef81253aab9d0c3d3d87d365c483a0c64dddf621",
+      "actualPng": true,
+      "sha256After": "c263e81219bd5db72e8f9c7aef81253aab9d0c3d3d87d365c483a0c64dddf621",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/chapatex.avif": {
+      "bytes": 3371,
+      "sha256": "9892505456c0f2e20415c624e362f652dcb3b9b9928086d2c922c2bbcab14354",
+      "actualPng": false,
+      "sha256After": "9892505456c0f2e20415c624e362f652dcb3b9b9928086d2c922c2bbcab14354",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/estradodeplastico1.avif": {
+      "bytes": 4899,
+      "sha256": "bfd27278a20318ec757f926d252b5fc96789fbf354f4eeef3f3ae86b5e728a82",
+      "actualPng": false,
+      "sha256After": "bfd27278a20318ec757f926d252b5fc96789fbf354f4eeef3f3ae86b5e728a82",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/estradodeplastico2.avif": {
+      "bytes": 7839,
+      "sha256": "11befb8a08110dddd8bfe1b8ca79f72249ef2b44ebe076bc507c28074e264571",
+      "actualPng": false,
+      "sha256After": "11befb8a08110dddd8bfe1b8ca79f72249ef2b44ebe076bc507c28074e264571",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/estradodeplastico3.avif": {
+      "bytes": 9005,
+      "sha256": "6444f550aee43f77c932965127145444005faeb3f8f20be408a962717b173d6c",
+      "actualPng": false,
+      "sha256After": "6444f550aee43f77c932965127145444005faeb3f8f20be408a962717b173d6c",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/europalete-vistafrontal.avif": {
+      "bytes": 6236,
+      "sha256": "9513b2d8ffc89bfafe5f9b0701227bfb38ba6512d1fe3d29c76504e0857850fa",
+      "actualPng": false,
+      "sha256After": "9513b2d8ffc89bfafe5f9b0701227bfb38ba6512d1fe3d29c76504e0857850fa",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/europalete-vistainferior.avif": {
+      "bytes": 10923,
+      "sha256": "74ddda247eff726bd5942830e7905344923a9eaf67f68140dda5e29fe1240b6e",
+      "actualPng": false,
+      "sha256After": "74ddda247eff726bd5942830e7905344923a9eaf67f68140dda5e29fe1240b6e",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/europalete-vistalateral.avif": {
+      "bytes": 5428,
+      "sha256": "36f254c5bb2a99dfaa0c5b6a712891729acf6a7335874832535a7d86a96ad51b",
+      "actualPng": false,
+      "sha256After": "36f254c5bb2a99dfaa0c5b6a712891729acf6a7335874832535a7d86a96ad51b",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/europalete-vistasuperior.avif": {
+      "bytes": 6236,
+      "sha256": "9513b2d8ffc89bfafe5f9b0701227bfb38ba6512d1fe3d29c76504e0857850fa",
+      "actualPng": false,
+      "sha256After": "9513b2d8ffc89bfafe5f9b0701227bfb38ba6512d1fe3d29c76504e0857850fa",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/europalete.avif": {
+      "bytes": 13442,
+      "sha256": "ee72f6579241c1f0e2335cc2900f2bdd2aabcec1298268d86d220140a5873674",
+      "actualPng": false,
+      "sha256After": "ee72f6579241c1f0e2335cc2900f2bdd2aabcec1298268d86d220140a5873674",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/filmestretch.avif": {
+      "bytes": 13127,
+      "sha256": "49b1322e42f893c65e60f4cd104c867cc2300ed94c4540fd8743eed44f14ee98",
+      "actualPng": false,
+      "sha256After": "49b1322e42f893c65e60f4cd104c867cc2300ed94c4540fd8743eed44f14ee98",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM 4 BARROTES COM REFORÇO-vistafrontal.avif": {
+      "bytes": 3117,
+      "sha256": "d62cb92392abe71b8335de561539a036c5897a55c08c879b2cef18ffac27e343",
+      "actualPng": false,
+      "sha256After": "d62cb92392abe71b8335de561539a036c5897a55c08c879b2cef18ffac27e343",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM 4 BARROTES COM REFORÇO-vistainferior.avif": {
+      "bytes": 6562,
+      "sha256": "22637306a8319a1353e177a79051dfa352e8daeae2e4781b7551fc6ef6d5ac32",
+      "actualPng": false,
+      "sha256After": "22637306a8319a1353e177a79051dfa352e8daeae2e4781b7551fc6ef6d5ac32",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM 4 BARROTES COM REFORÇO-vistalateral.avif": {
+      "bytes": 4588,
+      "sha256": "a1a76b2302d813b84852ac57c5998e0c22d992608e5e5cf26fb5e97f95ffd6ef",
+      "actualPng": false,
+      "sha256After": "a1a76b2302d813b84852ac57c5998e0c22d992608e5e5cf26fb5e97f95ffd6ef",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM 4 BARROTES COM REFORÇO-vistasuperior.avif": {
+      "bytes": 7963,
+      "sha256": "db61f5ec3316b3caf1580b8cce2d54577f7b8b2831e5a5e2deed03a95f58ed43",
+      "actualPng": false,
+      "sha256After": "db61f5ec3316b3caf1580b8cce2d54577f7b8b2831e5a5e2deed03a95f58ed43",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM 4 BARROTES COM REFORÇO.avif": {
+      "bytes": 10980,
+      "sha256": "e99466ca538dc2d7bba4ff0c7ddca2d668f732accd4b0bf1adc055cabef1b4e4",
+      "actualPng": false,
+      "sha256After": "e99466ca538dc2d7bba4ff0c7ddca2d668f732accd4b0bf1adc055cabef1b4e4",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM 4 BARROTES SEM REFORÇO-vistafrontal.avif": {
+      "bytes": 2472,
+      "sha256": "a78f827f2e68ed9a28b883341c7f5f5f2f7b3b2339cc8bf8e5afed3c8e195131",
+      "actualPng": false,
+      "sha256After": "a78f827f2e68ed9a28b883341c7f5f5f2f7b3b2339cc8bf8e5afed3c8e195131",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM 4 BARROTES SEM REFORÇO-vistainferior.avif": {
+      "bytes": 7276,
+      "sha256": "63227742959e7b9805022feca5f29de6d67151e659b86ce71c0fc72b7189694f",
+      "actualPng": false,
+      "sha256After": "63227742959e7b9805022feca5f29de6d67151e659b86ce71c0fc72b7189694f",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM 4 BARROTES SEM REFORÇO-vistalateral.avif": {
+      "bytes": 3395,
+      "sha256": "0af1bec7cdb8441f2cf9e9632a51e6cf6cf274b9f22bba3cc7ba52d60ebced44",
+      "actualPng": false,
+      "sha256After": "0af1bec7cdb8441f2cf9e9632a51e6cf6cf274b9f22bba3cc7ba52d60ebced44",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM 4 BARROTES SEM REFORÇO-vistasuperior.avif": {
+      "bytes": 8458,
+      "sha256": "49b214f02ce2195249453a8476583c2f48891b75b9b47614ad2207b72de38de6",
+      "actualPng": false,
+      "sha256After": "49b214f02ce2195249453a8476583c2f48891b75b9b47614ad2207b72de38de6",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM 4 BARROTES SEM REFORÇO.avif": {
+      "bytes": 11102,
+      "sha256": "499101a66260020b510fa35d068513b054b2c8d15e6355694a3bde8b0893c83f",
+      "actualPng": false,
+      "sha256After": "499101a66260020b510fa35d068513b054b2c8d15e6355694a3bde8b0893c83f",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES COM REFORÇO-vistafrontal.avif": {
+      "bytes": 2210,
+      "sha256": "dca20f56d7c45e331ce4b69bf361fefb62104be606dea283cd6a2fc38ae76df2",
+      "actualPng": false,
+      "sha256After": "dca20f56d7c45e331ce4b69bf361fefb62104be606dea283cd6a2fc38ae76df2",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES COM REFORÇO-vistainferior.avif": {
+      "bytes": 6130,
+      "sha256": "1925b61613adbe8741788d39def0457d2b07150ae5fcdd5dbc207d04378d884f",
+      "actualPng": false,
+      "sha256After": "1925b61613adbe8741788d39def0457d2b07150ae5fcdd5dbc207d04378d884f",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES COM REFORÇO-vistalateral.avif": {
+      "bytes": 3801,
+      "sha256": "ad84016f19a34e4abc99fd1cec8ecd5ca7f6f475c6eaa8dcf2c21f53e8b0c93e",
+      "actualPng": false,
+      "sha256After": "ad84016f19a34e4abc99fd1cec8ecd5ca7f6f475c6eaa8dcf2c21f53e8b0c93e",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES COM REFORÇO-vistasuperior.avif": {
+      "bytes": 7122,
+      "sha256": "b7f486ff4a2bbff50f3476f2cf06af957068059d898cc46b728d7a1d9da80d49",
+      "actualPng": false,
+      "sha256After": "b7f486ff4a2bbff50f3476f2cf06af957068059d898cc46b728d7a1d9da80d49",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES COM REFORÇO.avif": {
+      "bytes": 10586,
+      "sha256": "99a23163a1f274b924b767257f0f83b23f12f2a125f473477af8780a545e5523",
+      "actualPng": false,
+      "sha256After": "99a23163a1f274b924b767257f0f83b23f12f2a125f473477af8780a545e5523",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES E DUPLA FACE-vistafrontal.avif": {
+      "bytes": 2981,
+      "sha256": "c8d0e88e3a7db01966d9a00d8ab7ab5af1009aaeefe49087a2f35fdc9148ebd5",
+      "actualPng": false,
+      "sha256After": "c8d0e88e3a7db01966d9a00d8ab7ab5af1009aaeefe49087a2f35fdc9148ebd5",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES E DUPLA FACE-vistainferior.avif": {
+      "bytes": 6520,
+      "sha256": "48ef415fc17e29f32b5d3774b2f597ae32fd9ea0eb2d5bb5b36b47c677de5e9f",
+      "actualPng": false,
+      "sha256After": "48ef415fc17e29f32b5d3774b2f597ae32fd9ea0eb2d5bb5b36b47c677de5e9f",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES E DUPLA FACE-vistalateral.avif": {
+      "bytes": 4952,
+      "sha256": "14f930959c1470566e2ce754660cdc5dd017c89a9af18eee49c8dbbd9b2e096e",
+      "actualPng": false,
+      "sha256After": "14f930959c1470566e2ce754660cdc5dd017c89a9af18eee49c8dbbd9b2e096e",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES E DUPLA FACE-vistasuperior.avif": {
+      "bytes": 7648,
+      "sha256": "9488707705984a9ca26717a9749eeb7f2a5ee1e7a628c36b184cc626caa8db56",
+      "actualPng": false,
+      "sha256After": "9488707705984a9ca26717a9749eeb7f2a5ee1e7a628c36b184cc626caa8db56",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES E DUPLA FACE.avif": {
+      "bytes": 10841,
+      "sha256": "431d8ee0d7c959cf8eebac196f5577ec0d3d4efffd68af16da7f0f8ae280bc08",
+      "actualPng": false,
+      "sha256After": "431d8ee0d7c959cf8eebac196f5577ec0d3d4efffd68af16da7f0f8ae280bc08",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES SEM REFORÇO-vistafrontal.avif": {
+      "bytes": 2276,
+      "sha256": "fb50cf9de638c7ca5f475a908db752209a0fe4aa408a5c38c166bdc8ea32849a",
+      "actualPng": false,
+      "sha256After": "fb50cf9de638c7ca5f475a908db752209a0fe4aa408a5c38c166bdc8ea32849a",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES SEM REFORÇO-vistainferior.avif": {
+      "bytes": 6279,
+      "sha256": "551a6b16ee653f6e5fcf5dd7508ec5217205065c76c0ffd3033b1402fdfebb5f",
+      "actualPng": false,
+      "sha256After": "551a6b16ee653f6e5fcf5dd7508ec5217205065c76c0ffd3033b1402fdfebb5f",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES SEM REFORÇO-vistalateral.avif": {
+      "bytes": 3022,
+      "sha256": "754ac00af2e112bcfa0c93dfcab851cead0c8dc1935bd61478e6b4060c171bd3",
+      "actualPng": false,
+      "sha256After": "754ac00af2e112bcfa0c93dfcab851cead0c8dc1935bd61478e6b4060c171bd3",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES SEM REFORÇO-vistasuperior.avif": {
+      "bytes": 7465,
+      "sha256": "3006a628ff6b3f18c02c437b6c7967bdfdd6667e558b20fd6ee439e15b66079e",
+      "actualPng": false,
+      "sha256After": "3006a628ff6b3f18c02c437b6c7967bdfdd6667e558b20fd6ee439e15b66079e",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES SEM REFORÇO.avif": {
+      "bytes": 11107,
+      "sha256": "27399eb8aa8463982b0c4a8c085c1a1f35992f26cfa80f9df7dd21007d8756eb",
+      "actualPng": false,
+      "sha256After": "27399eb8aa8463982b0c4a8c085c1a1f35992f26cfa80f9df7dd21007d8756eb",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES, COM ESFORÇO E COM ABAS-vistafrontal.avif": {
+      "bytes": 2539,
+      "sha256": "ad0e65dcbcba01ac2af89aaa9410ff42f5de19fbc869674688e4f67fbec04659",
+      "actualPng": false,
+      "sha256After": "ad0e65dcbcba01ac2af89aaa9410ff42f5de19fbc869674688e4f67fbec04659",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES, COM ESFORÇO E COM ABAS-vistainferior.avif": {
+      "bytes": 7020,
+      "sha256": "fd85c1481f74e38d2a6199520ffa96803cff5f76566a8e807049dba48d7a1fa4",
+      "actualPng": false,
+      "sha256After": "fd85c1481f74e38d2a6199520ffa96803cff5f76566a8e807049dba48d7a1fa4",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES, COM ESFORÇO E COM ABAS-vistalateral.avif": {
+      "bytes": 4302,
+      "sha256": "8df1995533a46d7bd377d3fca8d9adad91afe357f71f87a98ec8d9df39757af1",
+      "actualPng": false,
+      "sha256After": "8df1995533a46d7bd377d3fca8d9adad91afe357f71f87a98ec8d9df39757af1",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES, COM ESFORÇO E COM ABAS-vistasuperior.avif": {
+      "bytes": 8194,
+      "sha256": "94eb189248d1060f79c401f8699c52a248de57f8e8e7163b2e7ecb6c051f63c1",
+      "actualPng": false,
+      "sha256After": "94eb189248d1060f79c401f8699c52a248de57f8e8e7163b2e7ecb6c051f63c1",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES, COM ESFORÇO E COM ABAS.avif": {
+      "bytes": 11258,
+      "sha256": "f60e6e910b9866bae59dbd3edb33a82b9b1a09632ef015324eac5adc902e8942",
+      "actualPng": false,
+      "sha256After": "f60e6e910b9866bae59dbd3edb33a82b9b1a09632ef015324eac5adc902e8942",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES, SEM ESFORÇO E COM ABAS-vistafrontal.avif": {
+      "bytes": 2453,
+      "sha256": "b87d31d5afe32ae869509d967fc4f4ecbf1f616ddb0d64a60a492fdbc613b88a",
+      "actualPng": false,
+      "sha256After": "b87d31d5afe32ae869509d967fc4f4ecbf1f616ddb0d64a60a492fdbc613b88a",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES, SEM ESFORÇO E COM ABAS-vistainferior.avif": {
+      "bytes": 7826,
+      "sha256": "e8761a2b6ab68a9d910ab7a02a246bcd0343f36d96f6b2af02e73ccf9812eb95",
+      "actualPng": false,
+      "sha256After": "e8761a2b6ab68a9d910ab7a02a246bcd0343f36d96f6b2af02e73ccf9812eb95",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES, SEM ESFORÇO E COM ABAS-vistalateral.avif": {
+      "bytes": 3991,
+      "sha256": "566b07f85faddbf64044d0dd597600b9ef084555565cd32babc2ff72dd4a792e",
+      "actualPng": false,
+      "sha256After": "566b07f85faddbf64044d0dd597600b9ef084555565cd32babc2ff72dd4a792e",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES, SEM ESFORÇO E COM ABAS-vistasuperior.avif": {
+      "bytes": 8831,
+      "sha256": "9ee7ab6ff3558dbcaf96be045cfaf683c6293f8fd06c8acc5ec020d8b33e5cf0",
+      "actualPng": false,
+      "sha256After": "9ee7ab6ff3558dbcaf96be045cfaf683c6293f8fd06c8acc5ec020d8b33e5cf0",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS COM BARROTES, SEM ESFORÇO E COM ABAS.avif": {
+      "bytes": 10810,
+      "sha256": "6b7be9f1222225214e7406c5cb74336a2c9220191a27bb336230cde39a69ac6f",
+      "actualPng": false,
+      "sha256After": "6b7be9f1222225214e7406c5cb74336a2c9220191a27bb336230cde39a69ac6f",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS DUPLA FACE, COM BARROTES E COM ABAS-vistafrontal.avif": {
+      "bytes": 2565,
+      "sha256": "a9e588c6b1ea8b54bbb0b9bf91fecfcf0d4098b647788bf3584530885a92c524",
+      "actualPng": false,
+      "sha256After": "a9e588c6b1ea8b54bbb0b9bf91fecfcf0d4098b647788bf3584530885a92c524",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS DUPLA FACE, COM BARROTES E COM ABAS-vistainferior.avif": {
+      "bytes": 8456,
+      "sha256": "9a8a62fdfbefd306aa81f27ab7cf5aacab23734368e1aeecdf538ba8e82af194",
+      "actualPng": false,
+      "sha256After": "9a8a62fdfbefd306aa81f27ab7cf5aacab23734368e1aeecdf538ba8e82af194",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS DUPLA FACE, COM BARROTES E COM ABAS-vistalateral.avif": {
+      "bytes": 5092,
+      "sha256": "fa08133ac7e652afbcd3f3b4097cbca7c21b0fc70fea9918580116cf096f3ae0",
+      "actualPng": false,
+      "sha256After": "fa08133ac7e652afbcd3f3b4097cbca7c21b0fc70fea9918580116cf096f3ae0",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS DUPLA FACE, COM BARROTES E COM ABAS-vistasuperior.avif": {
+      "bytes": 8780,
+      "sha256": "41cc2003204f433b402a2423854ef4cbf8f7009f08cf644b3cbfefe55cdfe4cf",
+      "actualPng": false,
+      "sha256After": "41cc2003204f433b402a2423854ef4cbf8f7009f08cf644b3cbfefe55cdfe4cf",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 2 ENTRADAS DUPLA FACE, COM BARROTES E COM ABAS.avif": {
+      "bytes": 11283,
+      "sha256": "0235ba6d5bbe261c0fe2c9923f037830f52ab8133e7f40eda7b22572629e94d7",
+      "actualPng": false,
+      "sha256After": "0235ba6d5bbe261c0fe2c9923f037830f52ab8133e7f40eda7b22572629e94d7",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADA COM ABAS-vistafrontal.avif": {
+      "bytes": 3716,
+      "sha256": "09c51597b0f4edcf60c3eb05eed1e938de0a554c2cb8b6387916d2664ad3de38",
+      "actualPng": false,
+      "sha256After": "09c51597b0f4edcf60c3eb05eed1e938de0a554c2cb8b6387916d2664ad3de38",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADA COM ABAS-vistainferior.avif": {
+      "bytes": 6360,
+      "sha256": "0827adc138ddbf4a9214c0d61e295776d173772d7ea9e3275a4056aa94d10a6d",
+      "actualPng": false,
+      "sha256After": "0827adc138ddbf4a9214c0d61e295776d173772d7ea9e3275a4056aa94d10a6d",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADA COM ABAS-vistalateral.avif": {
+      "bytes": 2834,
+      "sha256": "d4ba0a6717472dc593741700bd88d3ff341da46e93352cdf91460c88854b5eb7",
+      "actualPng": false,
+      "sha256After": "d4ba0a6717472dc593741700bd88d3ff341da46e93352cdf91460c88854b5eb7",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADA COM ABAS-vistasuperior.avif": {
+      "bytes": 7748,
+      "sha256": "82a8fdd5a17ba35f471a8e1880382d895028c2786c8de7b92efe09c9644531ee",
+      "actualPng": false,
+      "sha256After": "82a8fdd5a17ba35f471a8e1880382d895028c2786c8de7b92efe09c9644531ee",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADA COM ABAS.avif": {
+      "bytes": 11862,
+      "sha256": "e5ffbed6b4916ce06ce1f16f6437d89a392275d4672e6392878a1597b71dda4f",
+      "actualPng": false,
+      "sha256After": "e5ffbed6b4916ce06ce1f16f6437d89a392275d4672e6392878a1597b71dda4f",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS BÁSICO-vistafrontal.avif": {
+      "bytes": 3389,
+      "sha256": "c679a7b94cab1c0a8d6eac294487c4c5178b3a3b7a500bbe6574fe774a7b32a0",
+      "actualPng": false,
+      "sha256After": "c679a7b94cab1c0a8d6eac294487c4c5178b3a3b7a500bbe6574fe774a7b32a0",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS BÁSICO-vistainferior.avif": {
+      "bytes": 6749,
+      "sha256": "7f1047382852466c5d0834c6259ce91f8d3a9f1cf3ce7464b6ae9b6a9ebc137a",
+      "actualPng": false,
+      "sha256After": "7f1047382852466c5d0834c6259ce91f8d3a9f1cf3ce7464b6ae9b6a9ebc137a",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS BÁSICO-vistalateral.avif": {
+      "bytes": 2783,
+      "sha256": "4fdb2a7ed360d44bcc1f62da195f54f1929d6c993e20b0893ae8a764773ed0e4",
+      "actualPng": false,
+      "sha256After": "4fdb2a7ed360d44bcc1f62da195f54f1929d6c993e20b0893ae8a764773ed0e4",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS BÁSICO-vistasuperior.avif": {
+      "bytes": 7321,
+      "sha256": "15348a07b14266963818728f5d7182346c18d6d8ee1c8783f9f25da079aa4cf4",
+      "actualPng": false,
+      "sha256After": "15348a07b14266963818728f5d7182346c18d6d8ee1c8783f9f25da079aa4cf4",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS BÁSICO.avif": {
+      "bytes": 11755,
+      "sha256": "90b6a455a511214b97d128209458c3e82b01344be97ec2f7534c4a7e83f829bb",
+      "actualPng": false,
+      "sha256After": "90b6a455a511214b97d128209458c3e82b01344be97ec2f7534c4a7e83f829bb",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM 16 TOCOS-vistafrontal.avif": {
+      "bytes": 3628,
+      "sha256": "88796b23f4d41e64449d4819c4b5bcbf0b949f13360b28354bf33eed12a5e3b5",
+      "actualPng": false,
+      "sha256After": "88796b23f4d41e64449d4819c4b5bcbf0b949f13360b28354bf33eed12a5e3b5",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM 16 TOCOS-vistainferior.avif": {
+      "bytes": 6963,
+      "sha256": "7b5cf5952240aab5744e50addb7a8da46be9fcee1fdbb2399db0397ed38aea0e",
+      "actualPng": false,
+      "sha256After": "7b5cf5952240aab5744e50addb7a8da46be9fcee1fdbb2399db0397ed38aea0e",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM 16 TOCOS-vistalateral.avif": {
+      "bytes": 2978,
+      "sha256": "636b526d8dadd29861352d593ba17892ce443c3219bba046d5c488b1e6c3242c",
+      "actualPng": false,
+      "sha256After": "636b526d8dadd29861352d593ba17892ce443c3219bba046d5c488b1e6c3242c",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM 16 TOCOS-vistasuperipor.avif": {
+      "bytes": 7745,
+      "sha256": "714bddbe6212f3f12c5e4a109fd6a1bc4da8cd647cb518e4beab75dbe1c847f2",
+      "actualPng": false,
+      "sha256After": "714bddbe6212f3f12c5e4a109fd6a1bc4da8cd647cb518e4beab75dbe1c847f2",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM 16 TOCOS.avif": {
+      "bytes": 12480,
+      "sha256": "0af00ded2968a4153529cd10f54c315e56a364b42da66a58fdef3d857f0ab36f",
+      "actualPng": false,
+      "sha256After": "0af00ded2968a4153529cd10f54c315e56a364b42da66a58fdef3d857f0ab36f",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM BARROTES, COM REFORÇO E COM ABAS-vistafrontal.avif": {
+      "bytes": 3723,
+      "sha256": "2a5b8fc963120c2f1c7a68095897d249ab3fdf2837ac73ba3c518ee9a394e108",
+      "actualPng": false,
+      "sha256After": "2a5b8fc963120c2f1c7a68095897d249ab3fdf2837ac73ba3c518ee9a394e108",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM BARROTES, COM REFORÇO E COM ABAS-vistainferior.avif": {
+      "bytes": 6570,
+      "sha256": "34e10805942746f2b64bbfb6cbb679850e1598dd52afb04df48017efed5f2e85",
+      "actualPng": false,
+      "sha256After": "34e10805942746f2b64bbfb6cbb679850e1598dd52afb04df48017efed5f2e85",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM BARROTES, COM REFORÇO E COM ABAS-vistalateral.avif": {
+      "bytes": 2635,
+      "sha256": "12253ee28f481197a28d38ff1604f5160d0850c3e78b505af7f7f7782b807f29",
+      "actualPng": false,
+      "sha256After": "12253ee28f481197a28d38ff1604f5160d0850c3e78b505af7f7f7782b807f29",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM BARROTES, COM REFORÇO E COM ABAS-vistasuperior.avif": {
+      "bytes": 7653,
+      "sha256": "8d3e10f07d57369610e1e1c07a7e4f8803d3a32b19f21be1ce8a70e46fbc6bbd",
+      "actualPng": false,
+      "sha256After": "8d3e10f07d57369610e1e1c07a7e4f8803d3a32b19f21be1ce8a70e46fbc6bbd",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM BARROTES, COM REFORÇO E COM ABAS.avif": {
+      "bytes": 11862,
+      "sha256": "3fb69e465c8c5731fbb9572609983db1b8e9e1615718819122f4faeabcf8e5fc",
+      "actualPng": false,
+      "sha256After": "3fb69e465c8c5731fbb9572609983db1b8e9e1615718819122f4faeabcf8e5fc",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM BARROTES, SEM REFORÇO E COM ABAS-vistafrontal.avif": {
+      "bytes": 2970,
+      "sha256": "cdbb2513a3854324d33765211e2c85efa7fa237f7d41fc4e912260b19298da1a",
+      "actualPng": false,
+      "sha256After": "cdbb2513a3854324d33765211e2c85efa7fa237f7d41fc4e912260b19298da1a",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM BARROTES, SEM REFORÇO E COM ABAS-vistainferior.avif": {
+      "bytes": 7062,
+      "sha256": "5288210191e83d23811218fbb352ec78dd60d2407d3566210e2e526cecb535f0",
+      "actualPng": false,
+      "sha256After": "5288210191e83d23811218fbb352ec78dd60d2407d3566210e2e526cecb535f0",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM BARROTES, SEM REFORÇO E COM ABAS-vistalateral.avif": {
+      "bytes": 2565,
+      "sha256": "3e5daa3957a00b85d98ced394dccdd595f989c92500dfe48485776944ffd005a",
+      "actualPng": false,
+      "sha256After": "3e5daa3957a00b85d98ced394dccdd595f989c92500dfe48485776944ffd005a",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM BARROTES, SEM REFORÇO E COM ABAS-vistasuperior.avif": {
+      "bytes": 8562,
+      "sha256": "976ed394ce2432f44f5dcd972870a2e1856c7f412000c59ee828ac59b08927c7",
+      "actualPng": false,
+      "sha256After": "976ed394ce2432f44f5dcd972870a2e1856c7f412000c59ee828ac59b08927c7",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS COM BARROTES, SEM REFORÇO E COM ABAS.avif": {
+      "bytes": 11664,
+      "sha256": "ac5e1880f491243cab76e7bb9d98e3ec6353d17c508c50b8ffa2a7096ce68af3",
+      "actualPng": false,
+      "sha256After": "ac5e1880f491243cab76e7bb9d98e3ec6353d17c508c50b8ffa2a7096ce68af3",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS REFORÇADO-vistafrontal.avif": {
+      "bytes": 3535,
+      "sha256": "a1eb3839673c61cf1fd556c5c45804193ac6295ff1f39688ea785f17259e9543",
+      "actualPng": false,
+      "sha256After": "a1eb3839673c61cf1fd556c5c45804193ac6295ff1f39688ea785f17259e9543",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS REFORÇADO-vistainferior.avif": {
+      "bytes": 5868,
+      "sha256": "9e003dde964c81e387fe263246c6a510ad0034825b851f3a19ad7da7e644a3cb",
+      "actualPng": false,
+      "sha256After": "9e003dde964c81e387fe263246c6a510ad0034825b851f3a19ad7da7e644a3cb",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS REFORÇADO-vistalateral.avif": {
+      "bytes": 2785,
+      "sha256": "a8a571952fe4751c13400b87bcce66f918ec4e521ab19694a33889065caa4367",
+      "actualPng": false,
+      "sha256After": "a8a571952fe4751c13400b87bcce66f918ec4e521ab19694a33889065caa4367",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS REFORÇADO-vistasuperior.avif": {
+      "bytes": 7208,
+      "sha256": "5ecfeafcec7603284c039f00a06428c984253b67228571371d46ed362fc542a5",
+      "actualPng": false,
+      "sha256After": "5ecfeafcec7603284c039f00a06428c984253b67228571371d46ed362fc542a5",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE 4 ENTRADAS REFORÇADO.avif": {
+      "bytes": 11490,
+      "sha256": "57ed15074c3f075ff2d0a29a4d426163bc5bf98ffaa5c4fe58779d827d693ec9",
+      "actualPng": false,
+      "sha256After": "57ed15074c3f075ff2d0a29a4d426163bc5bf98ffaa5c4fe58779d827d693ec9",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE COM BARROTES E COM REFORÇO-vistafrontal.avif": {
+      "bytes": 3648,
+      "sha256": "4cd7321c7be6346d6c014a46ff67a98065c921f6acceef2d9fd7c931724a7372",
+      "actualPng": false,
+      "sha256After": "4cd7321c7be6346d6c014a46ff67a98065c921f6acceef2d9fd7c931724a7372",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE COM BARROTES E COM REFORÇO-vistainferior.avif": {
+      "bytes": 5546,
+      "sha256": "266c27734c5a900598544bdd97aa7bb52ef5048f7d419970394a63928be51fc1",
+      "actualPng": false,
+      "sha256After": "266c27734c5a900598544bdd97aa7bb52ef5048f7d419970394a63928be51fc1",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE COM BARROTES E COM REFORÇO-vistalateral.avif": {
+      "bytes": 3330,
+      "sha256": "2e8ff9525d83bb8297b3c2e511813d0083cafe58cb6c22515efef6609a9e2fa0",
+      "actualPng": false,
+      "sha256After": "2e8ff9525d83bb8297b3c2e511813d0083cafe58cb6c22515efef6609a9e2fa0",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE COM BARROTES E COM REFORÇO-vistasuperior.avif": {
+      "bytes": 7106,
+      "sha256": "1b3270236d2c7bb9ee6437e8536daf10b3acdcc7db2e7de029b799a2e1955eac",
+      "actualPng": false,
+      "sha256After": "1b3270236d2c7bb9ee6437e8536daf10b3acdcc7db2e7de029b799a2e1955eac",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE COM BARROTES E COM REFORÇO.avif": {
+      "bytes": 11786,
+      "sha256": "21e281388b97d1427e2df20c30131ba238b16a7d13c5de33aa881b79637bb12c",
+      "actualPng": false,
+      "sha256After": "21e281388b97d1427e2df20c30131ba238b16a7d13c5de33aa881b79637bb12c",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE COM BARROTES SEM REFORÇO-vistafrontal.avif": {
+      "bytes": 3678,
+      "sha256": "2100dcee4d08c8e9671dae62337e140f23a3b1ae69d4edc7d422c42b6096216a",
+      "actualPng": false,
+      "sha256After": "2100dcee4d08c8e9671dae62337e140f23a3b1ae69d4edc7d422c42b6096216a",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE COM BARROTES SEM REFORÇO-vistainferior.avif": {
+      "bytes": 5752,
+      "sha256": "dcc3832c4252e8fb4893c96abe9ee524e3f72ad6eadb0e7425284ccba5cb4a6f",
+      "actualPng": false,
+      "sha256After": "dcc3832c4252e8fb4893c96abe9ee524e3f72ad6eadb0e7425284ccba5cb4a6f",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE COM BARROTES SEM REFORÇO-vistalateral.avif": {
+      "bytes": 2580,
+      "sha256": "1b8219ff30fca5bcbe0afd6193ef80c3a1225081de024e62120a694b85afe833",
+      "actualPng": false,
+      "sha256After": "1b8219ff30fca5bcbe0afd6193ef80c3a1225081de024e62120a694b85afe833",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE COM BARROTES SEM REFORÇO-vistasuperior.avif": {
+      "bytes": 7283,
+      "sha256": "04a25110d40ee401a5f6afd2b61a44cc4b4355eb2a946b5107999a806350ee43",
+      "actualPng": false,
+      "sha256After": "04a25110d40ee401a5f6afd2b61a44cc4b4355eb2a946b5107999a806350ee43",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/PALETE COM BARROTES SEM REFORÇO.avif": {
+      "bytes": 11745,
+      "sha256": "755d9d0e3faf0fceebd43dd55e5c734896131d4b0c3f7fae3ba0cc6a23f45ba6",
+      "actualPng": false,
+      "sha256After": "755d9d0e3faf0fceebd43dd55e5c734896131d4b0c3f7fae3ba0cc6a23f45ba6",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletedealuminio.avif": {
+      "bytes": 5853,
+      "sha256": "db91e6a3f29f943cb5cf29bc74ed08f68e07c76c6e04eb2d0d112b1ffee5ec28",
+      "actualPng": false,
+      "sha256After": "db91e6a3f29f943cb5cf29bc74ed08f68e07c76c6e04eb2d0d112b1ffee5ec28",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletedeaço.avif": {
+      "bytes": 5178,
+      "sha256": "32e5e68d77db2c69e4ce7083a25414f13b7cd2cc5907a4594990c3442775cd4f",
+      "actualPng": false,
+      "sha256After": "32e5e68d77db2c69e4ce7083a25414f13b7cd2cc5907a4594990c3442775cd4f",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletedecontenção.avif": {
+      "bytes": 7501,
+      "sha256": "6aca1d3408d9c9228d237f9b34d2bc5f951f151fa91b691d989848094dbe6d7d",
+      "actualPng": false,
+      "sha256After": "6aca1d3408d9c9228d237f9b34d2bc5f951f151fa91b691d989848094dbe6d7d",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletedeplasticoliso.avif": {
+      "bytes": 4976,
+      "sha256": "27b43e4868e1931b157397161caf657856efafd934ac70f8a25b2c0ec7d69297",
+      "actualPng": false,
+      "sha256After": "27b43e4868e1931b157397161caf657856efafd934ac70f8a25b2c0ec7d69297",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletedeplasticovazado.avif": {
+      "bytes": 7009,
+      "sha256": "627c98c5b9bf07ac205dc2f7bc13b581ffb6a790505a852c3df2412895e24f82",
+      "actualPng": false,
+      "sha256After": "627c98c5b9bf07ac205dc2f7bc13b581ffb6a790505a852c3df2412895e24f82",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paleteoneway-vistafrontal.avif": {
+      "bytes": 8081,
+      "sha256": "3d3bbbabe06e9f8ab92b07922f5de3b8f1a3e5886df4c5817dcb1f0e07623074",
+      "actualPng": false,
+      "sha256After": "3d3bbbabe06e9f8ab92b07922f5de3b8f1a3e5886df4c5817dcb1f0e07623074",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paleteoneway-vistainferior.avif": {
+      "bytes": 10993,
+      "sha256": "bf32902f9f1ac84d29f33b72a15556907f0d2403413fa98cf5f0aab6f604695b",
+      "actualPng": false,
+      "sha256After": "bf32902f9f1ac84d29f33b72a15556907f0d2403413fa98cf5f0aab6f604695b",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paleteoneway-vistalateral.avif": {
+      "bytes": 6061,
+      "sha256": "cf2d0710151a1b42d88d02b517542d18d7b7df99977cdac20f78bfedffd626da",
+      "actualPng": false,
+      "sha256After": "cf2d0710151a1b42d88d02b517542d18d7b7df99977cdac20f78bfedffd626da",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paleteoneway-vistasuperior.avif": {
+      "bytes": 13737,
+      "sha256": "7a908bfa8eb5b39c58d3418d0c98a0b63926722a303ae71eab5fd4ddec791a96",
+      "actualPng": false,
+      "sha256After": "7a908bfa8eb5b39c58d3418d0c98a0b63926722a303ae71eab5fd4ddec791a96",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paleteoneway.avif": {
+      "bytes": 15008,
+      "sha256": "73ebaf87387c440a90f890538d75dfe6b25d1f00a96945911d03dc8c17814535",
+      "actualPng": false,
+      "sha256After": "73ebaf87387c440a90f890538d75dfe6b25d1f00a96945911d03dc8c17814535",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletepbr1-vistafrontal.avif": {
+      "bytes": 8491,
+      "sha256": "8b88d76ae53b7dfe14e0c76465fe111cbd3331c5d0b4ade8a93e671060aba437",
+      "actualPng": false,
+      "sha256After": "8b88d76ae53b7dfe14e0c76465fe111cbd3331c5d0b4ade8a93e671060aba437",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletepbr1-vistainferior.avif": {
+      "bytes": 15190,
+      "sha256": "4653e8e21a47f19b4b710b1a51687e07f73f409c1ae75afd1642ce72d3b2304d",
+      "actualPng": false,
+      "sha256After": "4653e8e21a47f19b4b710b1a51687e07f73f409c1ae75afd1642ce72d3b2304d",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletepbr1-vistalateral.avif": {
+      "bytes": 7573,
+      "sha256": "a0e4878261490833cdc8231ea997670c77cedc030f9f74889a23016f9d21165d",
+      "actualPng": false,
+      "sha256After": "a0e4878261490833cdc8231ea997670c77cedc030f9f74889a23016f9d21165d",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletepbr1-vistasuperior.avif": {
+      "bytes": 8491,
+      "sha256": "8b88d76ae53b7dfe14e0c76465fe111cbd3331c5d0b4ade8a93e671060aba437",
+      "actualPng": false,
+      "sha256After": "8b88d76ae53b7dfe14e0c76465fe111cbd3331c5d0b4ade8a93e671060aba437",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletepbr1.avif": {
+      "bytes": 14271,
+      "sha256": "8be8234214531d66e3647e9a52ae01e653d6a94d9d5d7640e2407d400dc9d9e2",
+      "actualPng": false,
+      "sha256After": "8be8234214531d66e3647e9a52ae01e653d6a94d9d5d7640e2407d400dc9d9e2",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletepbr2-vistafrontal.avif": {
+      "bytes": 9246,
+      "sha256": "b7c290183549ccac3e95bbdf02e8b13f1162043e90c99c683b87c91bf0d64013",
+      "actualPng": false,
+      "sha256After": "b7c290183549ccac3e95bbdf02e8b13f1162043e90c99c683b87c91bf0d64013",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletepbr2-vistalateral.avif": {
+      "bytes": 7437,
+      "sha256": "4fd222f5a6e3e349b6dd040e0ed15531bebf61dc42e001163c87d8fa7f44c8c1",
+      "actualPng": false,
+      "sha256After": "4fd222f5a6e3e349b6dd040e0ed15531bebf61dc42e001163c87d8fa7f44c8c1",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletepbr2-vistasuperior.avif": {
+      "bytes": 9246,
+      "sha256": "b7c290183549ccac3e95bbdf02e8b13f1162043e90c99c683b87c91bf0d64013",
+      "actualPng": false,
+      "sha256After": "b7c290183549ccac3e95bbdf02e8b13f1162043e90c99c683b87c91bf0d64013",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletepbr2-visteinferior.avif": {
+      "bytes": 13760,
+      "sha256": "c7c30223c072df49cc8250f42c60e84d6f5e63d6204a2d3e2be3bbf0db14bd67",
+      "actualPng": false,
+      "sha256After": "c7c30223c072df49cc8250f42c60e84d6f5e63d6204a2d3e2be3bbf0db14bd67",
+      "unchanged": true
+    },
+    "/imagens_megabox/fotos-3d/paletepbr2.avif": {
+      "bytes": 14652,
+      "sha256": "1338df375dd009ad78a9b4cb11d53cef48593be13b77cd510898e21764face3b",
+      "actualPng": false,
+      "sha256After": "1338df375dd009ad78a9b4cb11d53cef48593be13b77cd510898e21764face3b",
+      "unchanged": true
+    },
+    "/imagens_megabox/gaiolaaramada-hero.png": {
+      "bytes": 2564424,
+      "sha256": "293c7085b0b500bb0c88e41cc316aa37481ae71ee43eb859550c8dff0045969c",
+      "actualPng": true,
+      "sha256After": "293c7085b0b500bb0c88e41cc316aa37481ae71ee43eb859550c8dff0045969c",
+      "unchanged": true
+    },
+    "/imagens_megabox/galpao_logistica.webp": {
+      "bytes": 333176,
+      "sha256": "d9f85968be7ae7de3fe396186430d6af27cd63b561d72541a23a099f7c1f6f3b",
+      "actualPng": false,
+      "sha256After": "d9f85968be7ae7de3fe396186430d6af27cd63b561d72541a23a099f7c1f6f3b",
+      "unchanged": true
+    },
+    "/imagens_megabox/gestao.png": {
+      "bytes": 2034609,
+      "sha256": "d281d1013b511107f5e98e700c6fb56af0067effb1031678c300fe8315ad0dcf",
+      "actualPng": true,
+      "sha256After": "d281d1013b511107f5e98e700c6fb56af0067effb1031678c300fe8315ad0dcf",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-1.jpg": {
+      "bytes": 13495316,
+      "sha256": "19235632f0a58a6250db5cff8ded509850a7166f5b856697263c6ee9914171c3",
+      "actualPng": false,
+      "sha256After": "19235632f0a58a6250db5cff8ded509850a7166f5b856697263c6ee9914171c3",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-2.png": {
+      "bytes": 2123652,
+      "sha256": "02edbbe18d568994bf43fcf70e5cc1e14b77a427b82a84251465eec64f7e3617",
+      "actualPng": true,
+      "sha256After": "02edbbe18d568994bf43fcf70e5cc1e14b77a427b82a84251465eec64f7e3617",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-3.png": {
+      "bytes": 2439189,
+      "sha256": "0f1647ad7f3c5484a90ed2db2820275810e3d87db154f7512e49cb28c319042c",
+      "actualPng": true,
+      "sha256After": "0f1647ad7f3c5484a90ed2db2820275810e3d87db154f7512e49cb28c319042c",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-madeiraplastico.png": {
+      "bytes": 2316632,
+      "sha256": "01e45d72fd54c237ab67d453917807775a1890ad47bcadb43dd2bd870e61dc32",
+      "actualPng": true,
+      "sha256After": "01e45d72fd54c237ab67d453917807775a1890ad47bcadb43dd2bd870e61dc32",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-palelemonobloco.png": {
+      "bytes": 2022579,
+      "sha256": "0fbb9d32ec1f7c3835d9ac176bba6f33bccde1c3033586d64e2eb01564ecb620",
+      "actualPng": true,
+      "sha256After": "0fbb9d32ec1f7c3835d9ac176bba6f33bccde1c3033586d64e2eb01564ecb620",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-palete-monobloco.png": {
+      "bytes": 2022579,
+      "sha256": "0fbb9d32ec1f7c3835d9ac176bba6f33bccde1c3033586d64e2eb01564ecb620",
+      "actualPng": true,
+      "sha256After": "0fbb9d32ec1f7c3835d9ac176bba6f33bccde1c3033586d64e2eb01564ecb620",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paleteabaulado.png": {
+      "bytes": 2473036,
+      "sha256": "61afdddc879c8ff3bde2cea54523bb9962ed1baad4083c694c68cd528e009975",
+      "actualPng": true,
+      "sha256After": "61afdddc879c8ff3bde2cea54523bb9962ed1baad4083c694c68cd528e009975",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletechanfrado.png": {
+      "bytes": 2613364,
+      "sha256": "9a1b008bda7527a75c9118fee5d725a47498fa8e2aa3d117f80bc5fdee51c933",
+      "actualPng": true,
+      "sha256After": "9a1b008bda7527a75c9118fee5d725a47498fa8e2aa3d117f80bc5fdee51c933",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletedesquinado.png": {
+      "bytes": 3087991,
+      "sha256": "ccc3acece0a197741e8a780ee4970be171d20ca68db122602091fb97c3dd8905",
+      "actualPng": true,
+      "sha256After": "ccc3acece0a197741e8a780ee4970be171d20ca68db122602091fb97c3dd8905",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paleteduasentradas.png": {
+      "bytes": 2286916,
+      "sha256": "47192587ba6898b109f40a12bd1c7d36ee86b3cca097cc63024589954cc8a229",
+      "actualPng": true,
+      "sha256After": "47192587ba6898b109f40a12bd1c7d36ee86b3cca097cc63024589954cc8a229",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paleteeconomico.png": {
+      "bytes": 3085041,
+      "sha256": "b3449f0eb9950b4548af03c8f60ce04bea8026364c83a8803b5137099b186055",
+      "actualPng": true,
+      "sha256After": "b3449f0eb9950b4548af03c8f60ce04bea8026364c83a8803b5137099b186055",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paleteeucalipto.png": {
+      "bytes": 2577516,
+      "sha256": "4829de5d85a5ce7479ef38edacf75aec736a5c62eee20da0a2faf08b5039dcd6",
+      "actualPng": true,
+      "sha256After": "4829de5d85a5ce7479ef38edacf75aec736a5c62eee20da0a2faf08b5039dcd6",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paleteeur.png": {
+      "bytes": 3010954,
+      "sha256": "af417927ddecc06264e014d29cfaecbd47a5c69b4506662f933325b6b86c3a91",
+      "actualPng": true,
+      "sha256After": "af417927ddecc06264e014d29cfaecbd47a5c69b4506662f933325b6b86c3a91",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletefacesimples.png": {
+      "bytes": 2313994,
+      "sha256": "03a21c33cd063412d10b037f1da806c6021476905d9159e6c5dda10e8d46e4e4",
+      "actualPng": true,
+      "sha256After": "03a21c33cd063412d10b037f1da806c6021476905d9159e6c5dda10e8d46e4e4",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paleteinjetado.png": {
+      "bytes": 2545884,
+      "sha256": "3ed11ff9ad8585c47aaf590a76606ac418ed483ce97a8c09c06dab4d52ae5c66",
+      "actualPng": true,
+      "sha256After": "3ed11ff9ad8585c47aaf590a76606ac418ed483ce97a8c09c06dab4d52ae5c66",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletemadeirabruta.png": {
+      "bytes": 3322185,
+      "sha256": "eabb17b2119227bca76da2acd5ce33bab76d4436c50a5e9a8fe6241330915244",
+      "actualPng": true,
+      "sha256After": "eabb17b2119227bca76da2acd5ce33bab76d4436c50a5e9a8fe6241330915244",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletenovo.png": {
+      "bytes": 2565299,
+      "sha256": "38b5ddf2db0aa5e5fa0b35213f7410a243cfff015243e380e579fdc3a4572232",
+      "actualPng": true,
+      "sha256After": "38b5ddf2db0aa5e5fa0b35213f7410a243cfff015243e380e579fdc3a4572232",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paleteoneway.png": {
+      "bytes": 2669268,
+      "sha256": "fdd07f90cc087ce74e2b458215e38028efee247af8feea20b00e88b68c2d8850",
+      "actualPng": true,
+      "sha256After": "fdd07f90cc087ce74e2b458215e38028efee247af8feea20b00e88b68c2d8850",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletepinus.png": {
+      "bytes": 2138421,
+      "sha256": "32e589027a3aee6db2519ab3255833eb6e42412b202d8974f4a812bbeb485dd4",
+      "actualPng": true,
+      "sha256After": "32e589027a3aee6db2519ab3255833eb6e42412b202d8974f4a812bbeb485dd4",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletepolietileno.png": {
+      "bytes": 2343257,
+      "sha256": "75e75d8efbf6adfa2cb399ec2ae5374a72d0fdc05824c4ef009f4e946fc6169c",
+      "actualPng": true,
+      "sha256After": "75e75d8efbf6adfa2cb399ec2ae5374a72d0fdc05824c4ef009f4e946fc6169c",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletequatroentradas.png": {
+      "bytes": 2690277,
+      "sha256": "1132e12407aacaa3e1e771612c8c455bb0c8be5be1daef4c32c6e437127cb46f",
+      "actualPng": true,
+      "sha256After": "1132e12407aacaa3e1e771612c8c455bb0c8be5be1daef4c32c6e437127cb46f",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletereformado.png": {
+      "bytes": 2821943,
+      "sha256": "d8640a921025304947069a35439bf683a617fb0fa7af674d10af568a519ac4cf",
+      "actualPng": true,
+      "sha256After": "d8640a921025304947069a35439bf683a617fb0fa7af674d10af568a519ac4cf",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletereversivel-plastico.png": {
+      "bytes": 2749955,
+      "sha256": "744cb4b34d09eae1ce1c4586ff71624d0e6eadf9f581124cdf7686d6ef273973",
+      "actualPng": true,
+      "sha256After": "744cb4b34d09eae1ce1c4586ff71624d0e6eadf9f581124cdf7686d6ef273973",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletereversível (plastico).png": {
+      "bytes": 2749955,
+      "sha256": "744cb4b34d09eae1ce1c4586ff71624d0e6eadf9f581124cdf7686d6ef273973",
+      "actualPng": true,
+      "sha256After": "744cb4b34d09eae1ce1c4586ff71624d0e6eadf9f581124cdf7686d6ef273973",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paleteseminovo.png": {
+      "bytes": 2747009,
+      "sha256": "ac791d3ebb21dd940d7a67930444f2b03fcb0022e28552abc506b3d8c6eca7a4",
+      "actualPng": true,
+      "sha256After": "ac791d3ebb21dd940d7a67930444f2b03fcb0022e28552abc506b3d8c6eca7a4",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletetratado.png": {
+      "bytes": 2762121,
+      "sha256": "c215d452a8054ef5cbb7ec192ad09b0798cdd22432b6f5459b8c0e5a406c0e72",
+      "actualPng": true,
+      "sha256After": "c215d452a8054ef5cbb7ec192ad09b0798cdd22432b6f5459b8c0e5a406c0e72",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paleteur.png": {
+      "bytes": 3010954,
+      "sha256": "af417927ddecc06264e014d29cfaecbd47a5c69b4506662f933325b6b86c3a91",
+      "actualPng": true,
+      "sha256After": "af417927ddecc06264e014d29cfaecbd47a5c69b4506662f933325b6b86c3a91",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paleteusado.png": {
+      "bytes": 176372,
+      "sha256": "bfd3a2e2be238ff6b47eda1e99fd154bb3265e25f13be3d9ab566dc2eda60465",
+      "actualPng": false,
+      "sha256After": "bfd3a2e2be238ff6b47eda1e99fd154bb3265e25f13be3d9ab566dc2eda60465",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-paletleidura.png": {
+      "bytes": 2174243,
+      "sha256": "2fb0d028460f205c9bd317c8040062696d099e5f450b26bb4f028723855516af",
+      "actualPng": true,
+      "sha256After": "2fb0d028460f205c9bd317c8040062696d099e5f450b26bb4f028723855516af",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-pbr (plástico).png": {
+      "bytes": 2811407,
+      "sha256": "fc72f9d43896a25029df29c7a52de00e6630529bc8b43161cf24f1d8b5eeb159",
+      "actualPng": true,
+      "sha256After": "fc72f9d43896a25029df29c7a52de00e6630529bc8b43161cf24f1d8b5eeb159",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-pbr-plastico.png": {
+      "bytes": 2811407,
+      "sha256": "fc72f9d43896a25029df29c7a52de00e6630529bc8b43161cf24f1d8b5eeb159",
+      "actualPng": true,
+      "sha256After": "fc72f9d43896a25029df29c7a52de00e6630529bc8b43161cf24f1d8b5eeb159",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-pbr.jpg": {
+      "bytes": 396466,
+      "sha256": "045c7f345682f82556929537548e514ef46b9a64cf032f6dc31aa0d1ae639078",
+      "actualPng": false,
+      "sha256After": "045c7f345682f82556929537548e514ef46b9a64cf032f6dc31aa0d1ae639078",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-pbr.png": {
+      "bytes": 2664037,
+      "sha256": "2c2ce8acb3581a93ada56f06a1ab901baefb9da59699e7dd277625f9d986e6d0",
+      "actualPng": true,
+      "sha256After": "2c2ce8acb3581a93ada56f06a1ab901baefb9da59699e7dd277625f9d986e6d0",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-plasticonovo.png": {
+      "bytes": 2962539,
+      "sha256": "103fc9f814e568973dfe1c164257c9b7846226cdacc266f77c5a35909baad966",
+      "actualPng": true,
+      "sha256After": "103fc9f814e568973dfe1c164257c9b7846226cdacc266f77c5a35909baad966",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-plasticoseminovo.png": {
+      "bytes": 2840122,
+      "sha256": "c246a55d6300b6ea8f3eeca0b6c37f760fcfd3c881601cdf7469cb952f26891b",
+      "actualPng": true,
+      "sha256After": "c246a55d6300b6ea8f3eeca0b6c37f760fcfd3c881601cdf7469cb952f26891b",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-plasticousado.png": {
+      "bytes": 2480300,
+      "sha256": "22bb44aa424834b55165518b381c73a22d06c8695e345fbde8bec582cac9459f",
+      "actualPng": true,
+      "sha256After": "22bb44aa424834b55165518b381c73a22d06c8695e345fbde8bec582cac9459f",
+      "unchanged": true
+    },
+    "/imagens_megabox/hero-quemsomos.jpeg": {
+      "bytes": 240173,
+      "sha256": "19383c513fda6d0c84eca05f16a200c7f4dd3238d58e26676bc6f5da73435f4c",
+      "actualPng": false,
+      "sha256After": "19383c513fda6d0c84eca05f16a200c7f4dd3238d58e26676bc6f5da73435f4c",
+      "unchanged": true
+    },
+    "/imagens_megabox/idiomas/brasil.png": {
+      "bytes": 23425,
+      "sha256": "be7ffc2b27333555725b59ab87bd1512fe2bc2ad287d0e74c7d0294641e4c883",
+      "actualPng": true,
+      "sha256After": "be7ffc2b27333555725b59ab87bd1512fe2bc2ad287d0e74c7d0294641e4c883",
+      "unchanged": true
+    },
+    "/imagens_megabox/idiomas/espanha.png": {
+      "bytes": 11418,
+      "sha256": "a63b68be860c5be9494ac11c1858e25a2bc3b00ad3d65ee8ca931fa6b283b9cc",
+      "actualPng": true,
+      "sha256After": "a63b68be860c5be9494ac11c1858e25a2bc3b00ad3d65ee8ca931fa6b283b9cc",
+      "unchanged": true
+    },
+    "/imagens_megabox/idiomas/estados-unidos.png": {
+      "bytes": 15121,
+      "sha256": "b412a89acbf3001dab8c65352348fdf7aca66076116337672594651f8d8fe082",
+      "actualPng": true,
+      "sha256After": "b412a89acbf3001dab8c65352348fdf7aca66076116337672594651f8d8fe082",
+      "unchanged": true
+    },
+    "/imagens_megabox/locação.png": {
+      "bytes": 2623331,
+      "sha256": "8e41b73591abd45ecda3328bbba35cce9565dedfef37fdfaa21cd46fb8864813",
+      "actualPng": true,
+      "sha256After": "8e41b73591abd45ecda3328bbba35cce9565dedfef37fdfaa21cd46fb8864813",
+      "unchanged": true
+    },
+    "/imagens_megabox/logo - Copia.png": {
+      "bytes": 5920,
+      "sha256": "c3c4220ccd27f8ee85a7d1baf0c29d313f1cffee8d05832dd675da33aff55839",
+      "actualPng": true,
+      "sha256After": "c3c4220ccd27f8ee85a7d1baf0c29d313f1cffee8d05832dd675da33aff55839",
+      "unchanged": true
+    },
+    "/imagens_megabox/logo minimalista.png": {
+      "bytes": 6322,
+      "sha256": "2d4731f201c8846d7882c73a48dac3a65f90ced213c906c0dbfeb5dbba2263ed",
+      "actualPng": true,
+      "sha256After": "2d4731f201c8846d7882c73a48dac3a65f90ced213c906c0dbfeb5dbba2263ed",
+      "unchanged": true
+    },
+    "/imagens_megabox/logo.png": {
+      "bytes": 6322,
+      "sha256": "2d4731f201c8846d7882c73a48dac3a65f90ced213c906c0dbfeb5dbba2263ed",
+      "actualPng": true,
+      "sha256After": "2d4731f201c8846d7882c73a48dac3a65f90ced213c906c0dbfeb5dbba2263ed",
+      "unchanged": true
+    },
+    "/imagens_megabox/logo.svg": {
+      "bytes": 1170,
+      "sha256": "e489dc6faf17cab0fa4cde1d3c0c19c8001c80d09448ff270f2febf2378077f7",
+      "actualPng": false,
+      "sha256After": "e489dc6faf17cab0fa4cde1d3c0c19c8001c80d09448ff270f2febf2378077f7",
+      "unchanged": true
+    },
+    "/imagens_megabox/logo_megabox.png": {
+      "bytes": 30574,
+      "sha256": "88968f1c9813c3ff2fac9b203609aff837126a83a7ef4e1800f621bed5605699",
+      "actualPng": true,
+      "sha256After": "88968f1c9813c3ff2fac9b203609aff837126a83a7ef4e1800f621bed5605699",
+      "unchanged": true
+    },
+    "/imagens_megabox/logo_megabox.webp": {
+      "bytes": 21222,
+      "sha256": "6cac2e39b7b20aa472a23d01e702e6416e16a7d28c157f3fd25aa0f151dade6e",
+      "actualPng": false,
+      "sha256After": "6cac2e39b7b20aa472a23d01e702e6416e16a7d28c157f3fd25aa0f151dade6e",
+      "unchanged": true
+    },
+    "/imagens_megabox/metal-1.png": {
+      "bytes": 2334680,
+      "sha256": "8ce7f85d83b410589df41ef830b4b053b5fd5433e6d9dad711ef5745a512d768",
+      "actualPng": true,
+      "sha256After": "8ce7f85d83b410589df41ef830b4b053b5fd5433e6d9dad711ef5745a512d768",
+      "unchanged": true
+    },
+    "/imagens_megabox/metal-2.png": {
+      "bytes": 2590772,
+      "sha256": "cd7892a3de3102e4d5795d22f0e33c5366c21f5aad5836e96c34cb26aa307542",
+      "actualPng": true,
+      "sha256After": "cd7892a3de3102e4d5795d22f0e33c5366c21f5aad5836e96c34cb26aa307542",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-madeiraplastico.png": {
+      "bytes": 2316632,
+      "sha256": "01e45d72fd54c237ab67d453917807775a1890ad47bcadb43dd2bd870e61dc32",
+      "actualPng": true,
+      "sha256After": "01e45d72fd54c237ab67d453917807775a1890ad47bcadb43dd2bd870e61dc32",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-palelemonobloco.png": {
+      "bytes": 2022579,
+      "sha256": "0fbb9d32ec1f7c3835d9ac176bba6f33bccde1c3033586d64e2eb01564ecb620",
+      "actualPng": true,
+      "sha256After": "0fbb9d32ec1f7c3835d9ac176bba6f33bccde1c3033586d64e2eb01564ecb620",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paleteabaulado.png": {
+      "bytes": 2930464,
+      "sha256": "ae29165a03bb503a30613743f2bdf44dd9e424d962031f2e7be4396367f2f181",
+      "actualPng": true,
+      "sha256After": "ae29165a03bb503a30613743f2bdf44dd9e424d962031f2e7be4396367f2f181",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletechanfrado.png": {
+      "bytes": 2613364,
+      "sha256": "9a1b008bda7527a75c9118fee5d725a47498fa8e2aa3d117f80bc5fdee51c933",
+      "actualPng": true,
+      "sha256After": "9a1b008bda7527a75c9118fee5d725a47498fa8e2aa3d117f80bc5fdee51c933",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletedesquinado.png": {
+      "bytes": 8250443,
+      "sha256": "a56b40b53aae165e1cbb759f5474396b50e7ce56f06baf704dde86eecf9a51bf",
+      "actualPng": true,
+      "sha256After": "a56b40b53aae165e1cbb759f5474396b50e7ce56f06baf704dde86eecf9a51bf",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paleteduasentradas.png": {
+      "bytes": 2286916,
+      "sha256": "47192587ba6898b109f40a12bd1c7d36ee86b3cca097cc63024589954cc8a229",
+      "actualPng": true,
+      "sha256After": "47192587ba6898b109f40a12bd1c7d36ee86b3cca097cc63024589954cc8a229",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paleteeucalipto.png": {
+      "bytes": 2577516,
+      "sha256": "4829de5d85a5ce7479ef38edacf75aec736a5c62eee20da0a2faf08b5039dcd6",
+      "actualPng": true,
+      "sha256After": "4829de5d85a5ce7479ef38edacf75aec736a5c62eee20da0a2faf08b5039dcd6",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paleteeur.png": {
+      "bytes": 2419395,
+      "sha256": "19882a492bea1c41f9bef5f0b170f9730fda2b357d00e6ede0fa3beb522dcec3",
+      "actualPng": true,
+      "sha256After": "19882a492bea1c41f9bef5f0b170f9730fda2b357d00e6ede0fa3beb522dcec3",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletefacesimples.png": {
+      "bytes": 2329207,
+      "sha256": "9b46fd203f46586e922de32fa96a3bb27eb66b63900fd0987619bb502257d91e",
+      "actualPng": true,
+      "sha256After": "9b46fd203f46586e922de32fa96a3bb27eb66b63900fd0987619bb502257d91e",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paleteinjetado.png": {
+      "bytes": 2545884,
+      "sha256": "3ed11ff9ad8585c47aaf590a76606ac418ed483ce97a8c09c06dab4d52ae5c66",
+      "actualPng": true,
+      "sha256After": "3ed11ff9ad8585c47aaf590a76606ac418ed483ce97a8c09c06dab4d52ae5c66",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletemadeirabruta.png": {
+      "bytes": 3322185,
+      "sha256": "eabb17b2119227bca76da2acd5ce33bab76d4436c50a5e9a8fe6241330915244",
+      "actualPng": true,
+      "sha256After": "eabb17b2119227bca76da2acd5ce33bab76d4436c50a5e9a8fe6241330915244",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paleteoneway.png": {
+      "bytes": 2669268,
+      "sha256": "fdd07f90cc087ce74e2b458215e38028efee247af8feea20b00e88b68c2d8850",
+      "actualPng": true,
+      "sha256After": "fdd07f90cc087ce74e2b458215e38028efee247af8feea20b00e88b68c2d8850",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletepinus.png": {
+      "bytes": 2835158,
+      "sha256": "9d25edd64370448f2b4a363acdc170cfcc06fc4a71f90a7c7d0289abaac252a0",
+      "actualPng": true,
+      "sha256After": "9d25edd64370448f2b4a363acdc170cfcc06fc4a71f90a7c7d0289abaac252a0",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletepolietileno.png": {
+      "bytes": 2343257,
+      "sha256": "75e75d8efbf6adfa2cb399ec2ae5374a72d0fdc05824c4ef009f4e946fc6169c",
+      "actualPng": true,
+      "sha256After": "75e75d8efbf6adfa2cb399ec2ae5374a72d0fdc05824c4ef009f4e946fc6169c",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletequatroentradas.png": {
+      "bytes": 2605399,
+      "sha256": "f3142344c79d1833fb82ca5f73a8472fbe242acd7166b0e94bee7e02d567b2df",
+      "actualPng": true,
+      "sha256After": "f3142344c79d1833fb82ca5f73a8472fbe242acd7166b0e94bee7e02d567b2df",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletereformado.png": {
+      "bytes": 2821943,
+      "sha256": "d8640a921025304947069a35439bf683a617fb0fa7af674d10af568a519ac4cf",
+      "actualPng": true,
+      "sha256After": "d8640a921025304947069a35439bf683a617fb0fa7af674d10af568a519ac4cf",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletereversível (plastico).png": {
+      "bytes": 2749955,
+      "sha256": "744cb4b34d09eae1ce1c4586ff71624d0e6eadf9f581124cdf7686d6ef273973",
+      "actualPng": true,
+      "sha256After": "744cb4b34d09eae1ce1c4586ff71624d0e6eadf9f581124cdf7686d6ef273973",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletetratado.png": {
+      "bytes": 2762121,
+      "sha256": "c215d452a8054ef5cbb7ec192ad09b0798cdd22432b6f5459b8c0e5a406c0e72",
+      "actualPng": true,
+      "sha256After": "c215d452a8054ef5cbb7ec192ad09b0798cdd22432b6f5459b8c0e5a406c0e72",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paleteur.png": {
+      "bytes": 3010954,
+      "sha256": "af417927ddecc06264e014d29cfaecbd47a5c69b4506662f933325b6b86c3a91",
+      "actualPng": true,
+      "sha256After": "af417927ddecc06264e014d29cfaecbd47a5c69b4506662f933325b6b86c3a91",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-paletleidura.png": {
+      "bytes": 2174243,
+      "sha256": "2fb0d028460f205c9bd317c8040062696d099e5f450b26bb4f028723855516af",
+      "actualPng": true,
+      "sha256After": "2fb0d028460f205c9bd317c8040062696d099e5f450b26bb4f028723855516af",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-pbr (plástico).png": {
+      "bytes": 2811407,
+      "sha256": "fc72f9d43896a25029df29c7a52de00e6630529bc8b43161cf24f1d8b5eeb159",
+      "actualPng": true,
+      "sha256After": "fc72f9d43896a25029df29c7a52de00e6630529bc8b43161cf24f1d8b5eeb159",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-plasticonovo.png": {
+      "bytes": 2962539,
+      "sha256": "103fc9f814e568973dfe1c164257c9b7846226cdacc266f77c5a35909baad966",
+      "actualPng": true,
+      "sha256After": "103fc9f814e568973dfe1c164257c9b7846226cdacc266f77c5a35909baad966",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-plasticoseminovo.png": {
+      "bytes": 2840122,
+      "sha256": "c246a55d6300b6ea8f3eeca0b6c37f760fcfd3c881601cdf7469cb952f26891b",
+      "actualPng": true,
+      "sha256After": "c246a55d6300b6ea8f3eeca0b6c37f760fcfd3c881601cdf7469cb952f26891b",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/hero-plasticousado.png": {
+      "bytes": 2480300,
+      "sha256": "22bb44aa424834b55165518b381c73a22d06c8695e345fbde8bec582cac9459f",
+      "actualPng": true,
+      "sha256After": "22bb44aa424834b55165518b381c73a22d06c8695e345fbde8bec582cac9459f",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-abaulado.png": {
+      "bytes": 2900257,
+      "sha256": "ee59ba995ef93e4a39a9b6c61e95590db4f072ec284ebbbfda42cff6824d2aa8",
+      "actualPng": true,
+      "sha256After": "ee59ba995ef93e4a39a9b6c61e95590db4f072ec284ebbbfda42cff6824d2aa8",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-chanfrado.png": {
+      "bytes": 799376,
+      "sha256": "d8d8f3eebf4a79ce0509964f98fc376342029e5b80488c0c4a07de59907ab922",
+      "actualPng": true,
+      "sha256After": "d8d8f3eebf4a79ce0509964f98fc376342029e5b80488c0c4a07de59907ab922",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-duasentradas.png": {
+      "bytes": 2390677,
+      "sha256": "1b7325a4927887399876cabc34e8206f7d7e24f0740dfa713c75ca0801a561bc",
+      "actualPng": true,
+      "sha256After": "1b7325a4927887399876cabc34e8206f7d7e24f0740dfa713c75ca0801a561bc",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-eucalipto.png": {
+      "bytes": 3420453,
+      "sha256": "d401c1df1879cd022d4bb416aacf2f5a63bf6d9d34a3321fa1c49e60b47423b1",
+      "actualPng": true,
+      "sha256After": "d401c1df1879cd022d4bb416aacf2f5a63bf6d9d34a3321fa1c49e60b47423b1",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-eur.png": {
+      "bytes": 2196524,
+      "sha256": "3f3da6fbf81565e031b3c9ae2ecf8c57970c8125cfd20f881fb2f4cda9167bd0",
+      "actualPng": true,
+      "sha256After": "3f3da6fbf81565e031b3c9ae2ecf8c57970c8125cfd20f881fb2f4cda9167bd0",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-facesimples.png": {
+      "bytes": 2502032,
+      "sha256": "6f6f372882d2aab2746849b72f64586d54794de60fc7248a05d0462d0ca0ea4a",
+      "actualPng": true,
+      "sha256After": "6f6f372882d2aab2746849b72f64586d54794de60fc7248a05d0462d0ca0ea4a",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-injetado.png": {
+      "bytes": 2732110,
+      "sha256": "efd258c821a90db67fc0f37ee95891d2ecb27d0573bf9e005526c377b925dc63",
+      "actualPng": true,
+      "sha256After": "efd258c821a90db67fc0f37ee95891d2ecb27d0573bf9e005526c377b925dc63",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-leidura.png": {
+      "bytes": 2588391,
+      "sha256": "a0c94695becc92837be1eedd26ab75e6b607ab447e74fc4a7d856d3cf7365691",
+      "actualPng": true,
+      "sha256After": "a0c94695becc92837be1eedd26ab75e6b607ab447e74fc4a7d856d3cf7365691",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-madeirabruta.png": {
+      "bytes": 982730,
+      "sha256": "cd33233c10c2496b9d6d167a6ab6f01c29210a02a37fdb29c94bc3dde5f08eb4",
+      "actualPng": true,
+      "sha256After": "cd33233c10c2496b9d6d167a6ab6f01c29210a02a37fdb29c94bc3dde5f08eb4",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-madeiraplastico.png": {
+      "bytes": 2449534,
+      "sha256": "668f7eed0c7cb44e1611e487dc14d2777d0e1cb0423a58cff1e9b89ac7959218",
+      "actualPng": true,
+      "sha256After": "668f7eed0c7cb44e1611e487dc14d2777d0e1cb0423a58cff1e9b89ac7959218",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-monobloco.png": {
+      "bytes": 1939777,
+      "sha256": "5ebd6aa57d6f5b6eba37f7888f683db9b84d6266de491cef741a1dcc14f1d842",
+      "actualPng": true,
+      "sha256After": "5ebd6aa57d6f5b6eba37f7888f683db9b84d6266de491cef741a1dcc14f1d842",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-oneway.png": {
+      "bytes": 2878914,
+      "sha256": "3656349f5659999f8a370d7f240930fe5a264a86d57c38f226133d3c80f92129",
+      "actualPng": true,
+      "sha256After": "3656349f5659999f8a370d7f240930fe5a264a86d57c38f226133d3c80f92129",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-pbr (plastico).png": {
+      "bytes": 3216456,
+      "sha256": "3f1de81f67d9b9a0ef03698e07887513e8610327903a148d39d5674990898bf9",
+      "actualPng": true,
+      "sha256After": "3f1de81f67d9b9a0ef03698e07887513e8610327903a148d39d5674990898bf9",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-pinus.png": {
+      "bytes": 2527127,
+      "sha256": "857fd0fcb44cc0dc9cfc8c8c1bd278d46a33937055bf202da50baac54e1d71bd",
+      "actualPng": true,
+      "sha256After": "857fd0fcb44cc0dc9cfc8c8c1bd278d46a33937055bf202da50baac54e1d71bd",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-plasticonovo.png": {
+      "bytes": 2709617,
+      "sha256": "d1246d2416dfe8528ff79e95c735ca15a1872b1b93d2563f001332e1fbedd734",
+      "actualPng": true,
+      "sha256After": "d1246d2416dfe8528ff79e95c735ca15a1872b1b93d2563f001332e1fbedd734",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-plasticoseminovo.png": {
+      "bytes": 2576845,
+      "sha256": "e9e0957d3883a4b30cb0c6604125a53694ca534763a57ab404d4a324627a2079",
+      "actualPng": true,
+      "sha256After": "e9e0957d3883a4b30cb0c6604125a53694ca534763a57ab404d4a324627a2079",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-plasticousado.png": {
+      "bytes": 2996840,
+      "sha256": "256c14c2b0b4ce71b1e6ffdad09f296854034ffd80cfa7fe1a9d6ad679c719de",
+      "actualPng": true,
+      "sha256After": "256c14c2b0b4ce71b1e6ffdad09f296854034ffd80cfa7fe1a9d6ad679c719de",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-polietileno.png": {
+      "bytes": 3119577,
+      "sha256": "8052df5cadc3f21dd26d042ab9bf241dbf6ad6a60e398e9f3e23732222180dbf",
+      "actualPng": true,
+      "sha256After": "8052df5cadc3f21dd26d042ab9bf241dbf6ad6a60e398e9f3e23732222180dbf",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-reversível (plastico).png": {
+      "bytes": 2847357,
+      "sha256": "acead6524218a2edb6988cc4bc4b0400f99c48272262e47be22c4059cacfba6a",
+      "actualPng": true,
+      "sha256After": "acead6524218a2edb6988cc4bc4b0400f99c48272262e47be22c4059cacfba6a",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/palete-tratado.png": {
+      "bytes": 2710379,
+      "sha256": "d9f1faecc9014d3bd83ea9b1bd01cad0b2283956eafee105c901cd808bb8cc32",
+      "actualPng": true,
+      "sha256After": "d9f1faecc9014d3bd83ea9b1bd01cad0b2283956eafee105c901cd808bb8cc32",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/paletechanfrado1.png": {
+      "bytes": 917601,
+      "sha256": "d755d7346e89ce1d9231937a8f279a9987f5ccedf59364858428f5258424bab9",
+      "actualPng": true,
+      "sha256After": "d755d7346e89ce1d9231937a8f279a9987f5ccedf59364858428f5258424bab9",
+      "unchanged": true
+    },
+    "/imagens_megabox/novas fotos/paletesquatroentradas.png": {
+      "bytes": 2511059,
+      "sha256": "341cf0d1f616f8282dd8df398467fd02975bca1cec3a181895514de58e312299",
+      "actualPng": true,
+      "sha256After": "341cf0d1f616f8282dd8df398467fd02975bca1cec3a181895514de58e312299",
+      "unchanged": true
+    },
+    "/imagens_megabox/Palete PBR.png": {
+      "bytes": 2547017,
+      "sha256": "26c8f096c7cf9347864adb22287a99e276dd5eebbca72d8b1062949966b778e5",
+      "actualPng": true,
+      "sha256After": "26c8f096c7cf9347864adb22287a99e276dd5eebbca72d8b1062949966b778e5",
+      "unchanged": true
+    },
+    "/imagens_megabox/Palete semi-novo.png": {
+      "bytes": 2822391,
+      "sha256": "9eabb3f150302c595dc71ea232b621df9471e336f43bca2d25aabd86d4042abb",
+      "actualPng": true,
+      "sha256After": "9eabb3f150302c595dc71ea232b621df9471e336f43bca2d25aabd86d4042abb",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-abaulado.png": {
+      "bytes": 2485833,
+      "sha256": "40ca3b22b067efeb5ef004ef7d59dfb0ecfcc2ac911113db4e2b3e95902373b9",
+      "actualPng": true,
+      "sha256After": "40ca3b22b067efeb5ef004ef7d59dfb0ecfcc2ac911113db4e2b3e95902373b9",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-categoriametal.png": {
+      "bytes": 2435397,
+      "sha256": "28b47acdbf633891133f75e2b3cfb154b03ce14c7b197087cc921a01d0de3e53",
+      "actualPng": true,
+      "sha256After": "28b47acdbf633891133f75e2b3cfb154b03ce14c7b197087cc921a01d0de3e53",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-chanfrado.png": {
+      "bytes": 799376,
+      "sha256": "d8d8f3eebf4a79ce0509964f98fc376342029e5b80488c0c4a07de59907ab922",
+      "actualPng": true,
+      "sha256After": "d8d8f3eebf4a79ce0509964f98fc376342029e5b80488c0c4a07de59907ab922",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-desquinado.png": {
+      "bytes": 1281552,
+      "sha256": "ee2cce9443328941c6decce920890b57a44bb61b1cddb45b35ffe1949cd7b7dd",
+      "actualPng": true,
+      "sha256After": "ee2cce9443328941c6decce920890b57a44bb61b1cddb45b35ffe1949cd7b7dd",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-duasentradas.png": {
+      "bytes": 2390677,
+      "sha256": "1b7325a4927887399876cabc34e8206f7d7e24f0740dfa713c75ca0801a561bc",
+      "actualPng": true,
+      "sha256After": "1b7325a4927887399876cabc34e8206f7d7e24f0740dfa713c75ca0801a561bc",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-economico.png": {
+      "bytes": 1947755,
+      "sha256": "e9995da25382c327ebe1c5e8c51ddbd65503461c643ea2e8d32e017982c3b59f",
+      "actualPng": true,
+      "sha256After": "e9995da25382c327ebe1c5e8c51ddbd65503461c643ea2e8d32e017982c3b59f",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-eucalipto.png": {
+      "bytes": 3420453,
+      "sha256": "d401c1df1879cd022d4bb416aacf2f5a63bf6d9d34a3321fa1c49e60b47423b1",
+      "actualPng": true,
+      "sha256After": "d401c1df1879cd022d4bb416aacf2f5a63bf6d9d34a3321fa1c49e60b47423b1",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-eur.png": {
+      "bytes": 590844,
+      "sha256": "17473c5c44de1cfc3c460c85ebb2b61eda6fe91e0942eafc1a7eb9e88ecb6261",
+      "actualPng": true,
+      "sha256After": "17473c5c44de1cfc3c460c85ebb2b61eda6fe91e0942eafc1a7eb9e88ecb6261",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-facesimples.png": {
+      "bytes": 2075202,
+      "sha256": "bc712c9b02729d5051d97743e191fd116c9d6e134f1a60ab45ad96243239e337",
+      "actualPng": true,
+      "sha256After": "bc712c9b02729d5051d97743e191fd116c9d6e134f1a60ab45ad96243239e337",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-injetado.png": {
+      "bytes": 2732110,
+      "sha256": "efd258c821a90db67fc0f37ee95891d2ecb27d0573bf9e005526c377b925dc63",
+      "actualPng": true,
+      "sha256After": "efd258c821a90db67fc0f37ee95891d2ecb27d0573bf9e005526c377b925dc63",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-leidura.png": {
+      "bytes": 2588391,
+      "sha256": "a0c94695becc92837be1eedd26ab75e6b607ab447e74fc4a7d856d3cf7365691",
+      "actualPng": true,
+      "sha256After": "a0c94695becc92837be1eedd26ab75e6b607ab447e74fc4a7d856d3cf7365691",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-madeirabruta.png": {
+      "bytes": 982730,
+      "sha256": "cd33233c10c2496b9d6d167a6ab6f01c29210a02a37fdb29c94bc3dde5f08eb4",
+      "actualPng": true,
+      "sha256After": "cd33233c10c2496b9d6d167a6ab6f01c29210a02a37fdb29c94bc3dde5f08eb4",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-madeiraplastico.png": {
+      "bytes": 2449534,
+      "sha256": "668f7eed0c7cb44e1611e487dc14d2777d0e1cb0423a58cff1e9b89ac7959218",
+      "actualPng": true,
+      "sha256After": "668f7eed0c7cb44e1611e487dc14d2777d0e1cb0423a58cff1e9b89ac7959218",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-monobloco.png": {
+      "bytes": 1939777,
+      "sha256": "5ebd6aa57d6f5b6eba37f7888f683db9b84d6266de491cef741a1dcc14f1d842",
+      "actualPng": true,
+      "sha256After": "5ebd6aa57d6f5b6eba37f7888f683db9b84d6266de491cef741a1dcc14f1d842",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-novo.jpg": {
+      "bytes": 194716,
+      "sha256": "a03fc4509e79e6a1f19adc948800095984261e2a7d68413684e05e315c342d42",
+      "actualPng": false,
+      "sha256After": "a03fc4509e79e6a1f19adc948800095984261e2a7d68413684e05e315c342d42",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-oneway.png": {
+      "bytes": 2878914,
+      "sha256": "3656349f5659999f8a370d7f240930fe5a264a86d57c38f226133d3c80f92129",
+      "actualPng": true,
+      "sha256After": "3656349f5659999f8a370d7f240930fe5a264a86d57c38f226133d3c80f92129",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-pbr (plastico).png": {
+      "bytes": 3216456,
+      "sha256": "3f1de81f67d9b9a0ef03698e07887513e8610327903a148d39d5674990898bf9",
+      "actualPng": true,
+      "sha256After": "3f1de81f67d9b9a0ef03698e07887513e8610327903a148d39d5674990898bf9",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-pbr-plastico.png": {
+      "bytes": 3216456,
+      "sha256": "3f1de81f67d9b9a0ef03698e07887513e8610327903a148d39d5674990898bf9",
+      "actualPng": true,
+      "sha256After": "3f1de81f67d9b9a0ef03698e07887513e8610327903a148d39d5674990898bf9",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-pinus.png": {
+      "bytes": 2527127,
+      "sha256": "857fd0fcb44cc0dc9cfc8c8c1bd278d46a33937055bf202da50baac54e1d71bd",
+      "actualPng": true,
+      "sha256After": "857fd0fcb44cc0dc9cfc8c8c1bd278d46a33937055bf202da50baac54e1d71bd",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-plasticonovo.png": {
+      "bytes": 2709617,
+      "sha256": "d1246d2416dfe8528ff79e95c735ca15a1872b1b93d2563f001332e1fbedd734",
+      "actualPng": true,
+      "sha256After": "d1246d2416dfe8528ff79e95c735ca15a1872b1b93d2563f001332e1fbedd734",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-plasticoseminovo.png": {
+      "bytes": 2576845,
+      "sha256": "e9e0957d3883a4b30cb0c6604125a53694ca534763a57ab404d4a324627a2079",
+      "actualPng": true,
+      "sha256After": "e9e0957d3883a4b30cb0c6604125a53694ca534763a57ab404d4a324627a2079",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-plasticousado.png": {
+      "bytes": 2996840,
+      "sha256": "256c14c2b0b4ce71b1e6ffdad09f296854034ffd80cfa7fe1a9d6ad679c719de",
+      "actualPng": true,
+      "sha256After": "256c14c2b0b4ce71b1e6ffdad09f296854034ffd80cfa7fe1a9d6ad679c719de",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-polietileno.png": {
+      "bytes": 3119577,
+      "sha256": "8052df5cadc3f21dd26d042ab9bf241dbf6ad6a60e398e9f3e23732222180dbf",
+      "actualPng": true,
+      "sha256After": "8052df5cadc3f21dd26d042ab9bf241dbf6ad6a60e398e9f3e23732222180dbf",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-reformado.png": {
+      "bytes": 982089,
+      "sha256": "c0fc3d5c8000ba64862cfd1f22508d8db4bacf37395ead1cd1ef7f980c7c5e44",
+      "actualPng": true,
+      "sha256After": "c0fc3d5c8000ba64862cfd1f22508d8db4bacf37395ead1cd1ef7f980c7c5e44",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-reversivel-plastico.png": {
+      "bytes": 2847357,
+      "sha256": "acead6524218a2edb6988cc4bc4b0400f99c48272262e47be22c4059cacfba6a",
+      "actualPng": true,
+      "sha256After": "acead6524218a2edb6988cc4bc4b0400f99c48272262e47be22c4059cacfba6a",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-reversível (plastico).png": {
+      "bytes": 2847357,
+      "sha256": "acead6524218a2edb6988cc4bc4b0400f99c48272262e47be22c4059cacfba6a",
+      "actualPng": true,
+      "sha256After": "acead6524218a2edb6988cc4bc4b0400f99c48272262e47be22c4059cacfba6a",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-tratado.png": {
+      "bytes": 2710379,
+      "sha256": "d9f1faecc9014d3bd83ea9b1bd01cad0b2283956eafee105c901cd808bb8cc32",
+      "actualPng": true,
+      "sha256After": "d9f1faecc9014d3bd83ea9b1bd01cad0b2283956eafee105c901cd808bb8cc32",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete-usado.png": {
+      "bytes": 2938826,
+      "sha256": "7e2bcfc88c9f4acca5ca6d95bddea48773231160a4b1c6a6f480a272f05a1a82",
+      "actualPng": true,
+      "sha256After": "7e2bcfc88c9f4acca5ca6d95bddea48773231160a4b1c6a6f480a272f05a1a82",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete_madeira.png": {
+      "bytes": 68504,
+      "sha256": "c234d4305a271d42859d0c6d3e3989bc2e27e183b030e83a00fef48b73a766de",
+      "actualPng": true,
+      "sha256After": "c234d4305a271d42859d0c6d3e3989bc2e27e183b030e83a00fef48b73a766de",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete_metal.png": {
+      "bytes": 2491912,
+      "sha256": "c028f320f7d31ae5ef8fdd741bdb07271b216e35f878d4405641c575058d3af4",
+      "actualPng": true,
+      "sha256After": "c028f320f7d31ae5ef8fdd741bdb07271b216e35f878d4405641c575058d3af4",
+      "unchanged": true
+    },
+    "/imagens_megabox/palete_plastico.webp": {
+      "bytes": 3502816,
+      "sha256": "d1d3271ccd0d802462ab55440b43a3cc6330419b2449d8b2044f4fefdacdd7b1",
+      "actualPng": true,
+      "sha256After": "d1d3271ccd0d802462ab55440b43a3cc6330419b2449d8b2044f4fefdacdd7b1",
+      "unchanged": true
+    },
+    "/imagens_megabox/paleteira.webp": {
+      "bytes": 101100,
+      "sha256": "66eafe4409acfd07f95f6f01192d4adffcd64e028b043fa908dacd9db731d223",
+      "actualPng": false,
+      "sha256After": "66eafe4409acfd07f95f6f01192d4adffcd64e028b043fa908dacd9db731d223",
+      "unchanged": true
+    },
+    "/imagens_megabox/Paletes de madeira.png": {
+      "bytes": 2671527,
+      "sha256": "35feba0db67d3c6eba515e65ed35632365692e13e825a54caf64b51f7d09dc51",
+      "actualPng": true,
+      "sha256After": "35feba0db67d3c6eba515e65ed35632365692e13e825a54caf64b51f7d09dc51",
+      "unchanged": true
+    },
+    "/imagens_megabox/Paletes de metal.png": {
+      "bytes": 2491912,
+      "sha256": "c028f320f7d31ae5ef8fdd741bdb07271b216e35f878d4405641c575058d3af4",
+      "actualPng": true,
+      "sha256After": "c028f320f7d31ae5ef8fdd741bdb07271b216e35f878d4405641c575058d3af4",
+      "unchanged": true
+    },
+    "/imagens_megabox/Paletes de plastico.png": {
+      "bytes": 3502816,
+      "sha256": "d1d3271ccd0d802462ab55440b43a3cc6330419b2449d8b2044f4fefdacdd7b1",
+      "actualPng": true,
+      "sha256After": "d1d3271ccd0d802462ab55440b43a3cc6330419b2449d8b2044f4fefdacdd7b1",
+      "unchanged": true
+    },
+    "/imagens_megabox/Paletes de plástico.png": {
+      "bytes": 3502816,
+      "sha256": "d1d3271ccd0d802462ab55440b43a3cc6330419b2449d8b2044f4fefdacdd7b1",
+      "actualPng": true,
+      "sha256After": "d1d3271ccd0d802462ab55440b43a3cc6330419b2449d8b2044f4fefdacdd7b1",
+      "unchanged": true
+    },
+    "/imagens_megabox/Paletes de plÃ¡stico.png": {
+      "bytes": 3502816,
+      "sha256": "d1d3271ccd0d802462ab55440b43a3cc6330419b2449d8b2044f4fefdacdd7b1",
+      "actualPng": true,
+      "sha256After": "d1d3271ccd0d802462ab55440b43a3cc6330419b2449d8b2044f4fefdacdd7b1",
+      "unchanged": true
+    },
+    "/imagens_megabox/paletes-madeira.png": {
+      "bytes": 2123652,
+      "sha256": "02edbbe18d568994bf43fcf70e5cc1e14b77a427b82a84251465eec64f7e3617",
+      "actualPng": true,
+      "sha256After": "02edbbe18d568994bf43fcf70e5cc1e14b77a427b82a84251465eec64f7e3617",
+      "unchanged": true
+    },
+    "/imagens_megabox/paletesquatroentradas.png": {
+      "bytes": 3060209,
+      "sha256": "5f3952bbf03a713e141c88af3beb3a644fb0aa7947b45e7b90bd38a3071dd17d",
+      "actualPng": true,
+      "sha256After": "5f3952bbf03a713e141c88af3beb3a644fb0aa7947b45e7b90bd38a3071dd17d",
+      "unchanged": true
+    },
+    "/imagens_megabox/papelao-hero.png": {
+      "bytes": 3010082,
+      "sha256": "12ad101f1bc7da3b9068b185569d8d44314e6b406f23f13c93f87adb67bf9ec2",
+      "actualPng": true,
+      "sha256After": "12ad101f1bc7da3b9068b185569d8d44314e6b406f23f13c93f87adb67bf9ec2",
+      "unchanged": true
+    },
+    "/imagens_megabox/plástico-1.png": {
+      "bytes": 3084568,
+      "sha256": "5b788544322d16750f0f7b89e44d81c100af6bb2e2755692b7bcf339bebd47ac",
+      "actualPng": true,
+      "sha256After": "5b788544322d16750f0f7b89e44d81c100af6bb2e2755692b7bcf339bebd47ac",
+      "unchanged": true
+    },
+    "/imagens_megabox/plástico-2.png": {
+      "bytes": 2791397,
+      "sha256": "d19d0ad5d6e03ccb29c9be56c893530eeea5735a288404c9b8cb87a24812533b",
+      "actualPng": true,
+      "sha256After": "d19d0ad5d6e03ccb29c9be56c893530eeea5735a288404c9b8cb87a24812533b",
+      "unchanged": true
+    },
+    "/imagens_megabox/portapaletes-hero.jpg": {
+      "bytes": 248181,
+      "sha256": "0f8db1559fa2c87e49bca2265e25288f53123d3cf9de1d11371213fcfee3c4e4",
+      "actualPng": false,
+      "sha256After": "0f8db1559fa2c87e49bca2265e25288f53123d3cf9de1d11371213fcfee3c4e4",
+      "unchanged": true
+    },
+    "/imagens_megabox/Quem somos.png": {
+      "bytes": 6322,
+      "sha256": "2d4731f201c8846d7882c73a48dac3a65f90ced213c906c0dbfeb5dbba2263ed",
+      "actualPng": true,
+      "sha256After": "2d4731f201c8846d7882c73a48dac3a65f90ced213c906c0dbfeb5dbba2263ed",
+      "unchanged": true
+    },
+    "/imagens_megabox/Quem é o grupo megabox.png": {
+      "bytes": 2324001,
+      "sha256": "bfd91815c5ae2d0c14fb8c1c306ee57ba2ede8b776edab4cfa2244b06fd45e62",
+      "actualPng": true,
+      "sha256After": "bfd91815c5ae2d0c14fb8c1c306ee57ba2ede8b776edab4cfa2244b06fd45e62",
+      "unchanged": true
+    },
+    "/imagens_megabox/quem-e-o-grupo-megabox.webp": {
+      "bytes": 21222,
+      "sha256": "6cac2e39b7b20aa472a23d01e702e6416e16a7d28c157f3fd25aa0f151dade6e",
+      "actualPng": false,
+      "sha256After": "6cac2e39b7b20aa472a23d01e702e6416e16a7d28c157f3fd25aa0f151dade6e",
+      "unchanged": true
+    },
+    "/imagens_megabox/quem-somos.png": {
+      "bytes": 6322,
+      "sha256": "2d4731f201c8846d7882c73a48dac3a65f90ced213c906c0dbfeb5dbba2263ed",
+      "actualPng": true,
+      "sha256After": "2d4731f201c8846d7882c73a48dac3a65f90ced213c906c0dbfeb5dbba2263ed",
+      "unchanged": true
+    },
+    "/imagens_megabox/quemsomos1.jpeg": {
+      "bytes": 154634,
+      "sha256": "1722f19dd7893d1bc6a13f149e4fb5beffe8fc898787c39c91aa3a841d9c33b8",
+      "actualPng": false,
+      "sha256After": "1722f19dd7893d1bc6a13f149e4fb5beffe8fc898787c39c91aa3a841d9c33b8",
+      "unchanged": true
+    },
+    "/imagens_megabox/quemsomos2.jpeg": {
+      "bytes": 201509,
+      "sha256": "0f04049ab2f3b44854036f239be648d73bd6b5a17eeee3a388ca48f08857b573",
+      "actualPng": false,
+      "sha256After": "0f04049ab2f3b44854036f239be648d73bd6b5a17eeee3a388ca48f08857b573",
+      "unchanged": true
+    },
+    "/imagens_megabox/quemsomos3.jpeg": {
+      "bytes": 219298,
+      "sha256": "581493da48c3e7131141ca5659b205d3de69a94bd0e04b1c3a94630c50d8ca0e",
+      "actualPng": false,
+      "sha256After": "581493da48c3e7131141ca5659b205d3de69a94bd0e04b1c3a94630c50d8ca0e",
+      "unchanged": true
+    },
+    "/imagens_megabox/quemsomos4.jpeg": {
+      "bytes": 205777,
+      "sha256": "4fab3fb231ff63f41d9b9c11e776a06872dbe8708a3941b713680973c3088ae2",
+      "actualPng": false,
+      "sha256After": "4fab3fb231ff63f41d9b9c11e776a06872dbe8708a3941b713680973c3088ae2",
+      "unchanged": true
+    },
+    "/imagens_megabox/racksmetalicos-hero.png": {
+      "bytes": 3211542,
+      "sha256": "766f4447eb3671a26c60d7d801a5727239867c83e5bbf77e7956949708dde230",
+      "actualPng": true,
+      "sha256After": "766f4447eb3671a26c60d7d801a5727239867c83e5bbf77e7956949708dde230",
+      "unchanged": true
+    },
+    "/imagens_megabox/relacionamento.png": {
+      "bytes": 2252147,
+      "sha256": "5c9df5798d6c12a44a362f41e6658033a300061f2675f6e6a431b3a3104c37b4",
+      "actualPng": true,
+      "sha256After": "5c9df5798d6c12a44a362f41e6658033a300061f2675f6e6a431b3a3104c37b4",
+      "unchanged": true
+    },
+    "/imagens_megabox/reutilização.png": {
+      "bytes": 2749192,
+      "sha256": "3ed808a7c7f1b9bfc87965ae24de8542615e87f72ec60ac5a0365f1a423f4087",
+      "actualPng": true,
+      "sha256After": "3ed808a7c7f1b9bfc87965ae24de8542615e87f72ec60ac5a0365f1a423f4087",
+      "unchanged": true
+    },
+    "/imagens_megabox/solucoes-completas.png": {
+      "bytes": 2247399,
+      "sha256": "ce0bc0bf32cb2e1f128c86431e8fea2e88d593dbbbbb55a44372d675555c58b4",
+      "actualPng": true,
+      "sha256After": "ce0bc0bf32cb2e1f128c86431e8fea2e88d593dbbbbb55a44372d675555c58b4",
+      "unchanged": true
+    },
+    "/imagens_megabox/todo brasil.png": {
+      "bytes": 158735,
+      "sha256": "719472310b2dc8499f24109322b0406a6320cc610a6bb26bd336fa82d7a7a903",
+      "actualPng": true,
+      "sha256After": "719472310b2dc8499f24109322b0406a6320cc610a6bb26bd336fa82d7a7a903",
+      "unchanged": true
+    },
+    "/imagens_megabox/todos os paletes.png": {
+      "bytes": 2814147,
+      "sha256": "c68b0dec4516888ae9723f8c50ffcda4ec3a2000ba101f431c7f8eaf9db0b430",
+      "actualPng": true,
+      "sha256After": "c68b0dec4516888ae9723f8c50ffcda4ec3a2000ba101f431c7f8eaf9db0b430",
+      "unchanged": true
+    },
+    "/imagens_megabox/todos-os-paletes.png": {
+      "bytes": 2814147,
+      "sha256": "c68b0dec4516888ae9723f8c50ffcda4ec3a2000ba101f431c7f8eaf9db0b430",
+      "actualPng": true,
+      "sha256After": "c68b0dec4516888ae9723f8c50ffcda4ec3a2000ba101f431c7f8eaf9db0b430",
+      "unchanged": true
+    },
+    "/intro/intro-desktop.gif": {
+      "bytes": 583920,
+      "sha256": "9a0036e4967ff868715c7bb98cc9e0ea5e30486f982d09528cbee92c2b5f056e",
+      "actualPng": false,
+      "sha256After": "9a0036e4967ff868715c7bb98cc9e0ea5e30486f982d09528cbee92c2b5f056e",
+      "unchanged": true
+    },
+    "/intro/intro-mobile.gif": {
+      "bytes": 769406,
+      "sha256": "ba873f7c1b896890e59b1a15fed48f966b5b4b58eb4d05d867969c6a35f53693",
+      "actualPng": false,
+      "sha256After": "ba873f7c1b896890e59b1a15fed48f966b5b4b58eb4d05d867969c6a35f53693",
+      "unchanged": true
+    },
+    "/models/pallet-madeira.glb": {
+      "bytes": 1228860,
+      "sha256": "e140965c97ce6a47b23017f19246afcddde3640e01e05a6bb1162be1e3b5c1ec",
+      "actualPng": false,
+      "sha256After": "e140965c97ce6a47b23017f19246afcddde3640e01e05a6bb1162be1e3b5c1ec",
+      "unchanged": true
+    },
+    "/next.svg": {
+      "bytes": 1375,
+      "sha256": "55995dfad6ecb4945a1e856ddca03c5e16aa5bf13fd21b4df6a74ae79357bcfc",
+      "actualPng": false,
+      "sha256After": "55995dfad6ecb4945a1e856ddca03c5e16aa5bf13fd21b4df6a74ae79357bcfc",
+      "unchanged": true
+    },
+    "/vercel.svg": {
+      "bytes": 128,
+      "sha256": "f081337b2fee635b455b63275406a3e7f39d6a014e25ad90dab5a67e62a12ac4",
+      "actualPng": false,
+      "sha256After": "f081337b2fee635b455b63275406a3e7f39d6a014e25ad90dab5a67e62a12ac4",
+      "unchanged": true
+    },
+    "/videos/intro-desktop.mp4": {
+      "bytes": 689044,
+      "sha256": "8108fb7a8ab2ed0b5a024b17a0444a7c44ed87bd780be44b04972d30b6387f4c",
+      "actualPng": false,
+      "sha256After": "8108fb7a8ab2ed0b5a024b17a0444a7c44ed87bd780be44b04972d30b6387f4c",
+      "unchanged": true
+    },
+    "/videos/intro-mobile.mp4": {
+      "bytes": 433054,
+      "sha256": "4fb5b498da6473a22264ba7dc1f3263d0ce923fc8b22224308142a8e7a30e8fe",
+      "actualPng": false,
+      "sha256After": "4fb5b498da6473a22264ba7dc1f3263d0ce923fc8b22224308142a8e7a30e8fe",
+      "unchanged": true
+    },
+    "/window.svg": {
+      "bytes": 385,
+      "sha256": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1",
+      "actualPng": false,
+      "sha256After": "644768c4aaeb4767bce293344eeb0c125fb804a94d801440424072202d85e3a1",
+      "unchanged": true
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "checked_at_utc": "2026-11-27T11:21:42.7681103Z",
+  "status": "passed_local_reorganization_checks",
+  "public_root": "C:/Users/Lenovo/Documents/ChatGPT/Megabox-Plataforma/public_html",
+  "source_package": "C:/Users/Lenovo/Documents/ChatGPT/Megabox/dist/megabox-php-public_html.zip",
+  "source_package_sha256": "1f072cebba120f1ad0f8c4db1157b64fcae1c7202fd3c59bda9523dbbbbee866",
+  "package_comparison": {
+    "zip_files": 1389,
+    "folder_files": 1389,
+    "files_verified_by_sha256": 1389,
+    "differences": [],
+    "extra_files": [],
+    "bubble_v1_files_present": [],
+    "bubble_v1_router_config_references": []
+  },
+  "public_audit": {
+    "command": "node tests/public-audit.mjs public_html C:/Users/Lenovo/Documents/ChatGPT/Megabox/original",
+    "exit_code": 0,
+    "ok": true,
+    "originalPages": 251,
+    "routes": 251,
+    "snapshotsChecked": 251,
+    "assetReferencesChecked": 5556,
+    "cssAssetReferencesChecked": 271,
+    "warnings": [],
+    "failures": []
+  },
+  "php_syntax": {
+    "binary": "C:/Users/Lenovo/Documents/ChatGPT/Megabox/.runtime/php83/php.exe",
+    "mode": "-n -l for each PHP file in public_html",
+    "files": 276,
+    "failures": []
+  },
+  "http_integration": {
+    "command": "node tests/integration.mjs",
+    "exit_code": 0,
+    "ok": true,
+    "httpChecks": 287,
+    "pages": 251,
+    "provider_mode": "Local mock-upstream on loopback only",
+    "php_port": 18182,
+    "php_extensions": [
+      "curl",
+      "openssl"
+    ],
+    "verified": [
+      "251 routes and preserved GTM markup",
+      "session login/logout for administrator and seller",
+      "CSRF enforcement",
+      "proxy parameters and role scoping",
+      "catalog create/read/update/delete on mock only",
+      "anonymous analytics forwarding",
+      "reports and heatmap",
+      "mock password recovery",
+      "private-file protection"
+    ]
+  },
+  "preserved_route_groups": {
+    "all_routes": 251,
+    "city_pages": 183,
+    "regional_pages": 5,
+    "administrator_login": "/login/administrador/",
+    "administrator_panel": "/painel/administrador/",
+    "seller_login": "/login/vendedor/",
+    "seller_panel": "/painel/vendedor/",
+    "client_login": "/login/cliente/",
+    "client_panel": "/painel/cliente/"
+  },
+  "real_credentials_used": false,
+  "real_provider_calls": 0,
+  "production_records_changed": false,
+  "cloud_resources_changed_by_this_audit": false,
+  "public_files_changed_by_this_audit": false,
+  "writes_confined_to": [
+    ".runtime/qa-reorganizacao/php.ini",
+    "temporary mock test runtime with automatic cleanup",
+    "docs/VALIDACAO-REORGANIZACAO.json"
+  ],
+  "limits": [
+    "Local mock HTTP tests do not homologate Hostinger Apache/LiteSpeed, TLS, filesystem permissions, cache or PHP configuration.",
+    "This run did not execute live-* tests or connect to real Firebase/Auth/Storage.",
+    "Preserved pixel markup does not prove advertising platform receipt.",
+    "No real email, quote or WhatsApp delivery was executed."
+  ]
+}

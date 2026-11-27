@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+
+Disallow: /login/
+Disallow: /painel/
+Disallow: /cadastro/
+Disallow: /intro/
+Disallow: /_next/
+Disallow: /404
+
+Sitemap: https://www.grupomegabox.com.br/sitemap.xml

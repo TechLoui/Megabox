@@ -1,0 +1,368 @@
+{
+    "ok": true,
+    "scope": "New tagged disposable QA records in the existing Firebase project; existing business records were not edited.",
+    "verifiedAt": "2026-11-26T15:29:29+00:00",
+    "rootWorkflowChecks": 22,
+    "rootWorkflows": [
+        {
+            "action": "seller_create_tagged_invite",
+            "status": 201,
+            "expected": 201,
+            "ok": true
+        },
+        {
+            "action": "public_open_qa_invite",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "register_qa_client_atomic",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "reject_reused_qa_invite",
+            "status": 410,
+            "expected": 410,
+            "ok": true
+        },
+        {
+            "action": "qa_client_profile",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "reject_incomplete_qa_branch_payload",
+            "status": 400,
+            "expected": 400,
+            "ok": true,
+            "testInputCorrectedBeforeRetry": true
+        },
+        {
+            "action": "client_create_qa_branch",
+            "status": 201,
+            "expected": 201,
+            "ok": true
+        },
+        {
+            "action": "client_update_qa_branch",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "reject_qa_duplicate_cnpj",
+            "status": 409,
+            "expected": 409,
+            "ok": true
+        },
+        {
+            "action": "client_list_qa_branches",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "seller_edit_own_qa_client",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "seller_create_qa_shipment",
+            "status": 201,
+            "expected": 201,
+            "ok": true
+        },
+        {
+            "action": "seller_update_qa_shipment",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "client_read_qa_branch_shipments",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "client_create_qa_issue",
+            "status": 201,
+            "expected": 201,
+            "ok": true
+        },
+        {
+            "action": "client_edit_qa_issue",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "seller_resolve_qa_issue",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "client_delete_own_qa_issue",
+            "status": 204,
+            "expected": 204,
+            "ok": true
+        },
+        {
+            "action": "client_confirm_qa_delivery",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        },
+        {
+            "action": "verify_persisted_qa_scope_and_confirmation",
+            "ok": true
+        },
+        {
+            "action": "admin_create_qa_seller",
+            "status": 201,
+            "expected": 201,
+            "ok": true
+        },
+        {
+            "action": "admin_update_qa_seller",
+            "status": 200,
+            "expected": 200,
+            "ok": true
+        }
+    ],
+    "contentWorkflows": {
+        "ok": true,
+        "scope": "isolated_new_qa_records_only",
+        "checks": 18,
+        "steps": [
+            {
+                "action": "qa_client_preflight",
+                "status": null,
+                "ok": true
+            },
+            {
+                "action": "upload_admin_bytes",
+                "status": 200,
+                "ok": true
+            },
+            {
+                "action": "upload_metadata_create",
+                "status": 201,
+                "ok": true
+            },
+            {
+                "action": "upload_signed_read",
+                "status": 200,
+                "ok": true
+            },
+            {
+                "action": "upload_real_read",
+                "status": 206,
+                "ok": true
+            },
+            {
+                "action": "upload_exact_byte_roundtrip",
+                "status": 206,
+                "ok": true
+            },
+            {
+                "action": "client_cannot_write_admin_qa_namespace",
+                "status": 403,
+                "ok": true
+            },
+            {
+                "action": "catalog_create_inactive",
+                "status": 201,
+                "ok": true
+            },
+            {
+                "action": "catalog_read",
+                "status": 200,
+                "ok": true
+            },
+            {
+                "action": "catalog_update_own_fixture",
+                "status": 200,
+                "ok": true
+            },
+            {
+                "action": "seller_catalog_write_denied",
+                "status": 403,
+                "ok": true
+            },
+            {
+                "action": "status_new_id_preflight",
+                "status": null,
+                "ok": true
+            },
+            {
+                "action": "status_create_without_exclusivity",
+                "status": 201,
+                "ok": true
+            },
+            {
+                "action": "status_update_own_fixture",
+                "status": 200,
+                "ok": true
+            },
+            {
+                "action": "existing_status_flags_unchanged",
+                "status": null,
+                "ok": true
+            },
+            {
+                "action": "document_create_for_qa_client",
+                "status": 201,
+                "ok": true
+            },
+            {
+                "action": "assigned_seller_document_update",
+                "status": 200,
+                "ok": true
+            },
+            {
+                "action": "existing_status_flags_preserved_after_cleanup",
+                "status": null,
+                "ok": true
+            }
+        ],
+        "cleanup": {
+            "catalog": 1,
+            "statuses": 1,
+            "documents": 1,
+            "uploadMetadata": 1,
+            "storagePathsVerifiedAbsent": 2,
+            "verifiedAbsent": true,
+            "pending": 0
+        },
+        "errors": [],
+        "existingOperationalRecordsEdited": 0,
+        "analyticsEventsCreated": 0,
+        "emailsRequested": 0,
+        "finishedAt": "2026-11-26T15:28:30+00:00"
+    },
+    "cleanup": [
+        {
+            "action": "qa_scope_guard",
+            "status": null,
+            "ok": true
+        },
+        {
+            "action": "qa_client_ownership_guard",
+            "status": null,
+            "ok": true
+        },
+        {
+            "action": "delete_qa_client_cascade",
+            "status": 204,
+            "ok": true
+        },
+        {
+            "action": "qa_invite_ownership_guard",
+            "status": null,
+            "ok": true
+        },
+        {
+            "action": "delete_qa_invite",
+            "status": 204,
+            "ok": true
+        },
+        {
+            "action": "qa_staff_ownership_guard",
+            "status": null,
+            "ok": true
+        },
+        {
+            "action": "qa_created_documents_absent",
+            "status": null,
+            "ok": true
+        },
+        {
+            "action": "qa_auth_users_absent",
+            "status": null,
+            "ok": true
+        },
+        {
+            "action": "existing_business_collections_unchanged",
+            "status": null,
+            "ok": true
+        }
+    ],
+    "documentsVerifiedAbsent": 5,
+    "qaAuthUsersRemoved": 2,
+    "existingCollections": [
+        {
+            "collection": "clients",
+            "recordsBefore": 67,
+            "recordsAfter": 67,
+            "persistentFieldsEqual": true
+        },
+        {
+            "collection": "partners",
+            "recordsBefore": 1,
+            "recordsAfter": 1,
+            "persistentFieldsEqual": true
+        },
+        {
+            "collection": "shipments",
+            "recordsBefore": 126,
+            "recordsAfter": 126,
+            "persistentFieldsEqual": true
+        },
+        {
+            "collection": "invites",
+            "recordsBefore": 0,
+            "recordsAfter": 0,
+            "persistentFieldsEqual": true
+        },
+        {
+            "collection": "shipment_statuses",
+            "recordsBefore": 3,
+            "recordsAfter": 3,
+            "persistentFieldsEqual": true
+        },
+        {
+            "collection": "documents",
+            "recordsBefore": 0,
+            "recordsAfter": 0,
+            "persistentFieldsEqual": true
+        },
+        {
+            "collection": "catalog",
+            "recordsBefore": 9,
+            "recordsAfter": 9,
+            "persistentFieldsEqual": true
+        },
+        {
+            "collection": "admins",
+            "recordsBefore": 4,
+            "recordsAfter": 4,
+            "persistentFieldsEqual": true
+        },
+        {
+            "collection": "sellers",
+            "recordsBefore": 9,
+            "recordsAfter": 9,
+            "persistentFieldsEqual": true
+        },
+        {
+            "collection": "client_branch_cnpj_index",
+            "recordsBefore": 1,
+            "recordsAfter": 1,
+            "persistentFieldsEqual": true
+        }
+    ],
+    "emailsSent": 0,
+    "analyticsEventsCreated": 0,
+    "limitations": [
+        "Read comparisons cover authorized existing data and contract limits; signed downloads use samples.",
+        "Mutations used only newly created QA records; existing user sign-in metadata can change during ordinary authentication.",
+        "Production hosting, cron deployment and third-party conversion/email delivery receipts are not covered."
+    ]
+}

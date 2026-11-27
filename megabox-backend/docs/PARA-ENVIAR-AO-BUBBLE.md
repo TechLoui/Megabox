@@ -1,8 +1,8 @@
 # Megabox → material para integrar no Bubble
 
-**Situação: código preparado e testado localmente; API v2 ainda não publicada nem ativada. As chaves privadas preparadas também estão desativadas.**
+**Código validado localmente com 111 testes. Consulte `STATUS-DA-ENTREGA.md`, na raiz do projeto ou junto ao PDF, para o resultado da publicação e da homologação. Publicar o código não ativa as chaves nem libera escrita.**
 
-Endereço planejado no serviço atual:
+Endereço da integração no serviço atual (uso sujeito ao estado de ativação):
 
 ```text
 https://megabox-production.up.railway.app/api/integrations/bubble/v2

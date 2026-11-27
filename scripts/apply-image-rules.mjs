@@ -1,0 +1,11 @@
+import fs from 'node:fs';
+import path from 'node:path';
+const root=path.resolve(import.meta.dirname,'..');
+const target=path.join(root,'public_html/.htaccess');
+const fragment=fs.readFileSync(path.join(root,'public_html/_app/image-rewrite-rules.conf'),'utf8').trim();
+const source=fs.readFileSync(target,'utf8');
+const region=/  # BEGIN MEGABOX LOSSLESS IMAGE VARIANTS[\s\S]*?  # END MEGABOX LOSSLESS IMAGE VARIANTS/;
+if(!region.test(source))throw Error('Image rewrite marker missing; refusing to rewrite the server configuration.');
+const replacement='  # BEGIN MEGABOX LOSSLESS IMAGE VARIANTS\n  <IfModule mod_headers.c>\n'+fragment.split(/\r?\n/).map(line=>'    '+line).join('\n')+'\n  </IfModule>\n  # END MEGABOX LOSSLESS IMAGE VARIANTS';
+fs.writeFileSync(target,source.replace(region,()=>replacement));
+console.log('Regras de imagens sem perda integradas; demais regras preservadas.');

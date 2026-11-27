@@ -1,0 +1,120 @@
+{
+  "actions": [
+    {
+      "action": "senha_incorreta_uma_tentativa",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "action": "pagina_login_vendedor",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "csrf_e_cookie_inicial",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "sessao_inicial_somente_leitura",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "csrf_apos_tentativa",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "login_real_qa_vendedor",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "sessao_autenticada_perfil_vendedor",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "painel_vendedor_real",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "painel_administrador_negado",
+      "status": 302,
+      "ok": true
+    },
+    {
+      "action": "perfil_api_vendedor",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "clientes_somente_do_vendedor",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "filtro_nao_altera_escopo_do_vendedor",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "envios_somente_do_vendedor",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "convites_somente_do_vendedor",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "usuarios_administrativos_negados",
+      "status": 403,
+      "ok": true
+    },
+    {
+      "action": "clientes_administrativos_negados",
+      "status": 403,
+      "ok": true
+    },
+    {
+      "action": "relatorio_administrativo_negado",
+      "status": 403,
+      "ok": true
+    },
+    {
+      "action": "logout_sessao_qa",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "sessao_apos_logout",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "painel_bloqueado_apos_logout",
+      "status": 302,
+      "ok": true
+    },
+    {
+      "action": "recuperacao_bloqueada_sem_email",
+      "status": 423,
+      "ok": true
+    },
+    {
+      "action": "limpeza_sessao_sem_autenticacao",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "action": "cookie_jar_local_removido",
+      "status": "removed",
+      "ok": true
+    }
+  ],
+  "ok": true
+}

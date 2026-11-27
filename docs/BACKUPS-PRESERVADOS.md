@@ -1,0 +1,13 @@
+# Backups preservados
+
+Foram mantidos os arquivos anteriores, sem sobrescrever seus bytes. São backups de arquivos/código, não cópias do banco Firebase ou do conteúdo vivo do Storage.
+
+| Cópia | Local fora deste repositório | SHA256 |
+| --- | --- | --- |
+| Fonte reformulada anterior | `../Megabox-Backups/20261126-144818/megabox-reformulado-fonte.zip` | `7c23742dadb043b945037f38c81aa12263fa0f11e5dec078b0458541395cb08f` |
+| Hospedagem validada anterior | `../Megabox-Backups/20261126-144818/pacote-hospedagem-validado-anterior.zip` | `1f072cebba120f1ad0f8c4db1157b64fcae1c7202fd3c59bda9523dbbbbee866` |
+| Backend antes da API v2 | `../Megabox-Backups/20261127-bubble-api/railway-backend-antes-v2-49da3f4.zip` | `cb71bef5804328f1b2d73e419cf215455b4f6163774b56a422e2898394776d78` |
+
+O ZIP publicado recebido do usuário e a pasta `Megabox/original` permanecem como referência. A pasta `Megabox` e a proposta `Megabox-Proposta-Diretor` não foram movidas para esta entrega. O frontend antigo do GitHub está preservado em `legado/github-antigo`, além do histórico Git da branch `main`.
+
+Antes de trocar o site na Hostinger, obter também backup da raiz e configuração que estiverem no ar naquele momento. Esta reorganização local não fez download de um backup atualizado da hospedagem de produção.

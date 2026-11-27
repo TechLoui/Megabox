@@ -1,0 +1,186 @@
+{
+    "ok": true,
+    "somenteLeitura": true,
+    "perfil": "seller",
+    "transporteLocal": "bearer_stdin",
+    "destinoLocal": "http://127.0.0.1:8090",
+    "modoDeclarado": "proxy",
+    "apiOrigem": "https://megabox-production.up.railway.app",
+    "verificadoEm": "2026-11-26T15:23:20+00:00",
+    "filiaisRetornadas": null,
+    "comparacoes": [
+        {
+            "recurso": "perfil",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 0,
+            "registrosPHP": 0,
+            "iguais": true,
+            "campos": [],
+            "shaAtual": "9b55f321dfab8dc08bae0b38fce383e92b7c9c0e8578d3db03e570ee398aba29",
+            "shaPHP": "9b55f321dfab8dc08bae0b38fce383e92b7c9c0e8578d3db03e570ee398aba29"
+        },
+        {
+            "recurso": "catalogo",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 9,
+            "registrosPHP": 9,
+            "iguais": true,
+            "campos": [
+                "category",
+                "createdAt",
+                "description",
+                "id",
+                "imageUrls",
+                "images",
+                "keywords",
+                "materials",
+                "name",
+                "nameLower",
+                "slug",
+                "status",
+                "type",
+                "updatedAt"
+            ],
+            "shaAtual": "2a2fda522e832e88ba69077ab44349e569541457c016389730794e1e9b0c50f0",
+            "shaPHP": "2a2fda522e832e88ba69077ab44349e569541457c016389730794e1e9b0c50f0"
+        },
+        {
+            "recurso": "clientes",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 6,
+            "registrosPHP": 6,
+            "iguais": true,
+            "campos": [
+                "accountId",
+                "branchName",
+                "city",
+                "cnpj",
+                "company",
+                "createdAt",
+                "email",
+                "endereco",
+                "id",
+                "isMainBranch",
+                "name",
+                "notes",
+                "phone",
+                "razaoSocial",
+                "responsavel",
+                "sellerId",
+                "state",
+                "status",
+                "telefone",
+                "uf",
+                "updatedAt"
+            ],
+            "shaAtual": "6622531abcdb607ff6b52e477d5027e97bc9acabc72a1b73e69350ae8d32c157",
+            "shaPHP": "6622531abcdb607ff6b52e477d5027e97bc9acabc72a1b73e69350ae8d32c157"
+        },
+        {
+            "recurso": "envios",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 10,
+            "registrosPHP": 10,
+            "iguais": true,
+            "campos": [
+                "clientAccountId",
+                "clientBranchId",
+                "clientBranchName",
+                "clientId",
+                "code",
+                "createdAt",
+                "description",
+                "documents",
+                "eta",
+                "id",
+                "issueDescription",
+                "issuePhotos",
+                "issueReports",
+                "issueUnresolvedCount",
+                "photos",
+                "sellerId",
+                "status",
+                "updatedAt"
+            ],
+            "shaAtual": "54c2440e8a6775583dad4d28bc8ea8e69b9125503ffc0c85614bb5438f045b71",
+            "shaPHP": "54c2440e8a6775583dad4d28bc8ea8e69b9125503ffc0c85614bb5438f045b71"
+        },
+        {
+            "recurso": "documentos",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 0,
+            "registrosPHP": 0,
+            "iguais": true,
+            "campos": [],
+            "shaAtual": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1",
+            "shaPHP": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1"
+        },
+        {
+            "recurso": "status",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 3,
+            "registrosPHP": 3,
+            "iguais": true,
+            "campos": [
+                "color",
+                "createdAt",
+                "id",
+                "isFinal",
+                "isInitial",
+                "name",
+                "updatedAt"
+            ],
+            "shaAtual": "e06eb351a9e325d97040f60ca1f9580eef07e84b28d412768782790a7a2b42e6",
+            "shaPHP": "e06eb351a9e325d97040f60ca1f9580eef07e84b28d412768782790a7a2b42e6"
+        },
+        {
+            "recurso": "convites",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 0,
+            "registrosPHP": 0,
+            "iguais": true,
+            "campos": [],
+            "shaAtual": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1",
+            "shaPHP": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1"
+        }
+    ],
+    "permissoesNegadas": [
+        {
+            "verificacao": 1,
+            "statusAtual": 403,
+            "statusPHP": 403,
+            "acessoIndevidoRecusado": true
+        }
+    ],
+    "anexos": [
+        {
+            "tipo": "documento_envio",
+            "assinatura": 200,
+            "leitura": 206,
+            "ok": true
+        },
+        {
+            "tipo": "foto_envio",
+            "assinatura": 200,
+            "leitura": 206,
+            "ok": true
+        },
+        {
+            "tipo": "documento_envio",
+            "assinatura": 200,
+            "leitura": 206,
+            "ok": true
+        }
+    ],
+    "amostrasAnexos": 3,
+    "limiteAmostrasAnexos": 3,
+    "operacoesNegocioGravadas": 0,
+    "observacao": "GET compara dados autorizados; POST de assinatura usa apenas action=read. Usuários percorrem todas as páginas; demais listas respeitam os limites do contrato atual. Não valida mutações, e-mails, pixels nem todos os anexos. Login/renovação podem atualizar metadados normais do Firebase Auth e sessão local."
+}

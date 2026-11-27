@@ -1,0 +1,41 @@
+{
+  "ok": true,
+  "checkedAtUtc": "2026-11-26T14:18:52.529Z",
+  "source": "https://megabox-production.up.railway.app",
+  "scope": "Somente catálogo público; sem login, dados pessoais de clientes/vendedores ou mutações.",
+  "maximumRecordsRequested": 200,
+  "recordsReturned": 9,
+  "types": {
+    "produto": 4,
+    "servico": 3,
+    "categoria": 2
+  },
+  "persistedFieldNames": [
+    "category",
+    "createdAt",
+    "description",
+    "id",
+    "images",
+    "keywords",
+    "materials",
+    "name",
+    "nameLower",
+    "slug",
+    "status",
+    "type",
+    "updatedAt"
+  ],
+  "signedImageUrlsReturned": 7,
+  "signedImagesReadByGet": 7,
+  "sameIdsThroughPhp": true,
+  "samePersistedMetadataThroughPhp": true,
+  "persistedMetadataSha256": "6886b5876e8e0f90115953da121bd5239a9467b91113f3d8faaa348861ab82d9",
+  "ignoredGeneratedFields": [
+    "imageUrls"
+  ],
+  "catalogGetRequests": 2,
+  "storageGetRequests": 7,
+  "productionWriteRequests": 0,
+  "credentialsUsed": false,
+  "validationLimit": "Não valida login, registros privados, uploads, e-mails ou pixels nas contas de produção."
+}

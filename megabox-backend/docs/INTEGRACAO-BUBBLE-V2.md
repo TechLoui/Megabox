@@ -1,8 +1,8 @@
 # Integração Bubble → Megabox API v2
 
-**PREPARADA LOCALMENTE — AINDA NÃO PUBLICADA.** Este material descreve o código Node do novo worktree, preparado a partir do backend existente (commit de origem `49da3f45338eb60120d647e2652307326e7d7df3`). Não comprova deploy, chave ativa, configuração do Bubble ou homologação com dados reais. Nenhuma chamada destes exemplos foi enviada à Railway.
+**Contrato da implementação validada localmente com 111 testes.** O código Node foi preparado a partir do backend existente (commit de origem `49da3f45338eb60120d647e2652307326e7d7df3`). Consulte `STATUS-DA-ENTREGA.md`, na raiz do projeto ou junto ao PDF, para o resultado da publicação e da homologação. Este contrato não comprova chave ativa, configuração do Bubble ou homologação com dados reais. Nenhuma chamada de escrita destes exemplos foi enviada à Railway.
 
-Base planejada, a ser usada somente depois da publicação autorizada:
+Base da integração; uso sujeito ao estado de publicação e ativação:
 
 ```text
 https://megabox-production.up.railway.app/api/integrations/bubble/v2

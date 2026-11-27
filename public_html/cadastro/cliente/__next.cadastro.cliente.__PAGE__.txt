@@ -1,0 +1,6 @@
+1:"$Sreact.fragment"
+2:"$Sreact.suspense"
+3:I[98222,["/_next/static/chunks/01f264a8b4881010.js","/_next/static/chunks/886b471858887619.js","/_next/static/chunks/05e77db7041e930b.js","/_next/static/chunks/87549cb0fae3c0db.js","/_next/static/chunks/79e9ea9a7f009791.js"],"default"]
+4:I[97367,["/_next/static/chunks/ff1a16fafef87110.js","/_next/static/chunks/d2be314c3ece3fbe.js"],"OutletBoundary"]
+0:{"buildId":"Ot_5xRvFZn4_dUtPtkrLD","rsc":["$","$1","c",{"children":[["$","$2",null,{"fallback":["$","div",null,{"className":"mesh-bg min-h-screen"}],"children":["$","$L3",null,{}]}],[["$","script","script-0",{"src":"/_next/static/chunks/87549cb0fae3c0db.js","async":true}],["$","script","script-1",{"src":"/_next/static/chunks/79e9ea9a7f009791.js","async":true}]],["$","$L4",null,{"children":["$","$2",null,{"name":"Next.MetadataOutlet","children":"$@5"}]}]]}],"loading":null,"isPartial":false}
+5:null

@@ -1,0 +1,25 @@
+{
+  "ok": true,
+  "somenteFixtures": true,
+  "producaoAlterada": false,
+  "relatorioBasico": {
+    "paginasA4": 1,
+    "secoes": ["resumo", "interesses", "paginas", "dispositivos", "contatos"],
+    "acentosConferidosVisualmente": true,
+    "rodapeConferido": true
+  },
+  "relatorioExtenso": {
+    "contatos": 80,
+    "paginas": 8,
+    "todosIdentificadoresPresentes": true,
+    "todosEmailsPresentes": true,
+    "cabecalhoRepetido": true,
+    "rodapesNumerados": true,
+    "palavrasForaDaPagina": 0
+  },
+  "bibliotecas": {
+    "jspdf": {"versao": "4.1.0", "licenca": "MIT", "sha256": "be778a8869da94436feb85440971b0447bdb098acdb13924ab54bf181e685a7e"},
+    "autotable": {"versao": "5.0.7", "licenca": "MIT", "sha256": "238db5fea9fe231d70d80a108b5193821d618056c97f23821899265370531c94"},
+    "origem": "Arquivos oficiais npm; integridade SHA-512 dos pacotes e conteúdo dos arquivos/consentimentos MIT conferidos."
+  }
+}

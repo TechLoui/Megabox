@@ -1,0 +1,47 @@
+{
+  "ok": true,
+  "checks": 115,
+  "assets": [
+    {
+      "path": "/intro/intro-desktop.gif",
+      "bytes": 583920,
+      "sha256": "9a0036e4967ff868715c7bb98cc9e0ea5e30486f982d09528cbee92c2b5f056e",
+      "width": 1920,
+      "height": 1080,
+      "frames": 125,
+      "durationMs": 4160
+    },
+    {
+      "path": "/intro/intro-mobile.gif",
+      "bytes": 769406,
+      "sha256": "ba873f7c1b896890e59b1a15fed48f966b5b4b58eb4d05d867969c6a35f53693",
+      "width": 1080,
+      "height": 1920,
+      "frames": 122,
+      "durationMs": 4060
+    }
+  ],
+  "compiledFactoriesPreserved": 12,
+  "originalRoutes": [
+    "/",
+    "/cadastro/cliente",
+    "/catalogo",
+    "/login/administrador",
+    "/login/cliente",
+    "/login/recuperar",
+    "/login/vendedor",
+    "/produtos-e-servicos"
+  ],
+  "nativeLoginRoutesRestored": [
+    "/login/administrador",
+    "/login/vendedor",
+    "/login/recuperar"
+  ],
+  "timing": {
+    "durationMs": 4100,
+    "fallbackMs": 6000,
+    "mobileMaxWidth": 1024
+  },
+  "browserAutomationUsed": false,
+  "productionRequests": 0
+}

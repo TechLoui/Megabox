@@ -21,3 +21,17 @@ megabox-backend/dist/
 # OS
 .DS_Store
 Thumbs.db
+
+# PHP hosting runtime and local release artifacts
+/original/
+/dist/
+/output/
+/tmp/
+/public_html/_app/config.local.php
+/public_html/_app/storage/*
+!/public_html/_app/storage/.gitkeep
+/tests/.output/
+*.log
+*.pem
+*.p12
+*.pfx

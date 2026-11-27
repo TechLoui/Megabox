@@ -1,0 +1,14 @@
+* text=auto eol=lf
+# Preserve the exact validated hosting package, including compiled assets.
+public_html/** -text
+*.png -text
+*.jpg -text
+*.jpeg -text
+*.webp -text
+*.gif -text
+*.ico -text
+*.mp4 -text
+*.glb -text
+*.pdf -text
+*.woff -text
+*.woff2 -text

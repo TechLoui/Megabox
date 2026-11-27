@@ -1,0 +1,179 @@
+{
+    "ok": true,
+    "somenteLeitura": true,
+    "perfil": "client",
+    "transporteLocal": "bearer_stdin",
+    "destinoLocal": "http://127.0.0.1:8091",
+    "modoDeclarado": "native",
+    "apiOrigem": "https://megabox-production.up.railway.app",
+    "verificadoEm": "2026-11-26T15:24:03+00:00",
+    "filiaisRetornadas": 1,
+    "comparacoes": [
+        {
+            "recurso": "filiais",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 1,
+            "registrosPHP": 1,
+            "iguais": true,
+            "campos": [
+                "accountId",
+                "branchName",
+                "city",
+                "cnpj",
+                "company",
+                "createdAt",
+                "email",
+                "endereco",
+                "id",
+                "isMainBranch",
+                "name",
+                "notes",
+                "phone",
+                "razaoSocial",
+                "responsavel",
+                "sellerId",
+                "state",
+                "status",
+                "telefone",
+                "uf"
+            ],
+            "shaAtual": "e7f350d3f1be76373b1dd56d3bfef6986e159de1cc04a58874042d108bf3f643",
+            "shaPHP": "e7f350d3f1be76373b1dd56d3bfef6986e159de1cc04a58874042d108bf3f643"
+        },
+        {
+            "recurso": "catalogo",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 9,
+            "registrosPHP": 9,
+            "iguais": true,
+            "campos": [
+                "category",
+                "createdAt",
+                "description",
+                "id",
+                "imageUrls",
+                "images",
+                "keywords",
+                "materials",
+                "name",
+                "nameLower",
+                "slug",
+                "status",
+                "type",
+                "updatedAt"
+            ],
+            "shaAtual": "2a2fda522e832e88ba69077ab44349e569541457c016389730794e1e9b0c50f0",
+            "shaPHP": "2a2fda522e832e88ba69077ab44349e569541457c016389730794e1e9b0c50f0"
+        },
+        {
+            "recurso": "status",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 3,
+            "registrosPHP": 3,
+            "iguais": true,
+            "campos": [
+                "color",
+                "createdAt",
+                "id",
+                "isFinal",
+                "isInitial",
+                "name",
+                "updatedAt"
+            ],
+            "shaAtual": "e06eb351a9e325d97040f60ca1f9580eef07e84b28d412768782790a7a2b42e6",
+            "shaPHP": "e06eb351a9e325d97040f60ca1f9580eef07e84b28d412768782790a7a2b42e6"
+        },
+        {
+            "recurso": "documentos",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 0,
+            "registrosPHP": 0,
+            "iguais": true,
+            "campos": [],
+            "shaAtual": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1",
+            "shaPHP": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1"
+        },
+        {
+            "recurso": "perfil_filial_1",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 0,
+            "registrosPHP": 0,
+            "iguais": true,
+            "campos": [],
+            "shaAtual": "16ad55ec4bb597d4fdf97b7be67e0e1a5da90c51184c7cfdfb40f3b2da28e253",
+            "shaPHP": "16ad55ec4bb597d4fdf97b7be67e0e1a5da90c51184c7cfdfb40f3b2da28e253"
+        },
+        {
+            "recurso": "envios_filial_1",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 5,
+            "registrosPHP": 5,
+            "iguais": true,
+            "campos": [
+                "clientAccountId",
+                "clientBranchId",
+                "clientBranchName",
+                "clientId",
+                "code",
+                "createdAt",
+                "description",
+                "documents",
+                "eta",
+                "id",
+                "issueDescription",
+                "issuePhotos",
+                "issueReports",
+                "issueUnresolvedCount",
+                "photos",
+                "status",
+                "updatedAt"
+            ],
+            "shaAtual": "1754761f0cb6e450c7608ae58964a4f24aae27d2d5c5f0da1643c30f8d8715d4",
+            "shaPHP": "1754761f0cb6e450c7608ae58964a4f24aae27d2d5c5f0da1643c30f8d8715d4"
+        }
+    ],
+    "permissoesNegadas": [
+        {
+            "verificacao": 1,
+            "statusAtual": 403,
+            "statusPHP": 403,
+            "acessoIndevidoRecusado": true
+        },
+        {
+            "verificacao": 2,
+            "statusAtual": 403,
+            "statusPHP": 403,
+            "acessoIndevidoRecusado": true
+        }
+    ],
+    "anexos": [
+        {
+            "tipo": "documento_envio",
+            "assinatura": 200,
+            "leitura": 206,
+            "ok": true
+        },
+        {
+            "tipo": "documento_envio",
+            "assinatura": 200,
+            "leitura": 206,
+            "ok": true
+        },
+        {
+            "tipo": "documento_envio",
+            "assinatura": 200,
+            "leitura": 206,
+            "ok": true
+        }
+    ],
+    "amostrasAnexos": 3,
+    "limiteAmostrasAnexos": 3,
+    "operacoesNegocioGravadas": 0,
+    "observacao": "GET compara dados autorizados; POST de assinatura usa apenas action=read. Usuários percorrem todas as páginas; demais listas respeitam os limites do contrato atual. Não valida mutações, e-mails, pixels nem todos os anexos. Login/renovação podem atualizar metadados normais do Firebase Auth e sessão local."
+}

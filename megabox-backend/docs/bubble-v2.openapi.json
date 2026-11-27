@@ -1,14 +1,14 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "Megabox Bubble API v2 — PREPARADA, NÃO PUBLICADA",
-    "version": "2.0.0-prepared",
-    "description": "Contrato do código local Node/Railway. Não comprova deploy, configuração, chave ativa ou conexão Bubble. Mesma URL planejada para test/production; chave escolhe binding de projetoFirebase/Auth/bucket distintos. Não contém emissão fiscal."
+    "title": "Megabox Bubble API v2",
+    "version": "2.0.0",
+    "description": "Contrato da implementação Node/Railway validada localmente. Consultar STATUS-DA-ENTREGA.md para publicação e homologação. Não comprova chave ativa ou conexão Bubble. Mesma URL para test/production; chave escolhe binding de projetoFirebase/Auth/bucket distintos. Não contém emissão fiscal."
   },
   "servers": [
     {
       "url": "https://megabox-production.up.railway.app/api/integrations/bubble/v2",
-      "description": "PLANEJADA — ainda não publicada; não executar inicialização de escrita neste endereço antes do aceite."
+      "description": "Serviço atual Railway; consultar STATUS-DA-ENTREGA.md para disponibilidade e ativação. Não executar inicialização de escrita com chave Live."
     }
   ],
   "security": [

@@ -1,0 +1,256 @@
+{
+    "ok": true,
+    "somenteLeitura": true,
+    "perfil": "admin",
+    "transporteLocal": "bearer_stdin",
+    "destinoLocal": "http://127.0.0.1:8090",
+    "modoDeclarado": "proxy",
+    "apiOrigem": "https://megabox-production.up.railway.app",
+    "verificadoEm": "2026-11-26T15:23:10+00:00",
+    "filiaisRetornadas": null,
+    "comparacoes": [
+        {
+            "recurso": "perfil",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 0,
+            "registrosPHP": 0,
+            "iguais": true,
+            "campos": [],
+            "shaAtual": "7d1f37de6517f88fd5c6ee464a81dc53f0fea0feb2feece4b2dcd20fe1c3700c",
+            "shaPHP": "7d1f37de6517f88fd5c6ee464a81dc53f0fea0feb2feece4b2dcd20fe1c3700c"
+        },
+        {
+            "recurso": "catalogo",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 9,
+            "registrosPHP": 9,
+            "iguais": true,
+            "campos": [
+                "category",
+                "createdAt",
+                "description",
+                "id",
+                "imageUrls",
+                "images",
+                "keywords",
+                "materials",
+                "name",
+                "nameLower",
+                "slug",
+                "status",
+                "type",
+                "updatedAt"
+            ],
+            "shaAtual": "2a2fda522e832e88ba69077ab44349e569541457c016389730794e1e9b0c50f0",
+            "shaPHP": "2a2fda522e832e88ba69077ab44349e569541457c016389730794e1e9b0c50f0"
+        },
+        {
+            "recurso": "clientes",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 67,
+            "registrosPHP": 67,
+            "iguais": true,
+            "campos": [
+                "accountId",
+                "branchName",
+                "city",
+                "cnpj",
+                "company",
+                "createdAt",
+                "email",
+                "endereco",
+                "id",
+                "isMainBranch",
+                "name",
+                "notes",
+                "phone",
+                "razaoSocial",
+                "responsavel",
+                "sellerId",
+                "state",
+                "status",
+                "telefone",
+                "uf",
+                "updatedAt"
+            ],
+            "shaAtual": "93b3aa3ce33e21d093fb854bb806854a0033b5592afc5028f151c1a5d411e11f",
+            "shaPHP": "93b3aa3ce33e21d093fb854bb806854a0033b5592afc5028f151c1a5d411e11f"
+        },
+        {
+            "recurso": "envios",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 126,
+            "registrosPHP": 126,
+            "iguais": true,
+            "campos": [
+                "clientAccountId",
+                "clientBranchId",
+                "clientBranchName",
+                "clientId",
+                "code",
+                "confirmedAt",
+                "createdAt",
+                "description",
+                "documents",
+                "eta",
+                "id",
+                "issueDescription",
+                "issuePhotos",
+                "issueReports",
+                "issueUnresolvedCount",
+                "photos",
+                "sellerId",
+                "status",
+                "updatedAt"
+            ],
+            "shaAtual": "f979a5de15a89938d9c141413dd98c6ceadcdc9fe36f7563cda647be1c6289f5",
+            "shaPHP": "f979a5de15a89938d9c141413dd98c6ceadcdc9fe36f7563cda647be1c6289f5"
+        },
+        {
+            "recurso": "documentos",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 0,
+            "registrosPHP": 0,
+            "iguais": true,
+            "campos": [],
+            "shaAtual": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1",
+            "shaPHP": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1"
+        },
+        {
+            "recurso": "status",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 3,
+            "registrosPHP": 3,
+            "iguais": true,
+            "campos": [
+                "color",
+                "createdAt",
+                "id",
+                "isFinal",
+                "isInitial",
+                "name",
+                "updatedAt"
+            ],
+            "shaAtual": "e06eb351a9e325d97040f60ca1f9580eef07e84b28d412768782790a7a2b42e6",
+            "shaPHP": "e06eb351a9e325d97040f60ca1f9580eef07e84b28d412768782790a7a2b42e6"
+        },
+        {
+            "recurso": "convites",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 0,
+            "registrosPHP": 0,
+            "iguais": true,
+            "campos": [],
+            "shaAtual": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1",
+            "shaPHP": "eef46741adfc3a9f76294d3b78f37a45f113092ac9d44ee77c7a038a88ff09a1"
+        },
+        {
+            "recurso": "usuarios",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 77,
+            "registrosPHP": 77,
+            "iguais": true,
+            "campos": [
+                "createdAt",
+                "disabled",
+                "displayName",
+                "email",
+                "lastSignInAt",
+                "role",
+                "uid"
+            ],
+            "shaAtual": "b6eb3e8fd02b305664b1c2dc40c79d61c04d4a807ed51b27fb4a7fb31822901c",
+            "shaPHP": "b6eb3e8fd02b305664b1c2dc40c79d61c04d4a807ed51b27fb4a7fb31822901c",
+            "paginasAtual": 1,
+            "paginasPHP": 1,
+            "paginacaoCompleta": true
+        },
+        {
+            "recurso": "vendedores",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 9,
+            "registrosPHP": 9,
+            "iguais": true,
+            "campos": [
+                "createdAt",
+                "createdBy",
+                "email",
+                "uid",
+                "updatedAt"
+            ],
+            "shaAtual": "eca597bc6c7c5e653254358cfc53ba775c887cd9278f56d6b71db0f689a133cd",
+            "shaPHP": "eca597bc6c7c5e653254358cfc53ba775c887cd9278f56d6b71db0f689a133cd"
+        },
+        {
+            "recurso": "relatorios",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 7,
+            "registrosPHP": 7,
+            "iguais": true,
+            "campos": [
+                "detailsOpens",
+                "itemId",
+                "itemName",
+                "itemType",
+                "photoViews",
+                "quoteFormSubmits",
+                "whatsappClicks"
+            ],
+            "shaAtual": "e7984c0a0a846e62104abbd55fbcd888af8795109f17afcb2dd4f3747ca7ad5a",
+            "shaPHP": "e7984c0a0a846e62104abbd55fbcd888af8795109f17afcb2dd4f3747ca7ad5a"
+        },
+        {
+            "recurso": "heatmap",
+            "statusAtual": 200,
+            "statusPHP": 200,
+            "registrosAtuais": 0,
+            "registrosPHP": 0,
+            "iguais": true,
+            "campos": [],
+            "shaAtual": "2fd2e9f99847ce1b2dad0df5256ca955fe4ebf0e3617e8a46f72badef9dfcb76",
+            "shaPHP": "2fd2e9f99847ce1b2dad0df5256ca955fe4ebf0e3617e8a46f72badef9dfcb76"
+        }
+    ],
+    "permissoesNegadas": [
+        {
+            "verificacao": 1,
+            "statusAtual": 403,
+            "statusPHP": 403,
+            "acessoIndevidoRecusado": true
+        }
+    ],
+    "anexos": [
+        {
+            "tipo": "documento_envio",
+            "assinatura": 200,
+            "leitura": 206,
+            "ok": true
+        },
+        {
+            "tipo": "foto_envio",
+            "assinatura": 200,
+            "leitura": 206,
+            "ok": true
+        },
+        {
+            "tipo": "documento_envio",
+            "assinatura": 200,
+            "leitura": 206,
+            "ok": true
+        }
+    ],
+    "amostrasAnexos": 3,
+    "limiteAmostrasAnexos": 3,
+    "operacoesNegocioGravadas": 0,
+    "observacao": "GET compara dados autorizados; POST de assinatura usa apenas action=read. Usuários percorrem todas as páginas; demais listas respeitam os limites do contrato atual. Não valida mutações, e-mails, pixels nem todos os anexos. Login/renovação podem atualizar metadados normais do Firebase Auth e sessão local."
+}
