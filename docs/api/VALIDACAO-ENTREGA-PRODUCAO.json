@@ -1,0 +1,81 @@
+{
+  "checked_at_utc": "2026-11-27T12:45:29.606Z",
+  "checks": [
+    {
+      "name": "sem_chave_recusado",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "name": "chave_invalida_recusada",
+      "status": 401,
+      "ok": true
+    },
+    {
+      "name": "producao_autenticada_configurada_com_escrita",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "leitura_real_firestore_status",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "teste_autenticado_sem_provedor_sem_escrita",
+      "status": 200,
+      "ok": true
+    },
+    {
+      "name": "teste_nao_usa_firestore_producao",
+      "status": 503,
+      "ok": true
+    },
+    {
+      "name": "escrita_teste_bloqueada_antes_do_provedor",
+      "status": 423,
+      "ok": true
+    },
+    {
+      "name": "uso_no_navegador_recusado",
+      "status": 403,
+      "ok": true
+    }
+  ],
+  "passed": 8,
+  "production_key_authenticated": true,
+  "production_provider_configured": true,
+  "production_write_enabled": true,
+  "actual_firestore_read_verified": true,
+  "shipment_statuses_returned": 3,
+  "test_key_authenticated": true,
+  "test_provider_configured": false,
+  "test_write_enabled": false,
+  "test_blocker": "O usuário confirmou que não existe Firebase/Auth/Storage e portal de homologação separados.",
+  "production_write_requests_performed": 0,
+  "business_writes_performed": 0,
+  "production_write_end_to_end_tested": false,
+  "secrets_in_report": false,
+  "deployment_id": "aed1075c-7dee-4876-aeb7-b6216fd4f194",
+  "railway_service_status": "online",
+  "type_script_build": "PASS",
+  "local_api_tests_passed": 111,
+  "handoff": {
+    "pdf_pages": 5,
+    "production_key_in_private_pdf": true,
+    "test_key_in_pdf": false,
+    "all_pages_visually_reviewed": true,
+    "key_extraction_matches_private_source": true,
+    "pdf_sha256": "3316259d3b0fec7fc9aa89ddd6633dad2490f96508593c7f17efd19dff030222",
+    "delivered_externally_by_agent": false,
+    "remaining": [
+      "Configurar API Connector e workflows no Bubble, incluindo entrega do acesso ao cliente",
+      "Vincular e autorizar explicitamente os cadastros antigos escolhidos",
+      "Homologar fluxo real controlado de ponta a ponta"
+    ],
+    "production_key_expires_at": "2027-02-25T10:53:10Z",
+    "key_expiry_source": "prepared_private_server_configuration",
+    "sample_responses_filename": "megabox-respostas-exemplo.json",
+    "out_of_page_words": 0
+  }
+}

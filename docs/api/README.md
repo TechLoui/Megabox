@@ -6,4 +6,8 @@ O estado operacional atualizado está em [STATUS-DA-ENTREGA.md](STATUS-DA-ENTREG
 
 Arquivos normativos e exemplos: [guia](INTEGRACAO-BUBBLE-V2.md), [OpenAPI](bubble-v2.openapi.json), [Postman](bubble-v2.postman.json), [respostas fictícias](bubble-v2-initialize.json).
 
-As chaves de teste e produção ficam somente em arquivos privados ignorados em `.runtime/credentials`, separados dos documentos públicos. Nunca enviar ao Bubble o arquivo de servidor que contém hashes/configuração e a chave de cifragem. A equipe integradora recebe apenas o arquivo destinado ao Bubble.
+Os documentos versionados não contêm chaves. As credenciais de origem ficam em arquivos privados ignorados em `.runtime/credentials`. O guia curto de produção pode incluir a chave autorizada em um PDF privado, gerado em `output/pdf/` e copiado para a pasta externa de entrega; ele nunca deve entrar no Git ou em `public_html`. Nunca enviar ao Bubble o arquivo de servidor que contém hashes/configuração e a chave de cifragem.
+
+Conferência mais recente: [VALIDACAO-ENTREGA-PRODUCAO.json](VALIDACAO-ENTREGA-PRODUCAO.json). O guia privado tem cinco páginas, somente a credencial de produção, conexão/API Connector, campos essenciais, anexos, idempotência e pendências de homologação. Não substitui o contrato completo desta pasta.
+
+O arquivo [megabox-respostas-exemplo.json](megabox-respostas-exemplo.json) acompanha o guia curto para a inicialização manual dos tipos; contém somente respostas fictícias, sem chaves nem dados de clientes reais.

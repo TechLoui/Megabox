@@ -1,0 +1,213 @@
+{
+  "aviso": "EXEMPLOS FICTICIOS para definir tipos manualmente no API Connector. Copie somente responses.<nome_da_chamada>. O objeto externo nao e resposta da API. Nao executar pedidos reais nem copiar os valores para producao.",
+  "responses": {
+    "status": {
+      "ok": true,
+      "version": "2",
+      "environment": "test",
+      "configured": false,
+      "connection_verified": false,
+      "write_enabled": false,
+      "capabilities": [
+        "clients:create",
+        "clients:read",
+        "branches:create",
+        "users:create",
+        "shipments:write",
+        "shipments:read",
+        "documents:write"
+      ],
+      "server_time": "2026-11-27T12:00:00.000Z"
+    },
+    "create_client": {
+      "account_id": "mbx_client_0000000000000000000000000000000000000000",
+      "client_id": "mbx_client_0000000000000000000000000000000000000000",
+      "branch_id": "mbx_client_0000000000000000000000000000000000000000",
+      "external_id": "bubble-demo-cliente-001",
+      "cnpj": "12ABC34501DE35",
+      "created": true,
+      "operation_id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "idempotency_replayed": false
+    },
+    "create_branch": {
+      "account_id": "mbx_client_0000000000000000000000000000000000000000",
+      "client_id": "mbx_branch_1111111111111111111111111111111111111111",
+      "branch_id": "mbx_branch_1111111111111111111111111111111111111111",
+      "external_id": "bubble-demo-filial-002",
+      "cnpj": "12345678000195",
+      "created": true,
+      "operation_id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "idempotency_replayed": false
+    },
+    "lookup_client": {
+      "account_id": "mbx_client_0000000000000000000000000000000000000000",
+      "client_id": "mbx_branch_1111111111111111111111111111111111111111",
+      "branch_id": "mbx_branch_1111111111111111111111111111111111111111",
+      "external_id": "bubble-demo-filial-002",
+      "cnpj": "12345678000195",
+      "is_main_branch": false
+    },
+    "create_user": {
+      "account_id": "mbx_client_0000000000000000000000000000000000000000",
+      "uid": "mbx_client_0000000000000000000000000000000000000000",
+      "login_email": "cliente.ficticio@example.test",
+      "initial_password": "EXEMPLO_FICTICIO_NAO_UTILIZAR",
+      "login_url": "https://portal.example.test/login/cliente",
+      "password_setup_link": "https://auth.example.test/acao-ficticia-nao-utilizavel",
+      "created": true,
+      "operation_id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "idempotency_replayed": false
+    },
+    "create_user_replay_expired": {
+      "account_id": "mbx_client_0000000000000000000000000000000000000000",
+      "uid": "mbx_client_0000000000000000000000000000000000000000",
+      "login_email": "cliente.ficticio@example.test",
+      "initial_password": null,
+      "login_url": "https://portal.example.test/login/cliente",
+      "password_setup_link": null,
+      "created": true,
+      "operation_id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "idempotency_replayed": true,
+      "credentials_replay_expired": true
+    },
+    "statuses": {
+      "items": [
+        {
+          "id": "status-exemplo-em-transito",
+          "name": "Em transito",
+          "is_initial": true,
+          "is_final": false,
+          "color": "#168c65"
+        }
+      ]
+    },
+    "create_shipment": {
+      "id": "mbx_shipment_2222222222222222222222222222222222222222",
+      "external_id": "bubble-demo-envio-001",
+      "account_id": "mbx_client_0000000000000000000000000000000000000000",
+      "branch_id": "mbx_branch_1111111111111111111111111111111111111111",
+      "code": "ENV-EXEMPLO-001",
+      "order_number": "PED-EXEMPLO-001",
+      "invoice_number": "NF-EXEMPLO-001",
+      "invoice_date": "2026-11-27",
+      "eta": "2026-12-02",
+      "eta_original": "02/12/2026",
+      "status": "Em transito",
+      "description": "Envio fictício, sem validade fiscal.\nPedido: PED-EXEMPLO-001\nNF: NF-EXEMPLO-001\nData da NF: 27/11/2026",
+      "version": 1,
+      "revision": "5555555555555555555555555555555555555555555555555555555555555555",
+      "documents": [],
+      "created_at": "2026-11-27T12:00:00.000Z",
+      "updated_at": "2026-11-27T12:00:00.000Z",
+      "confirmed_at": "",
+      "replayed": false,
+      "operation_id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "idempotency_replayed": false
+    },
+    "get_shipment": {
+      "id": "mbx_shipment_2222222222222222222222222222222222222222",
+      "external_id": "bubble-demo-envio-001",
+      "account_id": "mbx_client_0000000000000000000000000000000000000000",
+      "branch_id": "mbx_branch_1111111111111111111111111111111111111111",
+      "code": "ENV-EXEMPLO-001",
+      "order_number": "PED-EXEMPLO-001",
+      "invoice_number": "NF-EXEMPLO-001",
+      "invoice_date": "2026-11-27",
+      "eta": "2026-12-02",
+      "eta_original": "02/12/2026",
+      "status": "Em transito",
+      "description": "Envio fictício, sem validade fiscal.\nPedido: PED-EXEMPLO-001\nNF: NF-EXEMPLO-001\nData da NF: 27/11/2026",
+      "version": 1,
+      "revision": "5555555555555555555555555555555555555555555555555555555555555555",
+      "documents": [
+        {
+          "id": "mbx_shipment_document_3333333333333333333333333333333333333333",
+          "external_id": "bubble-demo-pdf-001",
+          "kind": "nf",
+          "name": "nf-exemplo.pdf",
+          "content_type": "application/pdf",
+          "size_bytes": 51,
+          "sha256": "eadef7418e14af08d4dab416d408d94121199f49e60eed1caa7a6bec3b16ebe0",
+          "uploaded_at": "2026-11-27T12:00:00.000Z"
+        }
+      ],
+      "created_at": "2026-11-27T12:00:00.000Z",
+      "updated_at": "2026-11-27T12:00:00.000Z",
+      "confirmed_at": ""
+    },
+    "update_shipment": {
+      "id": "mbx_shipment_2222222222222222222222222222222222222222",
+      "external_id": "bubble-demo-envio-001",
+      "account_id": "mbx_client_0000000000000000000000000000000000000000",
+      "branch_id": "mbx_branch_1111111111111111111111111111111111111111",
+      "code": "ENV-EXEMPLO-001",
+      "order_number": "PED-EXEMPLO-001",
+      "invoice_number": "NF-EXEMPLO-001",
+      "invoice_date": "2026-11-27",
+      "eta": "2026-12-02",
+      "eta_original": "02/12/2026",
+      "status": "Em transito",
+      "description": "Envio fictício, sem validade fiscal.\nPedido: PED-EXEMPLO-001\nNF: NF-EXEMPLO-001\nData da NF: 27/11/2026",
+      "version": 2,
+      "revision": "5555555555555555555555555555555555555555555555555555555555555555",
+      "documents": [
+        {
+          "id": "mbx_shipment_document_3333333333333333333333333333333333333333",
+          "external_id": "bubble-demo-pdf-001",
+          "kind": "nf",
+          "name": "nf-exemplo.pdf",
+          "content_type": "application/pdf",
+          "size_bytes": 51,
+          "sha256": "eadef7418e14af08d4dab416d408d94121199f49e60eed1caa7a6bec3b16ebe0",
+          "uploaded_at": "2026-11-27T12:00:00.000Z"
+        }
+      ],
+      "created_at": "2026-11-27T12:00:00.000Z",
+      "updated_at": "2026-11-27T12:00:00.000Z",
+      "confirmed_at": "",
+      "operation_id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "idempotency_replayed": false
+    },
+    "upload_pdf": {
+      "shipment_id": "mbx_shipment_2222222222222222222222222222222222222222",
+      "version": 2,
+      "document": {
+        "id": "mbx_shipment_document_3333333333333333333333333333333333333333",
+        "external_id": "bubble-demo-pdf-001",
+        "kind": "nf",
+        "name": "nf-exemplo.pdf",
+        "content_type": "application/pdf",
+        "size_bytes": 51,
+        "sha256": "eadef7418e14af08d4dab416d408d94121199f49e60eed1caa7a6bec3b16ebe0",
+        "uploaded_at": "2026-11-27T12:00:00.000Z"
+      },
+      "replayed": false,
+      "operation_id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "idempotency_replayed": false
+    },
+    "operation": {
+      "id": "4444444444444444444444444444444444444444444444444444444444444444",
+      "environment": "test",
+      "state": "COMPLETED",
+      "created_at": "2026-11-27T12:00:00.000Z",
+      "updated_at": "2026-11-27T12:00:00.000Z",
+      "result": {
+        "account_id": "mbx_client_0000000000000000000000000000000000000000",
+        "uid": "mbx_client_0000000000000000000000000000000000000000",
+        "login_email": "cliente.ficticio@example.test",
+        "initial_password": null,
+        "login_url": "https://portal.example.test/login/cliente",
+        "password_setup_link": null,
+        "created": true
+      },
+      "error": null,
+      "recovery_required": false,
+      "credentials_included": false
+    },
+    "error": {
+      "error": "revision_conflict",
+      "message": "O envio mudou em outro painel. Consulte-o antes de atualizar.",
+      "operation_id": "4444444444444444444444444444444444444444444444444444444444444444"
+    }
+  }
+}
