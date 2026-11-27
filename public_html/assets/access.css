@@ -27,7 +27,7 @@ body[data-profile="admin"] .access-photo-admin,body[data-profile="seller"] .acce
 .access-card-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .eyebrow{font-size:12px;font-weight:700;letter-spacing:.13em;color:var(--access-purple);line-height:1.5}
 .access-card h1{font-size:31px;font-weight:650;line-height:1.2;letter-spacing:-.04em;margin:22px 0 10px;color:var(--access-ink)}
-.access-card-recovery h1{margin-top:0}
+.access-card.access-card-recovery h1{margin-top:0}
 .access-card p{color:var(--access-muted);font-size:14px;line-height:1.65}
 .access-card #access-description{margin:0 0 28px;max-width:350px}
 label{display:block;font-size:14px;font-weight:600;margin:18px 0 8px;color:#4e4057}
@@ -63,6 +63,43 @@ body[data-profile="admin"] .access-card,body[data-profile="seller"] .access-card
 @keyframes access-spin{to{transform:rotate(360deg)}}
 @media(min-width:1600px){.access-shell{gap:10vw;padding-left:12vw;padding-right:12vw}}
 @media(max-width:1050px) and (min-width:801px){.access-shell{padding-left:6vw;padding-right:6vw;gap:5vw;grid-template-columns:minmax(0,1fr) minmax(340px,440px)}.access-card{padding:34px}.access-brand .brand-title{font-size:44px}.brand-kicker{font-size:13px}.access-brand>img{width:220px}.access-background::after{background:linear-gradient(100deg,rgba(37,9,49,.89),rgba(74,13,93,.78) 48.5%,rgba(246,242,248,.97) 48.6%,rgba(246,242,248,.99))}}
-@media(max-width:800px){.access-shell{display:block;padding:86px 20px 32px}.access-background::after{background:linear-gradient(165deg,rgba(48,10,63,.9),rgba(111,14,137,.88) 285px,rgba(246,242,248,.98) 286px,rgba(246,242,248,.99))}.access-photo{background-position:center top;background-size:auto 560px;background-repeat:no-repeat}.access-brand{max-width:480px;margin:0 auto 25px}.access-brand>img{width:182px;margin:0 0 4px}.brand-kicker{font-size:12px;line-height:1.6;max-width:100%}.access-brand .brand-title,.access-brand .brand-description,.brand-signature{display:none}.access-card{margin:0 auto;padding:30px 26px;border-radius:24px}.back-site{top:15px;left:24px;font-size:13px}.access-card h1{font-size:29px;margin-top:22px}.access-card #access-description{margin-bottom:25px}.access-card-heading{gap:8px}.eyebrow{letter-spacing:.1em}.access-profile{min-height:28px;padding:5px 8px}.access-card small{margin-top:26px}input{font-size:16px}}
-@media(max-width:360px){.access-shell{padding-left:14px;padding-right:14px}.access-card{padding:27px 22px}.access-card-heading{align-items:flex-start;flex-direction:column;gap:9px}.access-card h1{font-size:27px}.back-site{left:20px}}
+@media(max-width:800px){
+ .access-shell{display:flex;flex-direction:column;justify-content:center;gap:14px;padding:52px 16px 16px;overflow:visible}
+ .access-background{display:none}
+ .back-site{top:6px;left:16px;color:var(--access-purple);font-size:13px}
+ .access-brand{flex:none;width:100%;max-width:420px;text-align:center;margin:0;padding:0}
+ .access-brand>img{width:156px;height:auto;margin:0 auto;filter:none;object-position:center}
+ .brand-kicker,.access-brand .brand-title,.access-brand .brand-description,.brand-signature{display:none}
+ .access-card{--card-photo:url('/imagens_megabox/hero-2.png');position:relative;isolation:isolate;overflow:hidden;flex:none;max-width:420px;margin:0;padding:24px 24px 20px;border-radius:24px;background:#fff}
+ .access-card::before{content:"";position:absolute;top:0;right:0;left:0;height:80px;background:linear-gradient(130deg,#730790eb,#8c1aa6f2),var(--card-photo) center/cover;clip-path:polygon(70% 0,100% 0,100% 100%);z-index:-1;pointer-events:none}
+ body[data-profile="admin"] .access-card{--card-photo:url('/imagens_megabox/hero-quemsomos.jpeg')}
+ body[data-profile="seller"] .access-card{--card-photo:url('/imagens_megabox/quemsomos3.jpeg')}
+ body[data-profile="client"] .access-card{--card-photo:url('/imagens_megabox/galpao_logistica.webp')}
+ .access-card h1{font-size:28px;margin:12px 0;line-height:1.2}
+ .access-card-heading{gap:8px}
+ .eyebrow{font-size:11px;letter-spacing:.1em}
+ .access-card #access-description{font-size:14px;margin:0 0 20px;line-height:1.55}
+ .access-card label{font-size:13px;line-height:1.4;margin:12px 0 6px}
+ .access-card input{height:46px;font-size:16px}
+ .password-field button{top:0;right:2px;height:100%;min-height:44px}
+ .forgot{margin:2px 0 6px}
+ .submit-button{min-height:48px;padding:11px 16px}
+ .access-card .access-guidance{font-size:12px;margin-top:14px}
+ .access-card small{font-size:11px;margin-top:16px}
+ .access-card-recovery .access-links{margin-top:20px}
+}
+@media(max-width:800px) and (max-height:650px){
+ .access-shell{gap:10px;padding-top:44px;padding-bottom:12px}
+ .access-brand>img{width:138px}
+ .access-card{padding:20px 22px 18px}
+ .access-card h1{font-size:27px;margin:10px 0}
+ .access-card label{margin:10px 0 5px}
+ .access-card input{height:44px}
+ .forgot{margin-bottom:4px}
+ .submit-button{min-height:46px;padding:10px 16px}
+ .access-card .access-guidance{display:none}
+ .access-card small{margin-top:14px}
+ .access-card #access-description{margin-bottom:16px}
+}
+@media(max-width:360px){.access-card h1{font-size:26px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto;transition:none!important;animation:none!important}.access-photo{transform:none}.submit-button:hover{transform:none}}

@@ -10,6 +10,7 @@ Foram mantidos os arquivos anteriores, sem sobrescrever seus bytes. São backups
 | Publicação original recebida no ZIP do usuário | `../Megabox-Backups/20261127-publicacao/public_html-original-recebido.zip` | `f89f9384ea4cca631d51e19fc3c44a200bb5d6795876e3498d7a54b08a80a307` |
 | Fontes de acesso anteriores ao login unificado | `../Megabox-Backups/20261127-login-unificado/fontes-login-anterior.zip` | `648e3a43ddfb2f9f34d3b5da571fb668190b493a67400b2da2d34414d88bde29` |
 | Login unificado antes da limpeza de textos/selos | `../Megabox-Backups/20261127-limpeza-acesso/megabox-login-unificado-anterior.zip` | `72b7d6e402dd1ac367c73ed06acc21bf56e2cfe856f036a577c12bedc8a288dc` |
+| CSS anterior ao card mobile compacto | `../Megabox-Backups/20261127-mobile-acesso/css-anterior.zip` | `ba46a2ffb4227eb2647919c11dddea4ee6a88a3af9c1d8577c6006e6e005274c` |
 
 O ZIP publicado recebido do usuário e a pasta `Megabox/original` permanecem como referência. A pasta `Megabox` e a proposta `Megabox-Proposta-Diretor` não foram movidas para esta entrega. O frontend antigo do GitHub está preservado em `legado/github-antigo`, além do histórico Git da branch `main`.
 

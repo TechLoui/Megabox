@@ -93,13 +93,13 @@
     "Arquivo": "C:\\Users\\Lenovo\\Documents\\ChatGPT\\Megabox-Plataforma\\dist\\megabox-php-public_html-login-unificado.zip",
     "ArquivosIncluidos": 1390,
     "ArquivosRuntimeExcluidos": 0,
-    "BytesSemCompressao": 469075573,
-    "BytesZip": 432500520,
-    "Sha256": "46b8929bc351e05820f62b5476ea2eb8a7bd896301a151756b9a360bc5727f6f",
+    "BytesSemCompressao": 469076929,
+    "BytesZip": 432500774,
+    "Sha256": "09a40a06a92f831cd2b15bbd43196a0bc2e895c5fbcaafbb650b0f262550f8d4",
     "Estrutura": "Conteudo de public_html na raiz do ZIP, incluindo .htaccess.",
     "ArquivosConferidosPorHash": 1390,
     "Integridade": "Todos os arquivos conferidos contra public_html final.",
-    "VerificadoEm": "2026-11-27T12:15:58.7672939Z"
+    "VerificadoEm": "2026-11-27T12:33:00.851208Z"
   },
   "latest_visual_trim": {
     "checked_at_utc": "2026-11-27T12:16:46.6176331Z",
@@ -111,5 +111,69 @@
     "recovery_heading_row_removed": true,
     "recovery_input_button_gap_px": 24,
     "authentication_changed": false
+  },
+  "latest_mobile_layout": {
+    "checked_at_utc": "2026-11-27T12:32:25.2210133Z",
+    "change": "Logo centralizada acima do card; detalhe diagonal no próprio card; formulário compacto.",
+    "cases": [
+      {
+        "button_bottom": 472,
+        "width": 320,
+        "height": 568,
+        "page": "login",
+        "logo_above_card": true,
+        "document_height": 568,
+        "logo_center_x": 160,
+        "document_width": 320,
+        "card_bottom": 522
+      },
+      {
+        "button_bottom": 508,
+        "width": 360,
+        "height": 640,
+        "page": "login",
+        "logo_above_card": true,
+        "document_height": 640,
+        "logo_center_x": 180,
+        "document_width": 360,
+        "card_bottom": 558
+      },
+      {
+        "button_bottom": 523,
+        "width": 390,
+        "height": 667,
+        "page": "login",
+        "logo_above_card": true,
+        "document_height": 667,
+        "logo_center_x": 195,
+        "document_width": 390,
+        "card_bottom": 608
+      },
+      {
+        "button_bottom": 405,
+        "width": 320,
+        "height": 568,
+        "page": "recovery",
+        "logo_above_card": true,
+        "document_height": 568,
+        "logo_center_x": 160,
+        "document_width": 320,
+        "card_bottom": 519
+      }
+    ],
+    "desktop": {
+      "horizontal_overflow": false,
+      "external_background": "block",
+      "mobile_card_decoration": "none",
+      "height": 900,
+      "width": 1366,
+      "layout": "grid"
+    },
+    "keyboard_closed": true,
+    "natural_scroll_retained_for_keyboard_or_large_fonts": true,
+    "authentication_changed": false,
+    "backend_changed": false,
+    "minimum_input_height_px": 44,
+    "input_font_size_px": 16
   }
 }
