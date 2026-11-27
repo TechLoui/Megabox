@@ -11,7 +11,9 @@ const root=path.resolve(import.meta.dirname,'..');
 const {Window}=await import(pathToFileURL(path.join(root,'.runtime/test-dom/node_modules/happy-dom/lib/index.js')).href);
 const script=fs.readFileSync(path.join(root,'public_html/assets/admin.js'),'utf8');
 const dashboardScript=fs.readFileSync(path.join(root,'public_html/assets/admin-dashboard.js'),'utf8');
-const css=['admin.css','admin-polish.css','panel-mobile.css'].map(name=>fs.readFileSync(path.join(root,'public_html/assets',name),'utf8')).join('\n');
+const analyticsScript=fs.readFileSync(path.join(root,'public_html/assets/admin-analytics.js'),'utf8'),mapScript=fs.readFileSync(path.join(root,'public_html/assets/brazil-map-data.js'),'utf8');
+const analyticsFixture=JSON.parse(fs.readFileSync(path.join(root,'docs/analytics/insights-example.json'),'utf8'));
+const css=['admin.css','admin-polish.css','panel-mobile.css','admin-analytics.css'].map(name=>fs.readFileSync(path.join(root,'public_html/assets',name),'utf8')).join('\n');
 const php=process.env.PHP_BINARY || path.join(root,'.runtime/php83/php.exe');
 const windows=[];let checks=0;
 const check=(condition,message)=>{checks++;assert.ok(condition,message);};
@@ -28,7 +30,9 @@ function fill(window,name,value) {const element=window.document.querySelector(`[
 async function setup({role='admin',readOnly=false,width=1280,initialTab='shipments',failPath='',failStatus=500,defer=false,emptyCollections=[]}={}) {
   const window=new Window({url:`https://fixture.local/painel/${role==='admin'?'administrador':'vendedor'}/${initialTab?'?tab='+encodeURIComponent(initialTab):''}`,width,height:900,settings:{enableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true,suppressInsecureJavaScriptEnvironmentWarning:true}});
   windows.push(window);window.IntersectionObserver=undefined;
-  const requests=[],opened=[];let release;const gate=defer?new Promise(resolve=>release=resolve):Promise.resolve();
+  const requests=[],opened=[],analyticsPollers=[];let release;const gate=defer?new Promise(resolve=>release=resolve):Promise.resolve();
+  const analyticsState={revision:1,report:structuredClone(analyticsFixture)};
+  const realInterval=window.setInterval.bind(window);window.setInterval=(callback,ms,...args)=>{if(ms===30000)analyticsPollers.push(callback);return realInterval(callback,ms,...args);};
   const now='2026-01-01T12:00:00Z';
   const records={
     clients:[{id:'fixture-client',accountId:'fixture-client',isMainBranch:true,responsavel:'Pessoa de teste',razaoSocial:'Empresa de teste',cnpj:'00000000000100',email:'client@example.test',telefone:'62999990000',endereco:'Endereço de teste',status:'Ativo',sellerId:'fixture-seller'},{id:'fixture-branch',accountId:'fixture-client',branchName:'Unidade de teste',city:'Anápolis',cnpj:'00000000000200',razaoSocial:'Empresa de teste',email:'client@example.test',status:'Ativo'}],
@@ -51,6 +55,8 @@ async function setup({role='admin',readOnly=false,width=1280,initialTab='shipmen
     if(url.pathname==='/api/uploads/signed-url')return json({url:'https://fixture.local/file/'+encodeURIComponent(body.path)});
     if(url.pathname==='/api/analytics/report')return json({fromDay:'2026-01-01',toDay:'2026-01-07',totals:{quoteFormSubmits:1,uniqueVisitors:2,uniqueSessions:3},series:[],leads:[{id:'fixture-lead',leadName:'Contato de teste',leadEmail:'lead@example.test',itemName:'Palete de teste',page:'/',device:'desktop'}]});
     if(url.pathname==='/api/analytics/heatmap')return json({hits:1,max:1,gridW:24,gridH:40,counts:{'0_0':1}});
+    if(url.pathname==='/api/analytics/revision')return role==='admin'?json({leadRevision:analyticsState.revision,lastLeadAt:1795791600000}):json({message:'Forbidden'},403);
+    if(url.pathname==='/api/analytics/insights')return role==='admin'?json(analyticsState.report):json({message:'Forbidden'},403);
     if(url.pathname==='/api/seller/users')return json({sellers:records.users.filter(user=>user.role==='seller')});
     const match=url.pathname.match(/^\/api\/(admin|seller)\/(clients|shipments|shipment-statuses|invites|documents|catalog|users)(?:\/(.+))?$/);
     if(!match)throw new Error('Unexpected test request '+method+' '+url.pathname);
@@ -64,12 +70,12 @@ async function setup({role='admin',readOnly=false,width=1280,initialTab='shipmen
   };
   window.document.write(renderHTML(role,readOnly));
   const style=window.document.createElement('style');style.textContent=css;window.document.head.appendChild(style);
-  window.eval(dashboardScript);window.eval(script);
+  window.eval(dashboardScript);window.eval(mapScript);window.eval(analyticsScript);window.eval(script);
   // Happy DOM initializes media-listener state as false, even on a matching
   // viewport. Prime its observer before testing a true-to-false resize.
   window.dispatchEvent(new window.Event('resize'));
   if(!defer)await settle(window);
-  return {window,requests,records,opened,release};
+  return {window,requests,records,opened,release,analyticsState,async tickAnalytics(){const at=window.Date.now()+31000;window.Date.now=()=>at;for(const callback of analyticsPollers)await callback();await settle(window);}};
 }
 
 try {
@@ -79,7 +85,7 @@ try {
   loading.release();await settle(loading.window);
   check(loading.window.document.querySelector('.user-copy strong').textContent==='admin@example.test','Empty Firebase display name falls back to the account email');
 
-  const {window,requests,records,opened}=await setup();
+  const {window,requests,records,opened,analyticsState,tickAnalytics}=await setup();
   check(window.document.querySelectorAll('[data-tab]').length===7,'Administrator has every original management tab and the overview');
   check(window.document.querySelectorAll('.navigation .panel-custom-icon').length===7&&!window.document.querySelector('.sidebar svg,.topbar svg'),'Sidebar and header use transparent custom icon images');
   check(window.document.querySelector('#content').textContent.includes('Unidade de teste'),'Shipment points to the correct branch');
@@ -130,9 +136,22 @@ try {
   check(requests.filter(request=>request.path==='/api/analytics/report').length===beforeInvalid,'An inverted report period is explained without issuing a malformed request');
   fill(window,'fromDay','2026-01-01');fill(window,'toDay','2026-01-07');window.document.querySelector('#report-filter').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await settle(window);
   check(requests.some(request=>request.path==='/api/analytics/report'&&request.query.fromDay==='2026-01-01'&&request.query.toDay==='2026-01-07'),'Report period submits the original fromDay/toDay contract');
-  click(window,'[data-tab="heatmap"]');await settle(window);const overlay=window.document.querySelector('#heatmap-overlay'),toggle=window.document.querySelector('#heat-overlay-toggle');toggle.checked=false;toggle.dispatchEvent(new window.Event('change',{bubbles:true}));
-  check(overlay.hidden===true&&window.getComputedStyle(overlay).display==='none','Turning off heatmap colors actually hides the CSS grid overlay');
-  toggle.checked=true;toggle.dispatchEvent(new window.Event('change',{bubbles:true}));check(overlay.hidden===false,'Heatmap colors can be shown again');
+  click(window,'[data-tab="heatmap"]');await settle(window);
+  check(!window.document.querySelector('#heatmap-frame,#heatmap-overlay')&&window.document.querySelectorAll('.analytics-map-state').length===27,'Site analytics replaces the old page overlay with all 27 official state shapes');
+  check(window.document.querySelector('.analytics-volume')&&window.document.querySelector('.analytics-funnel')&&window.document.querySelector('.analytics-pages-table'),'Page metrics, quotation steps and accessible charts are rendered from the supplied report');
+  fill(window,'geoBasis','page');fill(window,'state','GO');fill(window,'city','Goiânia');window.document.querySelector('#heatmap-filter').dispatchEvent(new window.Event('submit',{bubbles:true,cancelable:true}));await settle(window);
+  check(requests.some(request=>request.path==='/api/analytics/insights'&&request.query.geoBasis==='page'&&request.query.state==='GO'&&request.query.city==='Goiânia'),'City, state and geography basis are submitted to the protected insights API');
+  check(window.location.search.includes('geoBasis=page')&&window.location.search.includes('state=GO'),'Applied geography filters survive page reload in the URL');
+  click(window,'[data-action="analytics-journey"]');check(window.document.querySelector('#app-dialog').open&&window.document.querySelector('.analytics-journey-steps'),'Observed quotation path opens in the existing accessible dialog');click(window,'[data-action="dialog-close"]');
+  window.document.activeElement?.blur();const initialInsights=requests.filter(request=>request.path==='/api/analytics/insights').length;await tickAnalytics();
+  check(requests.filter(request=>request.path==='/api/analytics/insights').length===initialInsights,'Unchanged quotation revision polls only lightweight metadata instead of scanning metrics again');
+  analyticsState.revision++;analyticsState.report.totals.quoteSubmits=8;await tickAnalytics();
+  check(requests.filter(request=>request.path==='/api/analytics/insights').length===initialInsights+1&&window.document.querySelectorAll('.analytics-insights .overview-kpi-value')[2].textContent==='8','A new quotation revision refreshes the map and metric cards automatically');
+  check(window.document.querySelector('[name="city"]').value==='Goiânia'&&window.document.querySelector('[name="geoBasis"]').value==='page','Background quotation refresh preserves the applied city and geography filters');
+  window.document.querySelector('#analytics-filters').open=true;const cityInput=window.document.querySelector('[name="city"]');cityInput.value='Texto ainda não aplicado';cityInput.focus();analyticsState.revision++;await tickAnalytics();
+  check(requests.filter(request=>request.path==='/api/analytics/insights').length===initialInsights+1&&cityInput.value==='Texto ainda não aplicado','Automatic refresh waits while a filter is being edited and never replaces unsent text');cityInput.blur();
+  const auto=window.document.querySelector('#analytics-auto-refresh');auto.checked=false;auto.dispatchEvent(new window.Event('change',{bubbles:true}));check(window.document.querySelector('#analytics-live-status').textContent.includes('pausada'),'Automatic quotation updates can be paused without changing data');
+  const pausedRequests=requests.length;await tickAnalytics();check(requests.length===pausedRequests,'Paused automatic updates make no polling requests');
 
   click(window,'[data-tab="users"]');await settle(window);
   click(window,'[data-action="user-edit"][data-id="fixture-unknown"]');

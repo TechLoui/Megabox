@@ -2,8 +2,11 @@ import { Router } from "express";
 import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../config/firebase";
 import { requireAuth, requireRole } from "../middleware/auth";
+import { AnalyticsInputError, analyticsRevision, loadAnalyticsInsights, recordAnalyticsV2 } from "../analytics/v2";
+import { createLocationHandler, verifyLocationToken } from "../analytics/location";
 
 const router = Router();
+router.get("/analytics/location", createLocationHandler());
 
 const eventsCollection = firestore.collection("analytics_events");
 const totalsCollection = firestore.collection("analytics_item_totals");
@@ -100,6 +103,15 @@ router.post("/analytics/events", async (req, res) => {
   const now = Date.now();
   const day = toDayStamp(now);
   const body = req.body ?? {};
+
+  if (body.trackingVersion !== undefined) {
+    try {
+      return res.status(202).json(await recordAnalyticsV2(firestore, body, safeLeadPayload(body), now, verifyLocationToken(body.geoToken,now)));
+    } catch (error) {
+      if (error instanceof AnalyticsInputError) return res.status(error.status).json({ error: error.code });
+      throw error;
+    }
+  }
 
   const type = safeString(body.type, 64);
   const page = safeString(body.page, 200);
@@ -211,7 +223,9 @@ router.post("/analytics/events", async (req, res) => {
   }
 
   if (leadEventTypes.has(type)) {
-    await leadsCollection.add({
+    const leadRef=leadsCollection.doc();
+    const batch=firestore.batch();
+    batch.create(leadRef, {
       leadType: type,
       ...(itemId && { itemId }),
       ...(itemType && { itemType }),
@@ -224,9 +238,26 @@ router.post("/analytics/events", async (req, res) => {
       ...(sessionId && { sessionId }),
       ...safeLeadPayload(body),
     });
+    batch.set(firestore.collection("analytics_meta").doc("site"), {leadRevision:FieldValue.increment(1),lastLeadAt:now,updatedAt:new Date(now).toISOString()}, {merge:true});
+    await batch.commit();
   }
 
   return res.status(202).json({ ok: true });
+});
+
+router.get("/analytics/insights", requireAuth, requireRole(["admin"]), async (req, res) => {
+  try {
+    res.setHeader("Cache-Control", "no-store");
+    return res.json(await loadAnalyticsInsights(firestore, req.query));
+  } catch (error) {
+    if (error instanceof AnalyticsInputError) return res.status(error.status).json({error:error.code});
+    throw error;
+  }
+});
+
+router.get("/analytics/revision", requireAuth, requireRole(["admin"]), async (_req,res) => {
+  res.setHeader("Cache-Control","no-store");
+  return res.json(await analyticsRevision(firestore));
 });
 
 router.get(

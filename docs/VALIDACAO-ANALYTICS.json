@@ -1,0 +1,57 @@
+{
+  "checked_at_utc": "2026-11-27T15:07:29.0781143Z",
+  "scope": "Site analytics v2 and Brazil map",
+  "local_only": true,
+  "synthetic_fixtures": true,
+  "production_business_writes": 0,
+  "backend_build": "passed",
+  "analytics_node_tests": 28,
+  "bubble_regression_tests": 111,
+  "php_analytics_checks": 83,
+  "admin_dom_checks": 120,
+  "http_checks": 292,
+  "php_syntax_files": 280,
+  "public_routes": 251,
+  "sitemap_public_pages": 238,
+  "original_snapshots_equal": true,
+  "asset_references": 5556,
+  "css_asset_references": 288,
+  "intro_checks": 119,
+  "http_cache_checks": 18,
+  "php_node_parity": "passed",
+  "browser": {
+    "responsive_sizes": [
+      "320x568",
+      "390x844",
+      "1440x1000"
+    ],
+    "horizontal_page_overflow": false,
+    "map_state_paths": 27,
+    "map_city_and_state_filters": "passed with actual PHP fixture aggregation",
+    "metrics_toggle": "passed",
+    "journey_dialog": "passed",
+    "dark_theme": "passed",
+    "auto_refresh_revision": "passed in DOM test",
+    "live_production_leads_used": false
+  },
+  "package_manifest": "docs/PACOTE.json",
+  "limits": [
+    "Historic metrics not collected remain unknown.",
+    "Visitor city is approximate.",
+    "Municipal map displays top 20 points.",
+    "Insights limits 20000 records per collection and flags partial results.",
+    "New public-site measurements begin after uploading this package to hosting."
+  ],
+  "previews": [
+    "output/previews/analytics-20261127/mapa-brasil-desktop.jpg",
+    "output/previews/analytics-20261127/mapa-brasil-mobile.jpg"
+  ],
+  "tracker_tests": 21,
+  "compat_checks": 26,
+  "analytics_ui_groups": 14,
+  "client_portal_checks": 43,
+  "client_auth_checks": 77,
+  "client_mobile_navigation_checks": 12,
+  "client_delivery_checks": 96,
+  "native_content_checks": 95
+}

@@ -233,8 +233,8 @@ if (typeof window !== 'undefined') (() => {
   const icon = (name, cls = '') => customIcons[name] ? customImage(customIcons[name],cls) : `<svg class="${esc(cls)}" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name] || icons.box}"/></svg>`;
   const button = (text, action, id = '', style = '', glyph = '') => `<button type="button" class="btn ${style}" data-action="${esc(action)}"${id ? ` data-id="${esc(id)}"` : ''}${actionAttributes(action)}>${glyph ? icon(glyph) : ''}${esc(text)}</button>`;
   const actionIcon = (text, action, id, glyph, extra = '') => `<button type="button" class="icon-button ${extra}" data-action="${esc(action)}" data-id="${esc(id)}" title="${esc(text)}" aria-label="${esc(text)}"${actionAttributes(action)}>${icon(glyph)}</button>`;
-  const labels = {overview:['Visão geral','Os principais movimentos da sua operação, em um só lugar.'],shipments:['Envios','Acompanhe cada entrega, do registro à confirmação.'],clients:['Clientes','Relacionamentos, filiais e acessos em um só lugar.'],users:['Usuários','Gerencie os perfis e as permissões da sua equipe.'],catalog:['Produtos e serviços','Organize os itens e as categorias do seu catálogo.'],reports:['Relatórios','Transforme os contatos do site em decisões para o negócio.'],heatmap:['Mapa de calor','Veja onde os visitantes interagem com as suas páginas.']};
-  const state = {tab:'overview',dashboardDays:30,updatedAt:null,loading:true,refreshing:false,loaded:{},clients:[],shipments:[],statuses:[],invites:[],catalog:[],users:[],sellers:[],documents:[],errors:{},filters:{},pages:{},report:null,heatmap:null,reportFilters:{days:'7',fromDay:'',toDay:''},heatFilters:{page:'/',device:'desktop',days:'7',fromDay:'',toDay:''},signed:MegaboxAdminData.createSignedCache(),modal:null,busy:false,reportLoading:false,heatLoading:false};
+  const labels = {overview:['Visão geral','Os principais movimentos da sua operação, em um só lugar.'],shipments:['Envios','Acompanhe cada entrega, do registro à confirmação.'],clients:['Clientes','Relacionamentos, filiais e acessos em um só lugar.'],users:['Usuários','Gerencie os perfis e as permissões da sua equipe.'],catalog:['Produtos e serviços','Organize os itens e as categorias do seu catálogo.'],reports:['Relatórios','Transforme os contatos do site em decisões para o negócio.'],heatmap:['Mapa de calor','Acessos, cidades, permanência e caminhos até a cotação.']};
+  const state = {tab:'overview',dashboardDays:30,updatedAt:null,loading:true,refreshing:false,loaded:{},clients:[],shipments:[],statuses:[],invites:[],catalog:[],users:[],sellers:[],documents:[],errors:{},filters:{},pages:{},report:null,heatmap:null,analyticsAuto:true,analyticsBackground:false,analyticsPageIndex:0,analyticsMapGroup:'states',analyticsMapMetric:'pageViews',reportFilters:{days:'7',fromDay:'',toDay:''},heatFilters:{page:'all',device:'all',geoBasis:'visitor',city:'',state:'',days:'7',fromDay:'',toDay:''},signed:MegaboxAdminData.createSignedCache(),modal:null,busy:false,reportLoading:false,heatLoading:false};
   const dialog = $('#app-dialog');
   let dialogCleanup = null;
   const asItems = value => Array.isArray(value) ? value : Array.isArray(value?.items) ? value.items : [];
@@ -379,7 +379,7 @@ if (typeof window !== 'undefined') (() => {
     initializeSelections($('#content'));
     document.querySelectorAll('#content .table-scroll').forEach(table=>{table.tabIndex=0;table.setAttribute('role','region');table.setAttribute('aria-label','Tabela de '+labels[state.tab][0].toLocaleLowerCase('pt-BR'));});
     hydrateImages();
-    if (state.tab === 'heatmap' && state.heatmap) setupHeatmapFrame();
+
   }
   function renderOverview() {
     if(!window.MegaboxDashboard)return `<section class="panel">${empty('A visão geral não pôde ser carregada','Atualize a página para carregar os indicadores.',button('Tentar novamente','retry-load','','btn-primary','refresh'))}</section>`;
@@ -393,9 +393,9 @@ if (typeof window !== 'undefined') (() => {
       users:['SUA EQUIPE, BEM ORGANIZADA','O acesso certo para cada pessoa.','Consulte os perfis, gerencie permissões e mantenha os usuários organizados.','users'],
       catalog:['SOLUÇÕES MEGABOX','Um catálogo à altura do seu negócio.','Organize produtos, serviços e categorias que aparecem no site.','box'],
       reports:['DADOS PARA DECIDIR','Entenda os interesses que chegam pelo site.','Explore os contatos por período e leve os relatórios para a sua análise.','chart'],
-      heatmap:['COMPORTAMENTO NO SITE','Veja o caminho de quem visita a Megabox.','Compare páginas, dispositivos e períodos para entender as interações.','heat']
+      heatmap:['COMPORTAMENTO NO SITE','Veja o caminho de quem visita a Megabox.','Analise acessos, origens e conversões por página, cidade e dispositivo.','heat']
     };
-    const banner=banners[state.tab];target.hidden=!banner;if(!banner){target.innerHTML='';return;}
+    const banner=state.tab==='heatmap'?null:banners[state.tab];target.hidden=!banner;if(!banner){target.innerHTML='';return;}
     const [kicker,heading,description]=banner;
     target.className='page-banner';target.innerHTML=`<div class="page-banner-copy"><p class="page-banner-kicker">${esc(kicker)}</p><h2>${esc(heading)}</h2><p class="page-banner-description">${esc(description)}</p></div><div class="page-banner-art" aria-hidden="true">${customImage(state.tab)}</div>`;
   }
@@ -497,35 +497,83 @@ if (typeof window !== 'undefined') (() => {
     const query = new URLSearchParams();
     if (values.fromDay && values.toDay) {query.set('fromDay',values.fromDay);query.set('toDay',values.toDay);} else query.set('days',values.days || '7');return query;
   }
-  const heatPages = [{value:'/',label:'Página inicial'},{value:'/catalogo',label:'Catálogo'},{value:'/quem-somos',label:'Quem somos'},{value:'/paletes',label:'Paletes'},{value:'/chapatex',label:'Chapatex'},{value:'/produtos-e-servicos',label:'Produtos e serviços'},{value:'/cadastro/cliente',label:'Cadastro do cliente'},{value:'/login/cliente',label:'Login do cliente'},{value:'/login/vendedor',label:'Login do vendedor'},{value:'/login/administrador',label:'Login do administrador'},{value:'/login/recuperar',label:'Recuperar senha'}];
+  const heatPages = Array.isArray(config.analyticsPages) ? config.analyticsPages.filter(item=>window.MegaboxAnalyticsPanel?.path(item.value)) : [{value:'/',label:'Página inicial'},{value:'/catalogo',label:'Catálogo'}];
+  let analyticsRequestId=0,analyticsTimer=null,analyticsLastRefresh=0,analyticsRevision=null,analyticsLastPoll=0;
+  function formatAnalyticsDateTime(value){const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});}
+  const analyticsRevisionKey=value=>JSON.stringify([value?.leadRevision??null,value?.lastLeadAt??null]);
+  function analyticsQuery(values=state.heatFilters) {
+    const query=periodQuery(values);
+    for(const name of ['page','device','geoBasis','city','state'])if(values[name]&&values[name]!=='all')query.set(name,values[name]);
+    return query;
+  }
+  function analyticsMarkup() {
+    return window.MegaboxAnalyticsPanel?.render(state.heatmap,{icon,dateTime:formatAnalyticsDateTime,mapData:window.MegaboxBrazilMapData},{query:filter('analyticsPage'),sort:filter('analyticsSort'),pageIndex:state.analyticsPageIndex||0,mapMetric:state.analyticsMapMetric||'pageViews',mapGroup:state.analyticsMapGroup||'states',...state.heatFilters}) || '';
+  }
+  function analyticsLiveStatus() {
+    if(!state.analyticsAuto)return 'Atualização automática pausada';
+    if(state.heatLoading)return 'Atualizando indicadores...';
+    if(!analyticsLastRefresh)return 'Aguardando primeira consulta';
+    const label=new Date(analyticsLastRefresh).toLocaleTimeString('pt-BR',{timeZone:'America/Sao_Paulo',hour:'2-digit',minute:'2-digit',second:'2-digit'});
+    return 'Atualizado às '+label+' · novas cotações verificadas a cada 30 s';
+  }
+  function syncAnalyticsStatus() {
+    const status=$('#analytics-live-status');if(status){status.textContent=analyticsLiveStatus();status.classList.toggle('is-paused',!state.analyticsAuto);}
+  }
   function renderHeatmap() {
-    const data = state.heatmap;const areas = Object.entries(data?.counts || {}).filter(([,count]) => Number(count)>0).sort((a,b) => b[1]-a[1]);
-    return `<section class="panel"><div class="panel-body"><form id="heatmap-filter" class="report-filter"><label class="field"><span>Página</span><select name="page">${options(heatPages,state.heatFilters.page)}</select></label><label class="field"><span>Dispositivo</span><select name="device">${options([{value:'desktop',label:'Desktop'},{value:'mobile',label:'Mobile'}],state.heatFilters.device)}</select></label>${periodFields('heat')}<button class="btn btn-primary" type="submit"${state.heatLoading ? ' disabled' : ''}>${icon('heat')}${state.heatLoading ? 'Carregando...' : 'Visualizar mapa'}</button></form></div></section>${data ? `<div class="stats-grid">${stat('Total de cliques',data.hits,'Na página e no período selecionados','heat')}${stat('Pico em uma área',data.max,'Maior concentração de cliques','chart')}${stat('Áreas com interação',areas.length,'Pontos da página com cliques','box')}${stat('Grade do mapa',Number(data.gridW || 0)*Number(data.gridH || 0),'Áreas analisadas','filter')}</div><section class="panel"><div class="panel-header"><div><h2>Interação na página</h2><p>A intensidade das cores é relativa ao ponto mais clicado do período.</p></div><label class="check-field"><input type="checkbox" id="heat-overlay-toggle" checked> Mostrar cores</label></div><div class="panel-body"><div class="heatmap-legend"><span>Menos cliques</span><i></i><span>Mais cliques</span></div>${areas.length ? `<div class="heatmap-view"><div class="heatmap-stage" id="heatmap-stage"><iframe id="heatmap-frame" title="Prévia da página para o mapa de calor" src="${esc(state.heatFilters.page + (state.heatFilters.page.includes('?') ? '&' : '?') + 'heatmap=1')}" tabindex="-1"></iframe><div id="heatmap-overlay" class="heatmap-overlay" aria-hidden="true"></div></div></div><p class="help" style="margin-top:12px">Prévia sem interação. O mapa usa a posição dos cliques em relação à altura total da página.</p><p id="heatmap-preview-error" class="heatmap-error"></p>` : empty('Nenhum clique registrado','Escolha outra página, dispositivo ou período.')}</div></section>${areas.length ? `<section class="panel"><div class="panel-header"><h2>Áreas com mais cliques</h2></div><div class="table-scroll"><table class="data-table"><thead><tr><th>Área da grade</th><th>Posição horizontal</th><th>Posição vertical</th><th>Cliques</th></tr></thead><tbody>${areas.slice(0,15).map(([key,count]) => {const [x,y] = key.split('_').map(Number);return `<tr><td class="mono">${esc(key)}</td><td>${((x+.5)/Math.max(1,data.gridW)*100).toFixed(1)}%</td><td>${((y+.5)/Math.max(1,data.gridH)*100).toFixed(1)}%</td><td>${esc(count)}</td></tr>`;}).join('')}</tbody></table></div></section>` : ''}` : empty(state.heatLoading ? 'Carregando mapa...' : state.errors.heatmap ? 'O mapa não pôde ser carregado' : 'Consulte o mapa de calor',state.errors.heatmap ? 'Confira a mensagem acima e tente novamente.' : 'Escolha uma página e um período para visualizar os cliques reais.',state.errors.heatmap ? button('Tentar novamente','retry-heatmap','','btn-primary','refresh') : '')}`;
+    if(!isAdmin)return '<section class="panel">'+empty('Análise do site restrita','O acesso às métricas e às cotações do site está disponível para administradores.')+'</section>';
+    const values=state.heatFilters,states=Array.isArray(config.analyticsStates)?config.analyticsStates:[];
+    const cities=unique(heatPages.filter(page=>!values.state||page.state===values.state).map(page=>page.city).concat((state.heatmap?.geography||[]).filter(item=>(!values.state||item.state===values.state)&&item.basis===values.geoBasis).map(item=>item.city)).filter(Boolean));
+    const filterSummary=[values.page==='all'?'Todas as páginas':heatPages.find(item=>item.value===values.page)?.label||values.page,values.city||values.state,values.device==='all'?'Todos os dispositivos':values.device,values.fromDay&&values.toDay?values.fromDay+' a '+values.toDay:'Últimos '+values.days+' dias'].filter(Boolean).join(' · ');
+    const content=state.heatLoading&&!state.analyticsBackground?'<div class="loading-state"><span class="spinner"></span><p>Consultando acessos, cidades e conversões...</p></div>':state.heatmap?.schemaVersion===2?analyticsMarkup():empty(state.errors.heatmap?'A análise do site não pôde ser carregada':'Consulte o movimento do site',state.errors.heatmap?'Confira o aviso acima e tente novamente.':'Selecione os filtros para consultar os registros disponíveis.',state.errors.heatmap?button('Tentar novamente','retry-heatmap','','btn-primary','refresh'):'');
+    return '<section class="panel analytics-filter-panel"><details id="analytics-filters"'+(state.analyticsFiltersOpen?' open':'')+'><summary><strong>Filtros da análise</strong><span>'+esc(filterSummary)+'</span><b>Ajustar filtros</b></summary><div class="panel-body"><form id="heatmap-filter" class="analytics-filter"><label class="field analytics-filter-page"><span>Página acessada</span><select name="page">'+options([{value:'all',label:'Todas as páginas'},...heatPages],values.page)+'</select></label><label class="field"><span>Dispositivo</span><select name="device">'+options([{value:'all',label:'Todos os dispositivos'},{value:'desktop',label:'Desktop'},{value:'mobile',label:'Mobile'}],values.device)+'</select></label><label class="field"><span>Cidade considerada</span><select name="geoBasis">'+options([{value:'visitor',label:'Origem aproximada do visitante'},{value:'page',label:'Cidade da página acessada'},{value:'lead',label:'Cidade informada na cotação'}],values.geoBasis)+'</select></label><label class="field"><span>Estado</span><select name="state">'+options(states.map(item=>({value:item.code,label:item.name+' · '+item.code})),values.state,'Todos os estados')+'</select></label><label class="field"><span>Cidade</span><input type="search" name="city" list="analytics-city-options" placeholder="Digite a cidade..." value="'+esc(values.city||'')+'" maxlength="100"><datalist id="analytics-city-options">'+cities.map(city=>'<option value="'+esc(city)+'"></option>').join('')+'</datalist></label>'+periodFields('heat')+'<button class="btn btn-primary" type="submit"'+(state.heatLoading?' disabled':'')+'>'+icon('refresh')+(state.heatLoading?'Consultando...':'Aplicar filtros')+'</button><button type="button" class="btn" data-action="analytics-clear">Limpar filtros</button></form><p class="help" style="margin-top:12px">A cidade do visitante, a cidade da página e a cidade declarada na cotação são bases diferentes. O período é agregado em UTC.</p></div></details><div class="analytics-live-row"><span id="analytics-live-status" class="analytics-live-status'+(!state.analyticsAuto?' is-paused':'')+'" role="status">'+esc(analyticsLiveStatus())+'</span><label class="check-field"><input type="checkbox" id="analytics-auto-refresh"'+(state.analyticsAuto?' checked':'')+'> Atualizar automaticamente</label></div></section><div id="analytics-content" aria-busy="'+(state.heatLoading?'true':'false')+'">'+content+'</div>';
   }
-  async function loadHeatmap() {
-    if (state.heatLoading) return;state.heatLoading = true;render();
-    try {const query = periodQuery(state.heatFilters);query.set('page',state.heatFilters.page);query.set('device',state.heatFilters.device);state.heatmap = await api('/api/analytics/heatmap?' + query);delete state.errors.heatmap;}
-    catch (error) {state.errors.heatmap = errorText(error);toast(errorText(error),'error');}
-    finally {state.heatLoading = false;if (state.tab === 'heatmap') render();}
+  async function loadHeatmap({silent=false}={}) {
+    if(!isAdmin)return;
+    if(silent&&state.heatLoading)return;
+    const requestId=++analyticsRequestId,values={...state.heatFilters};
+    state.heatLoading=true;state.analyticsBackground=silent;
+    if(!silent)render();else syncAnalyticsStatus();
+    let revision=null;
+    try{revision=await api('/api/analytics/revision');}catch{/* Insights still works if only the notification endpoint is unavailable. */}
+    try{
+      const data=await api('/api/analytics/insights?'+analyticsQuery(values));
+      if(requestId!==analyticsRequestId)return;
+      if(data?.schemaVersion!==2)throw new Error('A API de análise precisa estar atualizada para exibir estas métricas.');
+      state.heatmap=data;delete state.errors.heatmap;analyticsLastRefresh=Date.now();
+      if(revision)analyticsRevision=analyticsRevisionKey(revision);
+      const url=new URLSearchParams({tab:'heatmap',...Object.fromEntries(Object.entries(values).filter(([,value])=>value!==''))});
+      if(state.tab==='heatmap')history.replaceState(null,'',panelBase+'?'+url);
+    }catch(error){
+      if(requestId!==analyticsRequestId)return;
+      state.errors.heatmap=errorText(error);if(!silent){state.heatmap=null;toast(errorText(error),'error');}
+    }finally{
+      if(requestId===analyticsRequestId){state.heatLoading=false;state.analyticsBackground=false;if(state.tab==='heatmap'){
+        if(silent&&state.heatmap){const region=$('#analytics-content');if(region){region.innerHTML=analyticsMarkup();region.setAttribute('aria-busy','false');initializeSelections(region);region.querySelectorAll('.table-scroll').forEach(table=>{table.tabIndex=0;table.setAttribute('role','region');table.setAttribute('aria-label','Tabela de análise do site');});}showErrors();syncAnalyticsStatus();}
+        else render();
+      }}
+    }
   }
-  function setupHeatmapFrame() {
-    const frame = $('#heatmap-frame');if (!frame) return;
-    const stage = $('#heatmap-stage'),overlay = $('#heatmap-overlay'),data = state.heatmap;
-    const width = state.heatFilters.device === 'mobile' ? 390 : 1440;
-    stage.style.width = width + 'px';stage.style.height = '900px';
-    const resize = () => {
-      if (!frame.isConnected) return;
-      try {
-        const documentElement = frame.contentDocument?.documentElement;
-        if (!documentElement) return;
-        const height = Math.max(600,documentElement.scrollHeight,frame.contentDocument.body?.scrollHeight || 0);stage.style.height = height + 'px';
-        const cols = Math.max(1,Math.min(200,Number(data.gridW)||1)),rows = Math.max(1,Math.min(1000,Number(data.gridH)||1));
-        overlay.style.gridTemplateColumns = `repeat(${cols},1fr)`;overlay.style.gridTemplateRows = `repeat(${rows},1fr)`;
-        overlay.innerHTML = Object.entries(data.counts || {}).filter(([,count]) => count>0).map(([key,count]) => {const [x,y] = key.split('_').map(Number);if (!Number.isInteger(x) || !Number.isInteger(y) || x<0 || y<0 || x>=cols || y>=rows) return '';const ratio = Math.min(1,Number(count)/Math.max(1,Number(data.max)));return `<span class="heatmap-cell" style="grid-column:${x+1};grid-row:${y+1};background:hsla(${Math.round((1-ratio)*225)},95%,50%,${.2+ratio*.7})"></span>`;}).join('');
-      } catch {const error = $('#heatmap-preview-error');if (error) error.textContent = 'A prévia desta página não pôde ser carregada. Os totais e a grade acima continuam disponíveis.';}
-    };
-    frame.addEventListener('load',() => {resize();setTimeout(resize,1500);setTimeout(resize,4000);},{once:true});
+  async function pollAnalytics() {
+    if(!isAdmin||state.tab!=='heatmap'||!state.analyticsAuto||state.heatLoading||document.visibilityState==='hidden'||Date.now()-analyticsLastPoll<5000)return;
+    const active=document.activeElement;if(active?.matches('input,select,textarea')&&active.closest('#content'))return;
+    analyticsLastPoll=Date.now();
+    try{const revision=await api('/api/analytics/revision'),key=analyticsRevisionKey(revision);if(analyticsRevision===null||key!==analyticsRevision||Date.now()-analyticsLastRefresh>=300000)await loadHeatmap({silent:true});}catch{const status=$('#analytics-live-status');if(status)status.textContent='Atualização automática indisponível. Use Atualizar dados para tentar novamente.';}
   }
+  function exportAnalyticsCSV() {
+    if(!state.heatmap||!window.MegaboxAnalyticsPanel)return;
+    const content=window.MegaboxAnalyticsPanel.csv(state.heatmap.pages,filter('analyticsPage'),filter('analyticsSort'));
+    const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='megabox-paginas-'+state.heatmap.fromDay+'-a-'+state.heatmap.toDay+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  document.addEventListener('click',event=>{
+    const place=event.target.closest?.('[data-analytics-place]');if(!place||state.tab!=='heatmap'||!isAdmin)return;
+    event.preventDefault();state.heatFilters={...state.heatFilters,state:place.dataset.state||'',city:place.dataset.city||''};state.analyticsPageIndex=0;loadHeatmap();
+  });
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')pollAnalytics();});
+  document.addEventListener('toggle',event=>{if(event.target.id==='analytics-filters'&&event.target.isConnected)state.analyticsFiltersOpen=event.target.open;},true);
+  function startAnalyticsTimer(){if(analyticsTimer)clearInterval(analyticsTimer);if(isAdmin)analyticsTimer=setInterval(pollAnalytics,30000);}
+  window.addEventListener('pagehide',()=>{if(analyticsTimer)clearInterval(analyticsTimer);analyticsTimer=null;});
+  window.addEventListener('pageshow',event=>{if(event.persisted){startAnalyticsTimer();pollAnalytics();}});
+  startAnalyticsTimer();
 
   function field(label,name,value = '',type = 'text',attributes = '',full = false,help = '') {
     return `<label class="field${full ? ' field-full' : ''}"><span>${esc(label)}${/\brequired\b/.test(attributes)?' <span class="required-mark" aria-hidden="true">*</span>':''}</span>${type === 'textarea' ? `<textarea name="${esc(name)}" ${attributes}>${esc(value)}</textarea>` : `<input type="${type}" name="${esc(name)}" value="${esc(value)}" ${attributes}>`}${help ? `<small>${esc(help)}</small>` : ''}</label>`;
@@ -858,6 +906,12 @@ if (typeof window !== 'undefined') (() => {
       case 'document-new-remove':target.closest('[data-document-row]')?.remove();break;
       case 'file-open':{target.disabled=true;const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;try{const url=await signedURL(id);if(tab)tab.location.replace(url);else toast('Permita pop-ups para abrir o arquivo.','error');}catch(error){if(tab)tab.close();toast(errorText(error),'error');}finally{target.disabled=false;}break;}
       case 'issue-resolve':{target.disabled=true;try{await api(`/api/shipments/${enc(id)}/issues/${enc(target.dataset.issue)}`,{method:'PATCH',body:{resolved:target.dataset.resolved==='true'}});toast('Ocorrência atualizada.');await loadData({force:true});openShipmentDetail(id);}catch(error){toast(errorText(error),'error');target.disabled=false;}break;}
+      case 'analytics-csv':exportAnalyticsCSV();break;
+      case 'analytics-pages-prev':state.analyticsPageIndex=Math.max(0,(state.analyticsPageIndex||0)-1);render();break;
+      case 'analytics-pages-next':state.analyticsPageIndex=(state.analyticsPageIndex||0)+1;render();break;
+      case 'analytics-clear':state.heatFilters={page:'all',device:'all',geoBasis:'visitor',city:'',state:'',days:'7',fromDay:'',toDay:''};state.analyticsPageIndex=0;loadHeatmap();break;
+      case 'analytics-page':if(heatPages.some(page=>page.value===id)){state.heatFilters={...state.heatFilters,page:id};state.analyticsPageIndex=0;loadHeatmap();}break;
+      case 'analytics-journey':{const journey=state.heatmap?.quoteJourneys?.[Number(id)];if(journey&&window.MegaboxAnalyticsPanel)showDialog('Caminho até a cotação','Páginas observadas no período consultado',window.MegaboxAnalyticsPanel.journey(journey,{dateTime:formatAnalyticsDateTime}));break;}
       case 'report-csv':exportCSV();break;case 'report-print':await printReport(target);break;case 'lead-detail':openLead(id);break;
       case 'page-prev':state.pages[state.tab]=Math.max(1,(state.pages[state.tab]||1)-1);render();break;
       case 'page-next':state.pages[state.tab]=(state.pages[state.tab]||1)+1;render();break;
@@ -884,7 +938,7 @@ if (typeof window !== 'undefined') (() => {
     if(target.id==='panel-search-input'){renderPanelSearch();return;}
     if(target.name==='eta' && target.closest('[data-form="shipment"]')) {target.value=MegaboxAdminData.maskEta(target.value);return;}
     if(!target.matches('[data-filter]'))return;
-    const key=target.dataset.filter;if(!state.filters[state.tab])state.filters[state.tab]={};state.filters[state.tab][key]=target.value;state.pages[state.tab]=1;
+    const key=target.dataset.filter;if(key==='analyticsPage'||key==='analyticsSort')state.analyticsPageIndex=0;if(!state.filters[state.tab])state.filters[state.tab]={};state.filters[state.tab][key]=target.value;state.pages[state.tab]=1;
     const start=target.selectionStart,end=target.selectionEnd;render();const next=$(`[data-filter="${key}"]`);next?.focus();if(next?.type==='search')next.setSelectionRange(start,end);
   });
   document.addEventListener('change',async event => {
@@ -897,7 +951,8 @@ if (typeof window !== 'undefined') (() => {
       if(target.name==='photos' && state.modal?.newPhotos){const selection=MegaboxAdminData.selectPhotoFiles(state.modal.photos.length,state.modal.newPhotos,Array.from(target.files||[]),state.modal.kind==='shipment');state.modal.newPhotos=selection.files;if(selection.rejected)toast('Limite de 3 fotos atingido. Os arquivos excedentes não foram adicionados.','error');target.value='';renderNewPhotos();}
       else {const preview=$(`[data-preview="${target.name}"]`,target.form);if(preview)preview.textContent=Array.from(target.files||[]).map(file=>file.name).join(', ');}
     }
-    if(target.id==='heat-overlay-toggle'){const overlay=$('#heatmap-overlay');if(overlay)overlay.hidden=!target.checked;}
+    if(target.id==='analytics-auto-refresh'){state.analyticsAuto=target.checked;syncAnalyticsStatus();if(target.checked)pollAnalytics();}
+    if(target.matches('[data-analytics-map]')){if(target.dataset.analyticsMap==='group')state.analyticsMapGroup=target.value==='cities'?'cities':'states';else state.analyticsMapMetric=target.value==='quoteSubmits'?'quoteSubmits':'pageViews';render();}
   });
   document.addEventListener('submit',event => {
     const form=event.target;
@@ -911,7 +966,7 @@ if (typeof window !== 'undefined') (() => {
       event.preventDefault();const values=Object.fromEntries(new FormData(form).entries());
       if(Boolean(values.fromDay)!==Boolean(values.toDay)){toast('Preencha a data inicial e a data final.','error');return;}
       if(values.fromDay&&values.fromDay>values.toDay){toast('A data inicial deve ser anterior à data final.','error');return;}
-      if(form.id==='report-filter'){state.reportFilters=values;loadReport();}else{state.heatFilters=values;loadHeatmap();}
+      if(form.id==='report-filter'){state.reportFilters=values;loadReport();}else{state.heatFilters=values;state.analyticsFiltersOpen=false;state.analyticsPageIndex=0;loadHeatmap();}
     }
   });
   dialog.addEventListener('cancel',event=>{event.preventDefault();if(!state.busy)closeDialog();});
@@ -995,6 +1050,6 @@ if (typeof window !== 'undefined') (() => {
   updateCollapseControl();updateThemeControl();
   $('#today').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
   const query=new URLSearchParams(location.search);const initialTab=location.pathname.replace(/\/$/,'').endsWith('/heatmap')?'heatmap':query.get('tab')||config.initialTab||'overview';
-  if(initialTab==='heatmap'){for(const key of ['page','device','days','fromDay','toDay'])if(query.has(key))state.heatFilters[key]=query.get(key);if(!heatPages.some(item=>item.value===state.heatFilters.page))state.heatFilters.page='/';}
+  if(initialTab==='heatmap'){for(const key of ['page','device','days','fromDay','toDay','geoBasis','city','state'])if(query.has(key))state.heatFilters[key]=query.get(key);if(state.heatFilters.page!=='all'&&!heatPages.some(item=>item.value===state.heatFilters.page))state.heatFilters.page='all';if(!['all','desktop','mobile'].includes(state.heatFilters.device))state.heatFilters.device='all';if(!['visitor','page','lead'].includes(state.heatFilters.geoBasis))state.heatFilters.geoBasis='visitor';}
   setTab(initialTab,false);loadData();
 })();

@@ -30,6 +30,9 @@ if ($admin) {
 }
 $dockTabs = $admin ? ['overview','shipments','clients','reports'] : ['overview','shipments','clients'];
 $dockLabels = ['overview'=>'Início','shipments'=>'Envios','clients'=>'Clientes','reports'=>'Relatórios'];
+$analyticsCatalogueFile = dirname(__DIR__,2).'/assets/analytics-pages.json';
+$analyticsCatalogue = is_file($analyticsCatalogueFile) ? json_decode((string)file_get_contents($analyticsCatalogueFile),true) : [];
+$analyticsPageOptions = array_map(static fn(array $page): array => ['value'=>$page['path'],'label'=>$page['title'],'city'=>$page['city']??null,'state'=>$page['state']??null],$analyticsCatalogue['pages']??[]);
 ?>
 <!doctype html>
 <html lang="pt-BR" data-theme="light">
@@ -42,6 +45,7 @@ $dockLabels = ['overview'=>'Início','shipments'=>'Envios','clients'=>'Clientes'
     <link rel="stylesheet" href="/assets/admin.css?v=<?= h($styleVersion) ?>">
     <link rel="stylesheet" href="/assets/admin-polish.css?v=<?= h($panelAssetVersion('admin-polish.css')) ?>">
     <link rel="stylesheet" href="/assets/panel-mobile.css?v=<?= h($panelAssetVersion('panel-mobile.css')) ?>">
+    <link rel="stylesheet" href="/assets/admin-analytics.css?v=<?= h($panelAssetVersion('admin-analytics.css')) ?>">
 </head>
 <body data-panel="<?= $admin ? 'admin' : 'seller' ?>">
 <a class="skip-link" href="#workspace">Ir para o conteúdo</a>
@@ -113,8 +117,10 @@ $dockLabels = ['overview'=>'Início','shipments'=>'Envios','clients'=>'Clientes'
 </section>
 <dialog id="app-dialog" class="app-dialog" aria-modal="true" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
 <div class="toast-region" id="toasts" role="status" aria-live="polite"></div>
-<script>window.MEGABOX_ADMIN = <?= json_encode(['role' => $role, 'user' => $user, 'csrf' => $csrf, 'initialTab' => $initialTab ?? null, 'readOnly' => (bool)($config['read_only'] ?? false), 'iconVersion' => $panelIconVersion], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;</script>
+<script>window.MEGABOX_ADMIN = <?= json_encode(['role' => $role, 'user' => $user, 'csrf' => $csrf, 'initialTab' => $initialTab ?? null, 'readOnly' => (bool)($config['read_only'] ?? false), 'iconVersion' => $panelIconVersion,'analyticsPages'=>$analyticsPageOptions,'analyticsStates'=>$analyticsCatalogue['states']??[]], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;</script>
 <script src="/assets/admin-dashboard.js?v=<?= h($panelAssetVersion('admin-dashboard.js')) ?>" defer></script>
+<script src="/assets/brazil-map-data.js?v=<?= h($panelAssetVersion('brazil-map-data.js')) ?>" defer></script>
+<script src="/assets/admin-analytics.js?v=<?= h($panelAssetVersion('admin-analytics.js')) ?>" defer></script>
 <script src="/assets/admin.js?v=<?= h($scriptVersion) ?>" defer></script>
 </body>
 </html>

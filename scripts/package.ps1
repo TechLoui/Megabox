@@ -118,6 +118,8 @@ $requiredFiles = @(
     '_app/storage/.gitkeep', 'assets/admin.js', 'assets/admin.css',
     'assets/admin-dashboard.js', 'assets/admin-polish.css', 'assets/admin/overview-logistics.webp', 'assets/client-polish.css',
     'assets/panel-mobile.css', 'assets/client-mobile.css', 'assets/client-mobile-nav.js',
+    '_app/site-analytics.php', '_app/api/analytics-v2.php', '_app/api/analytics-insights.php', '_app/api/analytics-geography.php',
+    'assets/site-analytics.js', 'assets/admin-analytics.js', 'assets/admin-analytics.css', 'assets/analytics-pages.json', 'assets/br-cities.json', 'assets/brazil-map-data.js',
     'assets/access.js', 'assets/access.css', 'assets/access-background.js', 'assets/client-auth.js', 'robots.txt', 'sitemap.xml'
 )
 $panelIconNames = @('overview','shipments','clients','reports','users','catalog','heatmap','branches','profile','more','refresh','theme','logout','search','site','collapse')

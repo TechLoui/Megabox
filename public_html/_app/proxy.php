@@ -12,7 +12,7 @@ function proxy_api(string $path): never {
     if ($config['read_only'] && !in_array($method,['GET','HEAD'],true) && !$readSignedUrl) json_response(['error'=>'Alterações estão desativadas nesta prévia de consulta dos dados atuais.'],423);
     $auth = $_SERVER['HTTP_AUTHORIZATION'] ?? $_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? '';
     $usesSession = false;
-    $sessionEndpoint = preg_match('~^/api/(?:admin|seller|uploads)(?:/|$)|^/api/analytics/(?:report|heatmap|items|leads)$~', $path);
+    $sessionEndpoint = preg_match('~^/api/(?:admin|seller|uploads)(?:/|$)|^/api/analytics/(?:report|heatmap|items|leads|insights|revision)$~', $path);
     if ($auth === '' && $sessionEndpoint && isset($_COOKIE['megabox_admin'])) {
         $token = session_token();
         if ($token) { $auth = 'Bearer ' . $token; $usesSession = true; }

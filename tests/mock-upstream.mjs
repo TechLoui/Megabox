@@ -1,6 +1,8 @@
 import http from 'node:http';
 import { createHmac, randomUUID, timingSafeEqual } from 'node:crypto';
 import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
+const analyticsExample=JSON.parse(readFileSync(new URL('../docs/analytics/insights-example.json',import.meta.url),'utf8'));
 
 // All records and accounts in this server are fixtures. Never deploy this file.
 export const testAccounts = [
@@ -112,9 +114,11 @@ export function createMockServer() {
       if ((route === '/api/clients' || route === '/api/clients/manual') && account.role === 'client') return fail('Perfil de teste sem permissão.', 403);
       if (/^\/api\/clients\/me(?:\/|$)/.test(route) && account.role !== 'client') return fail('Perfil de teste sem permissão.', 403);
       const sellerAdministration = /^\/api\/seller\/users(?:\/role)?$/.test(route);
-      if ((route.startsWith('/api/admin/') && route !== '/api/admin/me' && account.role !== 'admin') || (sellerAdministration && account.role !== 'admin') || (route.startsWith('/api/seller/') && route !== '/api/seller/me' && !sellerAdministration && account.role !== 'seller') || (/^\/api\/analytics\/(report|heatmap)$/.test(route) && account.role !== 'admin')) return fail('Perfil de teste sem permissão.', 403);
+      if ((route.startsWith('/api/admin/') && route !== '/api/admin/me' && account.role !== 'admin') || (sellerAdministration && account.role !== 'admin') || (route.startsWith('/api/seller/') && route !== '/api/seller/me' && !sellerAdministration && account.role !== 'seller') || (/^\/api\/analytics\/(report|heatmap|insights|revision)$/.test(route) && account.role !== 'admin')) return fail('Perfil de teste sem permissão.', 403);
     }
     if (route === '/api/seller/users' && req.method === 'GET') return json({ sellers: state.users.filter(item => item.role === 'seller') });
+    if (route === '/api/analytics/insights' && req.method === 'GET') return json(analyticsExample);
+    if (route === '/api/analytics/revision' && req.method === 'GET') return json({leadRevision:state.events.filter(item=>item.type==='quote_form_submit').length,lastLeadAt:null});
     if (route === '/api/admin/users' && req.method === 'GET') return json({ users: state.users, nextPageToken: null });
     if (route === '/api/analytics/events' && req.method === 'POST') {
       state.events.push({ ...body, id: `test-event-${state.events.length + 1}`, createdAt: new Date().toISOString() });

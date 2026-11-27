@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require __DIR__ . '/_app/bootstrap.php';
+require_once __DIR__ . '/_app/site-analytics.php';
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH) ?: '/');
 if (str_contains($path, "\0") || str_contains($path, '\\') || preg_match('~(?:^|/)\.{1,2}(?:/|$)~', $path)) { http_response_code(400); exit; }
 $path = '/' . trim(preg_replace('~/+~', '/', $path), '/');
@@ -79,7 +80,7 @@ if ($route) {
         $support=__DIR__.'/assets/client-portal-support.js';
         if(is_file($support))$clientSupport='<script src="/assets/client-portal-support.js?v='.substr(hash_file('sha256',$support),0,12).'"></script>';
     }
-    $html=preg_replace('~<head([^>]*)>~i', '<head$1>'.intro_preload_markup($path).'<script src="/assets/php-compat.js?v='.$version.'"></script>'.$clientSupport, $html, 1);
+    $html=preg_replace('~<head([^>]*)>~i', '<head$1>'.intro_preload_markup($path).site_analytics_markup($path,http_response_code()!==404).'<script src="/assets/php-compat.js?v='.$version.'"></script>'.$clientSupport, $html, 1);
     if(preg_match('~^/painel/cliente(?:/|$)~',$path)){
         $clientStyle=__DIR__.'/assets/client-polish.css';
         if(is_file($clientStyle)){
@@ -98,7 +99,7 @@ if ($route) {
     if(preg_match('~^/(?:login|painel|cadastro)(?:/|$)~',$path))header('Cache-Control: no-store');
     else {
         require_once __DIR__.'/_app/http-cache.php';
-        if(public_html_not_modified($html,max(filemtime($snapshot),filemtime($compat),filemtime(__FILE__),filemtime(__DIR__.'/_app/bootstrap.php')))){http_response_code(304);exit;}
+        if(public_html_not_modified($html,max(filemtime($snapshot),filemtime($compat),filemtime(__FILE__),filemtime(__DIR__.'/_app/bootstrap.php'),filemtime(__DIR__.'/_app/site-analytics.php'),filemtime(__DIR__.'/assets/site-analytics.js'),filemtime(__DIR__.'/assets/analytics-pages.json')))){http_response_code(304);exit;}
     }
     if(($_SERVER['REQUEST_METHOD']??'GET')!=='HEAD')echo $html;
 }

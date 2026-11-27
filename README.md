@@ -12,17 +12,19 @@ Branch de entrega: `codex/plataforma-php-integracao`. O site foi recuperado do p
 | `legado/github-antigo/` | Frontend e materiais antigos do GitHub preservados | Referência histórica; não publicar |
 | `dist/` | ZIP local de hospedagem, ignorado pelo Git | Extrair somente seu conteúdo na raiz web |
 
-O `public_html` parte do pacote validado de 1.389 arquivos e agora inclui o login unificado, seu bundle Firebase local, o fundo animado, a revisão visual dos painéis e a navegação móvel com ícones próprios (1.414 arquivos). Os pacotes anteriores foram preservados. O ZIP atual é `dist/megabox-php-public_html-paineis.zip`, com integridade registrada em `docs/PACOTE.json`. As contas e os dados continuam no Firebase existente. O modo padrão do site é `proxy`, usando a mesma API Railway; a API PHP nativa é uma opção separada.
+O `public_html` parte do pacote validado de 1.389 arquivos e agora inclui o login unificado, seu bundle Firebase local, o fundo animado, a revisão visual dos painéis e a navegação móvel com ícones próprios (1.424 arquivos). Os pacotes anteriores foram preservados. O ZIP atual é `dist/megabox-php-public_html-paineis.zip`, com integridade registrada em `docs/PACOTE.json`. As contas e os dados continuam no Firebase existente. O modo padrão do site é `proxy`, usando a mesma API Railway; a API PHP nativa é uma opção separada.
 
 Leia [SUBIR-NA-HOSTINGER.md](docs/SUBIR-NA-HOSTINGER.md) para os caminhos e os cuidados de publicação; [STATUS-DA-ENTREGA.md](STATUS-DA-ENTREGA.md) descreve o estado efetivamente observado da implantação. O resultado local não substitui a conferência no servidor Hostinger.
 
 Painéis: administrador e vendedor recebem uma Visão geral com indicadores, gráficos por período, prioridades, envios recentes e busca sobre seus dados autorizados. O cliente mantém Resumo, Envios, Filiais e Perfil com uma camada visual isolada. No celular, os três perfis usam navegação horizontal flutuante no rodapé, com destaque da área ativa e ícones gerados transparentes. Veja [PAINEIS-REDESIGN.md](docs/PAINEIS-REDESIGN.md) para o escopo, testes e limites da prévia.
 
+Analytics: o administrador possui gráficos por página, permanência, rolagem, origens, jornadas de cotação e mapa do Brasil por cidades/UF. Os filtros separam a localização aproximada do visitante, a cidade da página e a cidade declarada na cotação. Novas cotações atualizam a análise automaticamente. Consulte [ANALYTICS-DO-SITE.md](docs/ANALYTICS-DO-SITE.md).
+
 Os backups anteriores e a proposta Diretor permanecem em pastas separadas no computador. Os backups de código não equivalem a um backup do banco de produção. Consulte [BACKUPS-PRESERVADOS.md](docs/BACKUPS-PRESERVADOS.md). Não versionar credenciais, chaves, sessões ou arquivos de clientes.
 
 ## Desenvolvimento
 
-Backend: Node 20 a 24; em `megabox-backend`, instalar pelo `package-lock.json`, executar `npm run build` e `npm run test:bubble`. O serviço usa as variáveis privadas existentes. A nova integração fica desativada por padrão e não habilita escrita pela publicação do código.
+Backend: Node 20 a 24; em `megabox-backend`, instalar pelo `package-lock.json`, executar `npm run build`, `npm run test:analytics` e `npm run test:bubble`. O serviço usa as variáveis privadas existentes. A nova integração fica desativada por padrão e não habilita escrita pela publicação do código.
 
 Site: PHP 8.1+, cURL, OpenSSL, JSON e sessões. `php -S 127.0.0.1:8095 -t public_html public_html/index.php` serve uma prévia; confira a configuração privada antes de executar mutações. As auditorias comparam `public_html` ao ZIP original extraído em `original/`, fora do Git; os testes `live-*` exigem autorização e ambiente apropriado e não fazem parte da verificação automática desta reorganização.
 

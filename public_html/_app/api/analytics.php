@@ -1,5 +1,7 @@
 <?php
 declare(strict_types=1);
+require_once __DIR__.'/analytics-v2.php';
+require_once __DIR__.'/analytics-insights.php';
 
 function analytics_string(mixed $value, int $max): string {
     if (!is_string($value)) return '';
@@ -136,7 +138,11 @@ function analytics_report(ApiContext $ctx): never {
 }
 function api_analytics(ApiContext $ctx): bool {
     if(!str_starts_with($ctx->path,'/api/analytics/'))return false;
+    // Native PHP has no local MMDB reader. It must never locate the reverse
+    // proxy/hosting server or manufacture a city from a request header.
+    if($ctx->path==='/api/analytics/location'&&$ctx->method==='GET')$ctx->json(['geo'=>null,'geoToken'=>null,'expiresAt'=>null]);
     if($ctx->path==='/api/analytics/events'&&$ctx->method==='POST'){
+        if(array_key_exists('trackingVersion',$ctx->body))$ctx->json(av2_collect($ctx,$ctx->body),202);
         $body=$ctx->body;$now=(int)floor(microtime(true)*1000);$day=analytics_day($now);
         $type=analytics_string($body['type']??null,64);$page=analytics_string($body['page']??null,200);
         if($type===''||$page==='')throw new ApiError('type and page are required',400);
@@ -159,11 +165,13 @@ function api_analytics(ApiContext $ctx): bool {
             $base=['itemId'=>$values['itemId'],'createdAt'=>$ctx->now(),'updatedAt'=>$ctx->now()];foreach(['itemType','itemName'] as $key)if(isset($values[$key]))$base[$key]=$values[$key];
             $ctx->db->increment('analytics_item_totals/'.$values['itemId'],[$counter=>1],$base);
         }
-        if($type==='quote_form_submit')$ctx->db->create('analytics_leads',['leadType'=>$type,'page'=>$page,'device'=>$device,'ts'=>$now,'day'=>$day]+$values+analytics_lead_payload($body));
+        if($type==='quote_form_submit')$ctx->db->transaction(function($db)use($type,$page,$device,$now,$day,$values,$body){$db->create('analytics_leads',['leadType'=>$type,'page'=>$page,'device'=>$device,'ts'=>$now,'day'=>$day]+$values+analytics_lead_payload($body));$db->increment('analytics_meta/site',['leadRevision'=>1],['lastLeadAt'=>$now]);});
         $ctx->json(['ok'=>true],202);
     }
-    if($ctx->method!=='GET'||!in_array($ctx->path,['/api/analytics/items','/api/analytics/leads','/api/analytics/report','/api/analytics/heatmap'],true))return false;
+    if($ctx->method!=='GET'||!in_array($ctx->path,['/api/analytics/items','/api/analytics/leads','/api/analytics/report','/api/analytics/heatmap','/api/analytics/insights','/api/analytics/revision'],true))return false;
     $ctx->requireRole(['admin']);
+    if($ctx->path==='/api/analytics/revision'){$meta=$ctx->db->get('analytics_meta/site')??[];$last=$meta['lastLeadAt']??null;$ctx->json(['leadRevision'=>(int)av2_nonnegative($meta['leadRevision']??null,PHP_INT_MAX),'lastLeadAt'=>(is_int($last)||is_float($last))&&is_finite((float)$last)&&$last>=0?$last:null]);}
+    if($ctx->path==='/api/analytics/insights')av2_insights($ctx);
     if($ctx->path==='/api/analytics/items')$ctx->json(['items'=>$ctx->db->list('analytics_item_totals',[],null,'ASCENDING',0)]);
     if($ctx->path==='/api/analytics/leads'){
         $raw=array_key_exists('limit',$ctx->query)?analytics_number($ctx->query['limit']):100;$limit=$raw===null?100:(int)min(500,max(1,$raw));

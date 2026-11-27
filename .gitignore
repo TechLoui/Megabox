@@ -26,6 +26,8 @@ Thumbs.db
 /original/
 /dist/
 /output/
+/megabox-backend/data/*.mmdb
+/megabox-backend/data/*.download
 /tmp/
 /public_html/_app/config.local.php
 /public_html/_app/storage/*

@@ -2,12 +2,15 @@
   "name": "megabox-backend",
   "version": "0.1.0",
   "private": true,
-  "engines": { "node": ">=20 <25" },
+  "engines": {
+    "node": ">=20 <25"
+  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
-    "build": "tsc",
+    "build": "node scripts/prepare-geoip.cjs && tsc",
     "start": "node dist/index.js",
     "test:bubble": "tsx --test tests/bubble-validation.test.ts tests/bubble-clients.test.ts tests/bubble-shipments.test.ts tests/bubble-legacy-files.test.ts tests/bubble-security.test.ts tests/bubble-operations.test.ts tests/bubble-router.test.ts tests/bubble-legacy-router.test.ts",
+    "test:analytics": "tsx --test tests/analytics-v2.test.ts tests/analytics-http.test.ts tests/analytics-parity.test.ts tests/analytics-location.test.ts",
     "bubble:credentials": "tsx scripts/prepare-bubble-credentials.ts"
   },
   "dependencies": {
@@ -15,7 +18,8 @@
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-async-errors": "^3.1.1",
-    "firebase-admin": "^12.5.0"
+    "firebase-admin": "^12.5.0",
+    "maxmind": "^5.1.0"
   },
   "devDependencies": {
     "@types/cors": "^2.8.17",
