@@ -1,0 +1,186 @@
+{
+  "checked_at_utc": "2026-11-27T13:26:34.2990689Z",
+  "status": "passed_local_and_visual",
+  "reference": "Fernly Project Dashboard supplied by user; adapted to Megabox and existing profile capabilities",
+  "stack": {
+    "staff": "PHP + vanilla JavaScript + CSS + SVG",
+    "client": "Published client bundle unchanged; isolated CSS supplied by PHP"
+  },
+  "profiles": {
+    "admin_navigation": [
+      "overview",
+      "shipments",
+      "clients",
+      "users",
+      "catalog",
+      "reports",
+      "heatmap"
+    ],
+    "legacy_seller_heatmap_path_preserved": true,
+    "seller_navigation": [
+      "overview",
+      "shipments",
+      "clients"
+    ],
+    "client_navigation": [
+      "Resumo",
+      "Envios",
+      "Filiais",
+      "Perfil"
+    ]
+  },
+  "suites": [
+    {
+      "checks": 79,
+      "result": "PASS",
+      "name": "admin-dom"
+    },
+    {
+      "result": "PASS",
+      "tests": 13,
+      "name": "admin-dashboard"
+    },
+    {
+      "functional_groups": 16,
+      "result": "PASS",
+      "name": "admin-data"
+    },
+    {
+      "checks": 43,
+      "result": "PASS",
+      "name": "client-portal"
+    },
+    {
+      "checks": 18,
+      "result": "PASS",
+      "name": "client-delivery"
+    },
+    {
+      "http_checks": 288,
+      "result": "PASS",
+      "name": "integration"
+    }
+  ],
+  "public_audit": {
+    "warnings": 0,
+    "css_asset_references": 282,
+    "failures": 0,
+    "routes": 251,
+    "html_asset_references": 5556,
+    "snapshots": 251
+  },
+  "syntax": {
+    "javascript": [
+      "admin.js",
+      "admin-dashboard.js"
+    ],
+    "result": "PASS",
+    "php": [
+      "index.php",
+      "_app/views/dashboard.php"
+    ]
+  },
+  "browser": {
+    "admin": {
+      "navigation_returns_to_top": true,
+      "viewports": [
+        "1440x1000",
+        "390x844",
+        "320x568"
+      ],
+      "selected_7_day_period_retained": true,
+      "light_dark_reviewed": true,
+      "normal_console_errors": 0,
+      "empty_collection_kpi": "0",
+      "tabs_reviewed": [
+        "overview",
+        "shipments",
+        "clients",
+        "users",
+        "catalog",
+        "reports",
+        "heatmap"
+      ],
+      "page_horizontal_overflow": false,
+      "shipment_tab_survives_reload": true,
+      "search_result_opened_original_detail": true,
+      "fixture_7_day_count": 8,
+      "issue_shortcut_filtered_rows": 3,
+      "read_failure_kpi": "—"
+    },
+    "client": {
+      "states_reviewed": [
+        "Resumo",
+        "Envios",
+        "Filiais",
+        "Perfil",
+        "Reportar problema"
+      ],
+      "real_firebase_e2e_performed": false,
+      "viewports": [
+        "1440x1000",
+        "390x844",
+        "320x568"
+      ],
+      "page_horizontal_overflow": false,
+      "mobile_kpi_columns": 2,
+      "modal_input_font_px": 16,
+      "layout_fixture_only": true
+    },
+    "seller": {
+      "viewport": "320x568",
+      "page_horizontal_overflow": false,
+      "navigation_tabs": 3,
+      "admin_shortcuts": 0,
+      "fixture_shipments_scoped": 15
+    },
+    "fixture_only": true
+  },
+  "data_semantics": {
+    "timezone": "America/Sao_Paulo",
+    "source": "Existing authorized API responses; no extra dashboard backend requests",
+    "status_final_names": "Configured status flags, exact names",
+    "invalid_dates_excluded_from_graph": true,
+    "new_queries_on_search": false,
+    "unavailable_values_not_zero": true,
+    "scope": "Loaded records only, retaining existing API query limits",
+    "filters_visible_and_clearable": true
+  },
+  "assets": {
+    "tool": "built-in image_gen",
+    "dimensions": "900x600",
+    "bytes": 77172,
+    "icons": "native SVG",
+    "file": "public_html/assets/admin/overview-logistics.webp",
+    "alpha": true,
+    "prompt": "docs/ASSETS-PAINEIS.md"
+  },
+  "production_data_writes": 0,
+  "production_emails_sent": 0,
+  "auth_or_permission_changes": false,
+  "firebase_client_bundles_changed": false,
+  "backend_changed": false,
+  "hostinger_deployed": false,
+  "railway_deployed": false,
+  "limits": [
+    "Client visual preview reconstructs published markup; not a real Firebase browser E2E.",
+    "Local provider fixtures do not replace checks on Hostinger.",
+    "Dashboard totals and charts represent loaded records subject to existing collection limits."
+  ],
+  "backups": {
+    "source_sha256": "625826021356586c49e96adc7a9fdbac9712a8f29724ab3981f9bfaa931bae63",
+    "previous_zip_sha256": "51621f134ccb619c22c11356b95faf0f43975cde3747be2d8f7b159727b75e91"
+  },
+  "package": {
+    "Arquivo": "C:\\Users\\Lenovo\\Documents\\ChatGPT\\Megabox-Plataforma\\dist\\megabox-php-public_html-paineis.zip",
+    "ArquivosIncluidos": 1395,
+    "ArquivosRuntimeExcluidos": 0,
+    "BytesSemCompressao": 469256052,
+    "BytesZip": 432604688,
+    "Sha256": "b646f1dc294decfbf9563a6c62224a58d1fe5090e040912aba192fb8abb875b3",
+    "Estrutura": "Conteudo de public_html na raiz do ZIP, incluindo .htaccess.",
+    "ArquivosConferidosPorHash": 1395,
+    "Integridade": "Todos os arquivos conferidos contra public_html final.",
+    "VerificadoEm": "2026-11-27T13:25:48.3024583Z"
+  }
+}

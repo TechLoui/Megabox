@@ -1,0 +1,89 @@
+/* Megabox client portal: visual enhancement of the published React markup.
+   Scope is applied only to /painel/cliente by the PHP entry point.
+   Auth, branch selection, visibility utilities and event handlers are unchanged. */
+@font-face{font-family:MegaboxPortal;src:url('/_next/static/media/a218039a3287bcfd-s.p.4a23d71b.woff2') format('woff2');font-display:swap}
+html[data-megabox-panel="client"]{--cp-purple:#730790;--cp-purple-dark:#590570;--cp-soft:#f3eaf8;--cp-ink:#261c2d;--cp-muted:#766b7e;--cp-line:#e9e2ee;--cp-surface:#fff;--cp-bg:#f7f6fa;--cp-shadow:0 6px 26px #3a1c4907;color-scheme:light}
+html[data-megabox-panel="client"] body{background:var(--cp-bg);color:var(--cp-ink);font-family:MegaboxPortal,'Segoe UI',Arial,sans-serif;line-height:1.55}
+html[data-megabox-panel="client"] .mesh-bg{background:radial-gradient(ellipse at 90% 0,#ede2f433,transparent 48%),var(--cp-bg);color:var(--cp-ink)}
+html[data-megabox-panel="client"] .mesh-bg *,html[data-megabox-panel="client"] .mesh-bg *::before,html[data-megabox-panel="client"] .mesh-bg *::after{box-sizing:border-box}
+html[data-megabox-panel="client"] .mesh-bg [class*="tracking-"]{letter-spacing:.015em;text-transform:none}
+html[data-megabox-panel="client"] .mesh-bg .font-display{font-family:MegaboxPortal,'Segoe UI',Arial,sans-serif}
+html[data-megabox-panel="client"] .mesh-bg > header{max-width:none;border-bottom:1px solid var(--cp-line);background:#ffffffed;padding:18px 34px;gap:22px;min-height:95px}
+html[data-megabox-panel="client"] .mesh-bg > header > a{gap:20px;min-width:0}
+html[data-megabox-panel="client"] .mesh-bg > header > a img[alt="Grupo Megabox"]{content:url('/imagens_megabox/logo_megabox.png');width:146px;height:60px;object-fit:contain;flex-shrink:0}
+html[data-megabox-panel="client"] .mesh-bg > header > a p:first-child{font-size:12px;font-weight:700;color:var(--cp-ink)}
+html[data-megabox-panel="client"] .mesh-bg > header > a p + p{margin-top:3px;color:var(--cp-muted);font-size:11px}
+html[data-megabox-panel="client"] .mesh-bg > main{max-width:1480px;gap:28px;padding:30px 34px 70px;align-items:start}
+html[data-megabox-panel="client"] .mesh-bg > main > aside{position:sticky;top:24px;min-width:0}
+html[data-megabox-panel="client"] .mesh-bg > main > aside > div{border:1px solid var(--cp-line);border-radius:22px;background:var(--cp-surface);box-shadow:var(--cp-shadow)}
+html[data-megabox-panel="client"] .mesh-bg > main > aside nav{gap:7px}
+html[data-megabox-panel="client"] .mesh-bg > main > aside nav button{border:1px solid transparent;min-height:47px;border-radius:12px;font-size:12px;font-weight:600;box-shadow:none;transition:background .18s,border-color .18s,box-shadow .18s}
+html[data-megabox-panel="client"] .mesh-bg > main > aside nav button:not([class~="bg-[#730790]"]){background:transparent;color:var(--cp-muted)}
+html[data-megabox-panel="client"] .mesh-bg > main > aside nav button:not([class~="bg-[#730790]"]):hover{background:var(--cp-soft);color:var(--cp-purple);border-color:#e7d9ee}
+html[data-megabox-panel="client"] .mesh-bg > main > aside nav button[class~="bg-[#730790]"]{background:linear-gradient(110deg,#730790,#8e26a7);border-color:#7a1495;box-shadow:0 5px 15px #7307901a;color:#fff}
+html[data-megabox-panel="client"] .mesh-bg > main > section{min-width:0}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{padding:24px 25px;border:1px solid var(--cp-line);border-radius:23px;background:linear-gradient(110deg,#fff 40%,#f3ebf8);box-shadow:var(--cp-shadow);min-width:0;position:relative}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child > div:first-child > p:first-child{font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--cp-purple);margin-bottom:6px}
+html[data-megabox-panel="client"] .mesh-bg h1{font-size:32px;font-weight:700;line-height:1.2;letter-spacing:-.045em;color:var(--cp-ink);margin-bottom:7px}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child > div:first-child > p:last-child{font-size:12px;line-height:1.6;color:var(--cp-muted);overflow-wrap:anywhere}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div + div{margin-top:24px}
+html[data-megabox-panel="client"] .mesh-bg [class~="rounded-3xl"][class~="border"]{border-color:var(--cp-line);border-radius:22px;background-color:var(--cp-surface);box-shadow:var(--cp-shadow)}
+html[data-megabox-panel="client"] .mesh-bg [class~="rounded-3xl"][class~="border-2"]{border-width:1px;border-radius:20px;box-shadow:var(--cp-shadow);background:#fff}
+html[data-megabox-panel="client"] .mesh-bg [class~="rounded-2xl"][class~="border-2"]{border-width:1px;border-radius:15px;background:#fff;box-shadow:0 2px 8px #30193d03}
+html[data-megabox-panel="client"] .mesh-bg [class~="rounded-2xl"][class~="border"]{border-radius:14px}
+html[data-megabox-panel="client"] .mesh-bg [class~="rounded-3xl"] h2{font-size:15px;font-weight:700;line-height:1.45;letter-spacing:-.015em;color:var(--cp-ink);text-transform:none}
+html[data-megabox-panel="client"] .mesh-bg [class~="border-2"] > p:first-child{font-size:11px;font-weight:600;letter-spacing:0;color:var(--cp-muted);line-height:1.5}
+html[data-megabox-panel="client"] .mesh-bg [class~="rounded-3xl"][class~="border-2"] > p + p{font-size:31px;line-height:1.25;letter-spacing:-.04em;font-weight:700;color:var(--cp-ink);margin-top:12px}
+html[data-megabox-panel="client"] .mesh-bg button,html[data-megabox-panel="client"] .mesh-bg input,html[data-megabox-panel="client"] .mesh-bg select,html[data-megabox-panel="client"] .mesh-bg textarea{font-family:inherit;-webkit-tap-highlight-color:transparent}
+html[data-megabox-panel="client"] .mesh-bg button[class~="rounded-full"]{border-radius:10px;font-size:11px;font-weight:600;letter-spacing:0;text-transform:none;min-height:39px;box-shadow:none;transition:background .18s,border-color .18s,box-shadow .18s}
+html[data-megabox-panel="client"] .mesh-bg button[class~="bg-[#730790]"]{background:linear-gradient(110deg,#730790,#9129a9);color:#fff;border-color:#730790;box-shadow:0 4px 12px #73079016}
+html[data-megabox-panel="client"] .mesh-bg button[class~="bg-[#730790]"]:hover:not(:disabled){background:linear-gradient(110deg,#62077c,#7f2297);box-shadow:0 6px 16px #73079024}
+html[data-megabox-panel="client"] .mesh-bg button:disabled{cursor:default}
+html[data-megabox-panel="client"] .mesh-bg button:not(:disabled):focus-visible,html[data-megabox-panel="client"] .mesh-bg a:focus-visible{outline:3px solid #b974cc;outline-offset:3px}
+html[data-megabox-panel="client"] .mesh-bg button[class~="h-14"][class~="w-14"]{border-radius:18px;box-shadow:0 8px 25px #73079030}
+html[data-megabox-panel="client"] .mesh-bg span[class~="rounded-full"]{font-size:10px;line-height:1.5;letter-spacing:0;text-transform:none;font-weight:600}
+html[data-megabox-panel="client"] .mesh-bg [class~="text-[10px]"],html[data-megabox-panel="client"] .mesh-bg [class~="text-[11px]"]{letter-spacing:0}
+html[data-megabox-panel="client"] .mesh-bg label{font-size:12px;font-weight:600;line-height:1.6;letter-spacing:0;text-transform:none}
+html[data-megabox-panel="client"] .mesh-bg input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),html[data-megabox-panel="client"] .mesh-bg select,html[data-megabox-panel="client"] .mesh-bg textarea{border:1px solid var(--cp-line);border-radius:11px;min-height:44px;padding:10px 12px;background:#fff;color:var(--cp-ink);font-size:13px;line-height:1.5;box-shadow:0 1px 3px #2b183806}
+html[data-megabox-panel="client"] .mesh-bg input:focus-visible,html[data-megabox-panel="client"] .mesh-bg select:focus-visible,html[data-megabox-panel="client"] .mesh-bg textarea:focus-visible{outline:3px solid #ead4f0;outline-offset:0;border-color:var(--cp-purple)}
+html[data-megabox-panel="client"] .mesh-bg > main > section [class~="flex"][class~="gap-2"]{flex-wrap:wrap;min-width:0}
+html[data-megabox-panel="client"] .mesh-bg > main > section [class~="flex"][class~="gap-2"] > button{max-width:100%;white-space:normal}
+html[data-megabox-panel="client"] .mesh-bg p,html[data-megabox-panel="client"] .mesh-bg h2,html[data-megabox-panel="client"] .mesh-bg label,html[data-megabox-panel="client"] .mesh-bg button{overflow-wrap:anywhere}
+html[data-megabox-panel="client"] .mesh-bg [role="alert"]{border-radius:13px;line-height:1.6;font-size:12px}
+/* These selectors only refine existing overlays; their visibility and z-order stay in React. */
+html[data-megabox-panel="client"] .mesh-bg > [class~="fixed"][class~="inset-0"] > [class~="rounded-3xl"]{border-color:var(--cp-line);border-radius:24px;background:#fff;box-shadow:0 25px 95px #21102e30}
+html[data-megabox-panel="client"] .mesh-bg > [class~="fixed"][class~="inset-0"] [class~="rounded-2xl"][class~="border"]{border-color:var(--cp-line)}
+html[data-megabox-panel="client"] .mesh-bg > [class~="fixed"][class~="inset-0"] h2,html[data-megabox-panel="client"] .mesh-bg > [class~="fixed"][class~="inset-0"] h3{font-weight:700;letter-spacing:-.025em;text-transform:none}
+@media(min-width:1600px){
+ html[data-megabox-panel="client"] .mesh-bg > main{padding-top:36px;gap:32px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{padding:28px 30px}
+}
+@media(max-width:1023px){
+ html[data-megabox-panel="client"] .mesh-bg > header{padding-left:24px;padding-right:24px}
+ html[data-megabox-panel="client"] .mesh-bg > main{padding-left:24px;padding-right:24px;gap:22px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{padding:22px}
+ html[data-megabox-panel="client"] .mesh-bg h1{font-size:29px}
+}
+@media(max-width:767px){
+ html[data-megabox-panel="client"] .mesh-bg > main > section [class~="grid"][class~="xl:grid-cols-4"]{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ html[data-megabox-panel="client"] .mesh-bg > main{padding:22px 16px 110px;gap:0}
+ html[data-megabox-panel="client"] .mesh-bg > main > section::before{content:"";display:block;width:150px;height:62px;background:url('/imagens_megabox/logo_megabox.png') center/contain no-repeat;margin:0 auto 18px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{padding:20px;border-radius:20px;gap:18px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child > div:last-child{gap:8px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div + div{margin-top:20px}
+ html[data-megabox-panel="client"] .mesh-bg h1{font-size:28px}
+ html[data-megabox-panel="client"] .mesh-bg button[class~="rounded-full"]{min-height:44px;padding:9px 12px;font-size:12px}
+ html[data-megabox-panel="client"] .mesh-bg button[class~="h-14"][class~="w-14"]{width:56px;height:56px;padding:0;right:18px;bottom:18px}
+ html[data-megabox-panel="client"] .mesh-bg input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):not([type="file"]),html[data-megabox-panel="client"] .mesh-bg select,html[data-megabox-panel="client"] .mesh-bg textarea{font-size:16px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section [class~="rounded-3xl"][class~="p-6"]{padding:20px}
+ html[data-megabox-panel="client"] .mesh-bg [class~="rounded-3xl"][class~="border-2"]{padding:19px}
+ html[data-megabox-panel="client"] .mesh-bg > [class~="fixed"][class~="inset-0"] > [class~="rounded-3xl"]{padding:22px 19px}
+}
+@media(max-width:380px){
+ html[data-megabox-panel="client"] .mesh-bg > main{padding-left:12px;padding-right:12px}
+ html[data-megabox-panel="client"] .mesh-bg h1{font-size:26px}
+ html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-megabox-panel="client"] .mesh-bg *,html[data-megabox-panel="client"] .mesh-bg *::before,html[data-megabox-panel="client"] .mesh-bg *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+}

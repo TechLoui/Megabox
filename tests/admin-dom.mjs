@@ -10,6 +10,7 @@ import {pathToFileURL} from 'node:url';
 const root=path.resolve(import.meta.dirname,'..');
 const {Window}=await import(pathToFileURL(path.join(root,'.runtime/test-dom/node_modules/happy-dom/lib/index.js')).href);
 const script=fs.readFileSync(path.join(root,'public_html/assets/admin.js'),'utf8');
+const dashboardScript=fs.readFileSync(path.join(root,'public_html/assets/admin-dashboard.js'),'utf8');
 const css=fs.readFileSync(path.join(root,'public_html/assets/admin.css'),'utf8');
 const php=process.env.PHP_BINARY || path.join(root,'.runtime/php83/php.exe');
 const windows=[];let checks=0;
@@ -24,8 +25,8 @@ async function settle(window) {for(let index=0;index<8;index++)await delay(0);}
 function click(window,selector) {const element=window.document.querySelector(selector);assert.ok(element,'Missing click target '+selector);element.click();return element;}
 function fill(window,name,value) {const element=window.document.querySelector(`[name="${name}"]`);assert.ok(element,'Missing form field '+name);element.value=value;element.dispatchEvent(new window.Event('input',{bubbles:true}));return element;}
 
-async function setup({role='admin',readOnly=false,width=1280,failPath='',failStatus=500,defer=false,emptyCollections=[]}={}) {
-  const window=new Window({url:`https://fixture.local/painel/${role==='admin'?'administrador':'vendedor'}/`,width,height:900,settings:{enableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true,suppressInsecureJavaScriptEnvironmentWarning:true}});
+async function setup({role='admin',readOnly=false,width=1280,initialTab='shipments',failPath='',failStatus=500,defer=false,emptyCollections=[]}={}) {
+  const window=new Window({url:`https://fixture.local/painel/${role==='admin'?'administrador':'vendedor'}/${initialTab?'?tab='+encodeURIComponent(initialTab):''}`,width,height:900,settings:{enableJavaScriptEvaluation:true,disableJavaScriptFileLoading:true,disableCSSFileLoading:true,disableIframePageLoading:true,suppressInsecureJavaScriptEnvironmentWarning:true}});
   windows.push(window);window.IntersectionObserver=undefined;
   const requests=[],opened=[];let release;const gate=defer?new Promise(resolve=>release=resolve):Promise.resolve();
   const now='2026-01-01T12:00:00Z';
@@ -63,7 +64,7 @@ async function setup({role='admin',readOnly=false,width=1280,failPath='',failSta
   };
   window.document.write(renderHTML(role,readOnly));
   const style=window.document.createElement('style');style.textContent=css;window.document.head.appendChild(style);
-  window.eval(script);
+  window.eval(dashboardScript);window.eval(script);
   if(!defer)await settle(window);
   return {window,requests,records,opened,release};
 }
@@ -76,7 +77,7 @@ try {
   check(loading.window.document.querySelector('.user-copy strong').textContent==='admin@example.test','Empty Firebase display name falls back to the account email');
 
   const {window,requests,records,opened}=await setup();
-  check(window.document.querySelectorAll('[data-tab]').length===6,'Administrator has every original management tab');
+  check(window.document.querySelectorAll('[data-tab]').length===7,'Administrator has every original management tab and the overview');
   check(window.document.querySelector('#content').textContent.includes('Unidade de teste'),'Shipment points to the correct branch');
   check(window.document.querySelector('.table-scroll')?.tabIndex===0,'Wide tables can receive keyboard focus for horizontal navigation');
   click(window,'#theme-toggle');check(window.document.documentElement.dataset.theme==='dark'&&window.document.querySelector('#theme-toggle').getAttribute('aria-pressed')==='true','Theme control communicates its active state');click(window,'#theme-toggle');
@@ -162,7 +163,7 @@ try {
   check(!preview.requests.some(request=>request.method!=='GET'&&request.path!=='/api/uploads/signed-url'),'Forced read-only submit does not send a mutation');
 
   const mobile=await setup({role:'seller',width:390});
-  check(mobile.window.document.querySelectorAll('[data-tab]').length===2,'Seller navigation is limited to shipments and clients');
+  check(mobile.window.document.querySelectorAll('[data-tab]').length===3,'Seller navigation is limited to overview, shipments and clients');
   check(!mobile.requests.some(request=>request.path.startsWith('/api/admin/')),'Seller bootstrapping never requests administrator endpoints');
   check(mobile.window.document.querySelector('#sidebar').inert===true,'Closed mobile sidebar is removed from keyboard navigation');
   click(mobile.window,'#mobile-menu');
@@ -177,6 +178,36 @@ try {
   click(empty.window,'[data-action="shipment-new"]');
   check(empty.window.document.querySelector('#dialog-title').textContent==='Antes do primeiro envio','First shipment explains its missing customer and status prerequisites');
   check(empty.window.document.querySelector('[data-action="client-new"]')&&empty.window.document.querySelector('[data-action="statuses"]'),'Empty-state workflow links directly to the required setup actions');
+
+  const overview=await setup({initialTab:null});
+  check(overview.window.document.querySelector('[aria-current="page"]').dataset.tab==='overview','Opening the panel without query starts with its dashboard');
+  check(overview.window.document.querySelectorAll('.overview-kpi').length===4,'Overview has four data-driven indicators');
+  check(!overview.window.document.querySelector('.overview-updated').textContent.includes('Atualizando'),'The overview does not keep a stale loading label after data finishes loading');
+  check(overview.window.document.querySelector('.dashboard-recent-table').textContent.includes('FIXTURE-001'),'Overview renders real loaded shipment codes');
+  const period=overview.window.document.querySelector('[data-dashboard-period]');period.value='7';period.dispatchEvent(new overview.window.Event('change',{bubbles:true}));
+  check(overview.window.document.querySelector('[data-dashboard-period]').value==='7','Changing the chart period preserves the selected range');
+  click(overview.window,'[data-dashboard-filter="issues"]');
+  check(overview.window.document.querySelector('.attention-filter')?.textContent.includes('ocorrências pendentes')&&!overview.window.document.querySelector('.data-table tbody tr'),'The attention shortcut excludes resolved occurrences and exposes the applied filter');
+  click(overview.window,'[data-clear-attention]');
+  check(overview.window.document.querySelectorAll('.data-table tbody tr').length===1,'Clearing the attention filter restores the loaded list');
+  click(overview.window,'[data-tab="overview"]');
+  const overviewReads=overview.requests.length;
+  click(overview.window,'[data-dashboard-link="shipments"]');
+  check(overview.window.document.querySelector('[aria-current="page"]').dataset.tab==='shipments'&&overview.requests.length===overviewReads,'Overview shortcuts open the existing list without duplicate API fetches');
+  check(new URL(overview.window.location.href).searchParams.get('tab')==='shipments','The shipment URL preserves the selected list on reload after the default changed to overview');
+  check(overview.window.document.querySelector('#page-banner h2')?.textContent.includes('cada etapa'),'Each operational page has an appropriate banner');
+  const globalSearch=overview.window.document.querySelector('#panel-search-input');globalSearch.value='FIXTURE';globalSearch.dispatchEvent(new overview.window.Event('input',{bubbles:true}));
+  check(globalSearch.getAttribute('aria-expanded')==='true'&&overview.window.document.querySelector('[data-search-result="shipments"]'),'Global search finds only loaded data and exposes its results');
+  click(overview.window,'[data-search-result="shipments"]');await settle(overview.window);
+  check(overview.window.document.querySelector('#app-dialog').open&&overview.window.document.querySelector('#panel-search-results').hidden,'A search result opens the original detail dialog and closes the results');
+  click(overview.window,'[data-action="dialog-close"]');
+  const sellerOverview=await setup({role:'seller',initialTab:null});
+  check(sellerOverview.window.document.querySelector('[aria-current="page"]').dataset.tab==='overview'&&!sellerOverview.window.document.querySelector('[data-dashboard-link="reports"]'),'Seller overview never exposes the administrative report shortcut');
+  check(!sellerOverview.requests.some(request=>request.path.startsWith('/api/admin/')),'Seller dashboard does not expand API privileges');
+  const failedOverview=await setup({initialTab:null,failPath:'/api/admin/shipments',failStatus:503});
+  check(failedOverview.window.document.querySelector('.overview-kpi-value').textContent==='—','Unavailable shipment data is never presented as zero on the overview');
+  check(failedOverview.window.document.querySelector('#notifications').textContent.includes('Envios'),'Overview keeps the read failure visible');
+  check(!overview.requests.some(request=>['PATCH','DELETE'].includes(request.method)),'New dashboard and search navigation do not mutate business records');
 
   console.log(JSON.stringify({ok:true,checks,environment:'Happy DOM with PHP-rendered staff view and fixture-only fetch',verified:['all administrator tabs','seller scope','loading and retry states','authorization feedback','modal cancellation and save locking','shipment/client/catalog/category/status/invite form payloads','report date validation and heatmap toggles','unknown-role edit payload','legacy documents and ETA','read-only write blocking','mobile keyboard navigation and first-use prerequisites']},null,2));
 } finally {await Promise.all(windows.map(window=>window.happyDOM.close()));}

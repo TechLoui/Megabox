@@ -1,12 +1,12 @@
 {
-  "Arquivo": "C:\\Users\\Lenovo\\Documents\\ChatGPT\\Megabox-Plataforma\\dist\\megabox-php-public_html-login-unificado.zip",
-  "ArquivosIncluidos": 1391,
+  "Arquivo": "C:\\Users\\Lenovo\\Documents\\ChatGPT\\Megabox-Plataforma\\dist\\megabox-php-public_html-paineis.zip",
+  "ArquivosIncluidos": 1395,
   "ArquivosRuntimeExcluidos": 0,
-  "BytesSemCompressao": 469095155,
-  "BytesZip": 432505918,
-  "Sha256": "51621f134ccb619c22c11356b95faf0f43975cde3747be2d8f7b159727b75e91",
+  "BytesSemCompressao": 469256052,
+  "BytesZip": 432604688,
+  "Sha256": "b646f1dc294decfbf9563a6c62224a58d1fe5090e040912aba192fb8abb875b3",
   "Estrutura": "Conteudo de public_html na raiz do ZIP, incluindo .htaccess.",
-  "ArquivosConferidosPorHash": 1391,
+  "ArquivosConferidosPorHash": 1395,
   "Integridade": "Todos os arquivos conferidos contra public_html final.",
-  "VerificadoEm": "2026-11-27T12:43:26.9536161Z"
+  "VerificadoEm": "2026-11-27T13:25:48.3024583Z"
 }

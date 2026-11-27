@@ -231,8 +231,8 @@ if (typeof window !== 'undefined') (() => {
   const icon = (name, cls = '') => `<svg class="${esc(cls)}" viewBox="0 0 24 24" aria-hidden="true"><path d="${icons[name] || icons.box}"/></svg>`;
   const button = (text, action, id = '', style = '', glyph = '') => `<button type="button" class="btn ${style}" data-action="${esc(action)}"${id ? ` data-id="${esc(id)}"` : ''}${actionAttributes(action)}>${glyph ? icon(glyph) : ''}${esc(text)}</button>`;
   const actionIcon = (text, action, id, glyph, extra = '') => `<button type="button" class="icon-button ${extra}" data-action="${esc(action)}" data-id="${esc(id)}" title="${esc(text)}" aria-label="${esc(text)}"${actionAttributes(action)}>${icon(glyph)}</button>`;
-  const labels = {shipments:['Envios','Acompanhe cada entrega, do registro à confirmação.'],clients:['Clientes','Relacionamentos, filiais e acessos em um só lugar.'],users:['Usuários','Gerencie os perfis e as permissões da sua equipe.'],catalog:['Produtos e serviços','Organize os itens e as categorias do seu catálogo.'],reports:['Relatórios','Transforme os contatos do site em decisões para o negócio.'],heatmap:['Mapa de calor','Veja onde os visitantes interagem com as suas páginas.']};
-  const state = {tab:'shipments',loading:true,refreshing:false,loaded:{},clients:[],shipments:[],statuses:[],invites:[],catalog:[],users:[],sellers:[],documents:[],errors:{},filters:{},pages:{},report:null,heatmap:null,reportFilters:{days:'7',fromDay:'',toDay:''},heatFilters:{page:'/',device:'desktop',days:'7',fromDay:'',toDay:''},signed:MegaboxAdminData.createSignedCache(),modal:null,busy:false,reportLoading:false,heatLoading:false};
+  const labels = {overview:['Visão geral','Os principais movimentos da sua operação, em um só lugar.'],shipments:['Envios','Acompanhe cada entrega, do registro à confirmação.'],clients:['Clientes','Relacionamentos, filiais e acessos em um só lugar.'],users:['Usuários','Gerencie os perfis e as permissões da sua equipe.'],catalog:['Produtos e serviços','Organize os itens e as categorias do seu catálogo.'],reports:['Relatórios','Transforme os contatos do site em decisões para o negócio.'],heatmap:['Mapa de calor','Veja onde os visitantes interagem com as suas páginas.']};
+  const state = {tab:'overview',dashboardDays:30,updatedAt:null,loading:true,refreshing:false,loaded:{},clients:[],shipments:[],statuses:[],invites:[],catalog:[],users:[],sellers:[],documents:[],errors:{},filters:{},pages:{},report:null,heatmap:null,reportFilters:{days:'7',fromDay:'',toDay:''},heatFilters:{page:'/',device:'desktop',days:'7',fromDay:'',toDay:''},signed:MegaboxAdminData.createSignedCache(),modal:null,busy:false,reportLoading:false,heatLoading:false};
   const dialog = $('#app-dialog');
   let dialogCleanup = null;
   const asItems = value => Array.isArray(value) ? value : Array.isArray(value?.items) ? value.items : [];
@@ -323,26 +323,30 @@ if (typeof window !== 'undefined') (() => {
     }));
     if(!isCurrent())return;
     results.forEach((result,index) => {const key = resources[index][0];if (result.status === 'fulfilled') {state[key] = result.value;state.loaded[key]=true;delete state.errors[key];} else state.errors[key] = errorText(result.reason);});
-    state.loading = false;$('#nav-shipment-count').textContent = String(state.shipments.length);render();
+    state.loading = false;state.updatedAt = new Date().toISOString();$('#nav-shipment-count').textContent = state.loaded.shipments ? String(state.shipments.length) : '—';render();
   });
   function loadData(options={}) {
     state.refreshing=true;$('#refresh').disabled=true;showErrors();$('#content').setAttribute('aria-busy','true');
     return dataReload.reload(options).finally(()=>{
       if(dataReload.isLoading())return;
       state.refreshing=false;$('#refresh').disabled=false;showErrors();$('#content').setAttribute('aria-busy',String(state.loading));
+      if(state.tab==='overview')render();
     });
   }
   function setTab(tab, updateURL = true) {
-    if (!labels[tab] || (!isAdmin && !['shipments','clients','heatmap'].includes(tab))) tab = 'shipments';
+    if (!labels[tab] || (!isAdmin && !['overview','shipments','clients','heatmap'].includes(tab))) tab = 'overview';
     state.tab = tab;setMobileMenu(false,false);
-    if (updateURL) history.replaceState(null,'',panelBase + (tab === 'shipments' ? '' : `?tab=${enc(tab)}`));
+    closePanelSearch();
+    if (updateURL) history.replaceState(null,'',panelBase + (tab === 'overview' ? '' : `?tab=${enc(tab)}`));
     render();
-    if(updateURL)$('#page-title').focus({preventScroll:true});
+    if(updateURL && !window.matchMedia('(prefers-reduced-motion: reduce)').matches){const content=$('#content');content.classList.remove('page-enter');void content.offsetWidth;content.classList.add('page-enter');}
+    if(updateURL){window.scrollTo({top:0,behavior:'auto'});$('#page-title').focus({preventScroll:true});}
     if (tab === 'reports' && !state.report && !state.reportLoading) loadReport();
     if (tab === 'heatmap' && !state.heatmap && !state.heatLoading) loadHeatmap();
   }
   function headingActions() {
     switch (state.tab) {
+      case 'overview':return button('Cadastrar cliente','client-new','','','users') + button('Registrar envio','shipment-new','','btn-primary','plus');
       case 'shipments':return button('Gerenciar status','statuses','','','filter') + button('Registrar envio','shipment-new','','btn-primary','plus');
       case 'clients':return button('Gerar convite','invite-new','','','link') + button('Cadastrar cliente','client-new','','btn-primary','plus');
       case 'users':return button('Criar usuário','user-new','','btn-primary','plus');
@@ -354,6 +358,8 @@ if (typeof window !== 'undefined') (() => {
   function render() {
     const [title,description] = labels[state.tab];
     $('#page-title').textContent = title;$('#page-description').textContent = description;$('#breadcrumb-current').textContent = title;$('#heading-actions').innerHTML = headingActions();
+    document.body.dataset.activeTab = state.tab;
+    renderPageBanner();
     document.querySelectorAll('[data-tab]').forEach(item => {item.classList.toggle('is-active',item.dataset.tab === state.tab);item.setAttribute('aria-current',item.dataset.tab === state.tab ? 'page' : 'false');});
     showErrors();$('#content').setAttribute('aria-busy',String(state.loading || state.refreshing));
     if (state.loading) return;
@@ -363,11 +369,53 @@ if (typeof window !== 'undefined') (() => {
       $('#content').innerHTML=`<section class="panel">${empty('Não foi possível carregar '+labels[state.tab][0].toLocaleLowerCase('pt-BR'),'A lista ficará disponível quando a consulta for concluída. Nenhum registro foi removido.',button('Tentar novamente','retry-load','','btn-primary','refresh'))}</section>`;
       return;
     }
-    $('#content').innerHTML = ({shipments:renderShipments,clients:renderClients,users:renderUsers,catalog:renderCatalog,reports:renderReports,heatmap:renderHeatmap})[state.tab]();
+    const attentionLabels={issues:'Envios com ocorrências pendentes',overdue:'Envios com previsão vencida',unassigned:'Unidades das contas sem vendedor'};
+    const attentionLabel=['shipments','clients'].includes(state.tab)?attentionLabels[filter('attention')]:'';
+    const attentionNotice=attentionLabel?`<div class="notice notice-info attention-filter"><span>${esc(attentionLabel)}</span><button type="button" class="btn-link" data-clear-attention>Limpar filtro ${icon('close')}</button></div>`:'';
+    $('#content').innerHTML = attentionNotice + ({overview:renderOverview,shipments:renderShipments,clients:renderClients,users:renderUsers,catalog:renderCatalog,reports:renderReports,heatmap:renderHeatmap})[state.tab]();
     initializeSelections($('#content'));
     document.querySelectorAll('#content .table-scroll').forEach(table=>{table.tabIndex=0;table.setAttribute('role','region');table.setAttribute('aria-label','Tabela de '+labels[state.tab][0].toLocaleLowerCase('pt-BR'));});
     hydrateImages();
     if (state.tab === 'heatmap' && state.heatmap) setupHeatmapFrame();
+  }
+  function renderOverview() {
+    if(!window.MegaboxDashboard)return `<section class="panel">${empty('A visão geral não pôde ser carregada','Atualize a página para carregar os indicadores.',button('Tentar novamente','retry-load','','btn-primary','refresh'))}</section>`;
+    return window.MegaboxDashboard.render(state,{esc,icon,button,statusBadge,formatDate,formatDateTime,clientName,sellerName,readOnly,isAdmin,user:config.user || {}});
+  }
+  function renderPageBanner() {
+    const target=$('#page-banner');if(!target)return;
+    const banners={
+      shipments:['ENTREGAS CONECTADAS','Da saída à confirmação, acompanhe cada etapa.','Centralize os status, documentos e ocorrências de todos os seus envios.','truck'],
+      clients:['RELACIONAMENTOS QUE MOVEM','Cada cliente, seus contatos e suas filiais.','Encontre cadastros, confira vínculos e compartilhe os acessos com clareza.','users'],
+      users:['SUA EQUIPE, BEM ORGANIZADA','O acesso certo para cada pessoa.','Consulte os perfis, gerencie permissões e mantenha os usuários organizados.','users'],
+      catalog:['SOLUÇÕES MEGABOX','Um catálogo à altura do seu negócio.','Organize produtos, serviços e categorias que aparecem no site.','box'],
+      reports:['DADOS PARA DECIDIR','Entenda os interesses que chegam pelo site.','Explore os contatos por período e leve os relatórios para a sua análise.','chart'],
+      heatmap:['COMPORTAMENTO NO SITE','Veja o caminho de quem visita a Megabox.','Compare páginas, dispositivos e períodos para entender as interações.','heat']
+    };
+    const banner=banners[state.tab];target.hidden=!banner;if(!banner){target.innerHTML='';return;}
+    const [kicker,heading,description,glyph]=banner;const gradient='banner-accent-'+state.tab;
+    target.className='page-banner';target.innerHTML=`<div class="page-banner-copy"><p class="page-banner-kicker">${esc(kicker)}</p><h2>${esc(heading)}</h2><p class="page-banner-description">${esc(description)}</p></div><div class="page-banner-art" aria-hidden="true"><svg viewBox="0 0 176 110"><defs><linearGradient id="${gradient}" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d2afe1"/><stop offset="1" stop-color="#730790"/></linearGradient></defs><circle cx="106" cy="53" r="45" fill="#730790" opacity=".06"/><rect x="63" y="22" width="70" height="70" rx="21" fill="url(#${gradient})" opacity=".2" transform="rotate(-14 98 57)"/><rect x="70" y="16" width="70" height="70" rx="21" fill="url(#${gradient})"/><g transform="translate(85 31) scale(1.65)" fill="none" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><path d="${icons[glyph]}"/></g><circle cx="57" cy="35" r="7" fill="#c49adb" opacity=".65"/><circle cx="151" cy="85" r="5" fill="#730790" opacity=".25"/><path d="M32 83h22m-11-11v22" stroke="#a66cc1" stroke-width="2" stroke-linecap="round"/></svg></div>`;
+  }
+  function closePanelSearch() {
+    const results=$('#panel-search-results');if(results)results.hidden=true;
+    $('#panel-search-input')?.setAttribute('aria-expanded','false');
+  }
+  function renderPanelSearch() {
+    const input=$('#panel-search-input'),results=$('#panel-search-results');if(!input || !results)return;
+    const query=input.value.trim();if(query.length<2){closePanelSearch();return;}
+    const entries=[];
+    if(state.loaded.shipments)state.shipments.filter(item=>matches([item.code,item.description,item.status,clientName(item)],query)).slice(0,4).forEach(item=>entries.push({tab:'shipments',action:'shipment-detail',id:item.id,label:item.code || item.id,copy:clientName(item),glyph:'truck'}));
+    if(state.loaded.clients)state.clients.filter(item=>matches([branchClient(item),item.responsavel,item.email,item.cnpj],query)).slice(0,4).forEach(item=>entries.push({tab:'clients',action:'client-detail',id:item.id,label:branchClient(item),copy:item.cnpj || item.email || 'Cliente',glyph:'users'}));
+    results.innerHTML=entries.length?entries.map(item=>`<button type="button" class="panel-search-result" data-search-result="${esc(item.tab)}" data-action="${esc(item.action)}" data-id="${esc(item.id)}">${icon(item.glyph)}<span class="panel-search-result-copy"><strong>${esc(item.label)}</strong><small>${esc(item.copy)}</small></span>${icon('eye')}</button>`).join(''):`<p class="panel-search-empty">${state.loading?'Aguarde o carregamento para buscar.':'Nenhum envio ou cliente encontrado nos dados carregados.'}</p>`;
+    results.hidden=false;input.setAttribute('aria-expanded','true');
+  }
+  function applyDashboardLink(target) {
+    const tab=target.dataset.dashboardLink;if(!['overview','shipments','clients','reports'].includes(tab))return;
+    if(tab==='reports'&&!isAdmin)return;
+    const attention=target.dataset.dashboardFilter || '';
+    if(tab==='shipments')state.filters.shipments={q:'',status:'',seller:'',attention:['issues','overdue'].includes(attention)?attention:''};
+    if(tab==='clients')state.filters.clients={q:'',status:'',seller:'',attention:attention==='unassigned'&&isAdmin?attention:''};
+    state.pages[tab]=1;setTab(tab);
   }
   function paginate(items, headers, row, emptyCopy) {
     const size = 20;const pages = Math.max(1,Math.ceil(items.length/size));const current = Math.min(state.pages[state.tab] || 1,pages);state.pages[state.tab] = current;
@@ -377,7 +425,8 @@ if (typeof window !== 'undefined') (() => {
     const finals = state.statuses.filter(item => item.isFinal).map(item => item.name);
     const pending = state.loaded.statuses?state.shipments.filter(item => !finals.includes(item.status)).length:null;
     const issues = state.shipments.reduce((count,item) => count + issueList(item).filter(issue => !issue.resolved).length,0);
-    const items = state.shipments.filter(item => (!filter('status') || item.status === filter('status')) && (!filter('seller') || item.sellerId === filter('seller')) && matches([item.code,item.description,item.status,clientName(item),sellerName(item.sellerId),...issueList(item).map(issue => issue.description)],filter('q')));
+    const attention=filter('attention');
+    const items = state.shipments.filter(item => (!filter('status') || item.status === filter('status')) && (!filter('seller') || item.sellerId === filter('seller')) && (attention!=='issues' || issueList(item).some(issue=>!issue.resolved)) && (attention!=='overdue' || state.loaded.statuses && window.MegaboxDashboard?.isOverdue(item,state.statuses)) && matches([item.code,item.description,item.status,clientName(item),sellerName(item.sellerId),...issueList(item).map(issue => issue.description)],filter('q')));
     return `<div class="stats-grid">${stat('Envios registrados',state.shipments.length,'Total disponível na operação','truck')}${stat('Em andamento',pending,'Aguardando conclusão','clock')}${stat('Entregas concluídas',pending===null?null:state.shipments.length-pending,'Com status final','check')}${stat('Ocorrências pendentes',issues,'Precisam de acompanhamento','document')}</div><section class="panel"><div class="panel-header"><div><h2>Todos os envios <span class="section-count">${state.shipments.length}</span></h2><p>Histórico, documentos e atualizações das entregas.</p></div></div><div class="toolbar">${search('Buscar código, cliente ou descrição...')}${selectFilter('status',unique(state.statuses.map(item => item.name).concat(state.shipments.map(item => item.status))),'Todos os status')}${isAdmin ? selectFilter('seller',sellerOptions(),'Todos os vendedores') : ''}<span class="filter-count">${items.length} resultados</span></div>${paginate(items,['Envio','Cliente / filial',...(isAdmin ? ['Vendedor'] : []),'Previsão','Status','Ações'],item => `<tr><td><strong class="mono">${esc(item.code || item.id)}</strong>${issueList(item).some(issue => !issue.resolved) ? `<span class="subtext" style="color:var(--danger)">Ocorrência pendente</span>` : `<span class="subtext">${esc(formatDate(item.createdAt))}</span>`}</td><td><strong>${esc(clientName(item))}</strong><span class="subtext">${esc((item.description || '').slice(0,50))}</span></td>${isAdmin ? `<td>${esc(sellerName(item.sellerId))}</td>` : ''}<td>${esc(formatDate(item.eta))}</td><td><select class="inline-status"${readOnly || !state.loaded.statuses ? ' disabled aria-disabled="true"' : ''} data-status-id="${esc(item.id)}" aria-label="Status do envio ${esc(item.code || item.id)}">${options(unique([item.status,...state.statuses.map(status => status.name)]),item.status)}</select></td><td><div class="row-actions">${actionIcon('Ver detalhes','shipment-detail',item.id,'eye')}${actionIcon('Editar envio','shipment-edit',item.id,'edit')}${actionIcon('Excluir envio','shipment-delete',item.id,'trash','btn-danger-text')}</div></td></tr>`,'Nenhum envio encontrado')}</section>`;
   }
   function sellerOptions() {return unique(state.clients.concat(state.shipments).map(item => item.sellerId).concat(state.sellers.map(item => item.uid))).map(id => ({value:id,label:sellerName(id)}));}
@@ -385,7 +434,8 @@ if (typeof window !== 'undefined') (() => {
     const accounts = unique(state.clients.map(item => item.accountId || item.id));
     const active = state.clients.filter(item => !item.status || item.status === 'Ativo').length;
     const pending = state.loaded.invites?state.invites.filter(item => MegaboxAdminData.inviteState(item).pending).length:null;
-    const items = state.clients.filter(item => (!filter('status') || item.status === filter('status')) && (!filter('seller') || item.sellerId === filter('seller')) && matches([branchClient(item),item.responsavel,item.email,item.cnpj,item.telefone,item.city,item.sellerId,sellerName(item.sellerId)],filter('q')));
+    const unassignedIds=filter('attention')==='unassigned'&&isAdmin?new Set(window.MegaboxDashboard?.summarize(state).unassignedClientIds || []):null;
+    const items = state.clients.filter(item => (!filter('status') || item.status === filter('status')) && (!filter('seller') || item.sellerId === filter('seller')) && (filter('attention')!=='unassigned' || unassignedIds?.has(item.id)) && matches([branchClient(item),item.responsavel,item.email,item.cnpj,item.telefone,item.city,item.sellerId,sellerName(item.sellerId)],filter('q')));
     return `<div class="stats-grid">${stat('Contas de clientes',accounts.length,'Relacionamentos cadastrados','users')}${stat('Unidades e filiais',state.clients.length,'Endereços vinculados às contas','box')}${stat('Unidades ativas',active,'Com cadastro ativo','check')}${stat('Convites pendentes',pending,'Links de acesso gerados','link')}</div><section class="panel"><div class="panel-header"><div><h2>Clientes e filiais <span class="section-count">${state.clients.length}</span></h2><p>Consulte os dados de contato e o histórico de cada unidade.</p></div></div><div class="toolbar">${search('Buscar empresa, responsável, e-mail ou CNPJ...')}${selectFilter('status',unique(state.clients.map(item => item.status)),'Todos os status')}${isAdmin ? selectFilter('seller',sellerOptions(),'Todos os vendedores') : ''}<span class="filter-count">${items.length} resultados</span></div>${paginate(items,['Empresa / filial','Responsável','Contato','Status','Ações'],item => `<tr><td><strong>${esc(branchClient(item))}</strong><span class="subtext">${esc(item.cnpj || 'CNPJ não informado')}</span></td><td>${esc(item.responsavel || item.name || '—')}<span class="subtext">${esc(item.city || item.endereco || '')}</span></td><td>${item.email ? `<a href="mailto:${esc(item.email)}">${esc(item.email)}</a>` : '—'}<span class="subtext">${esc(item.telefone || item.phone || '')}</span></td><td>${badge(item.status || 'Ativo',item.status === 'Inativo' ? 'neutral' : 'green')}</td><td><div class="row-actions">${actionIcon('Ver cliente','client-detail',item.id,'eye')}${actionIcon('Editar cliente','client-edit',item.id,'edit')}${actionIcon('Excluir cliente','client-delete',item.id,'trash','btn-danger-text')}</div></td></tr>`,'Nenhum cliente encontrado')}</section>${renderInvites()}`;
   }
   function inviteLinks(item) {
@@ -811,11 +861,16 @@ if (typeof window !== 'undefined') (() => {
   }
   document.addEventListener('click',event => {
     if(state.busy)return;
+    if(event.target.closest('[data-clear-attention]')){if(state.filters[state.tab])delete state.filters[state.tab].attention;state.pages[state.tab]=1;render();return;}
+    const dashboardLink=event.target.closest('[data-dashboard-link]');if(dashboardLink){applyDashboardLink(dashboardLink);return;}
+    const searchResult=event.target.closest('[data-search-result]');if(searchResult){setTab(searchResult.dataset.searchResult);$('#panel-search-input').value='';handleAction(searchResult).catch(error=>toast(errorText(error),'error'));return;}
+    if(!event.target.closest('#panel-search'))closePanelSearch();
     const tab=event.target.closest('[data-tab]');if(tab){setTab(tab.dataset.tab);return;}
     const action=event.target.closest('[data-action]');if(action&&!action.disabled) handleAction(action).catch(error=>toast(errorText(error),'error'));
   });
   document.addEventListener('input',event => {
     const target=event.target;
+    if(target.id==='panel-search-input'){renderPanelSearch();return;}
     if(target.name==='eta' && target.closest('[data-form="shipment"]')) {target.value=MegaboxAdminData.maskEta(target.value);return;}
     if(!target.matches('[data-filter]'))return;
     const key=target.dataset.filter;if(!state.filters[state.tab])state.filters[state.tab]={};state.filters[state.tab][key]=target.value;state.pages[state.tab]=1;
@@ -823,6 +878,7 @@ if (typeof window !== 'undefined') (() => {
   });
   document.addEventListener('change',async event => {
     const target=event.target;
+    if(target.matches('[data-dashboard-period]')){state.dashboardDays=[7,30,90].includes(Number(target.value))?Number(target.value):30;render();$('[data-dashboard-period]')?.focus();return;}
     if(target.matches('[data-filter]'))target.dispatchEvent(new Event('input',{bubbles:true}));
     if(target.dataset.statusId){const item=state.shipments.find(value=>value.id===target.dataset.statusId);if(!item)return;const previous=item.status;target.disabled=true;try{await api('/api/shipments/'+enc(item.id),{method:'PATCH',body:{status:target.value}});item.status=target.value;toast('Status do envio atualizado.');render();await loadData({force:true});}catch(error){target.value=previous;toast(errorText(error),'error');}finally{target.disabled=false;}}
     if(target.name==='clientId'&&target.closest('[data-form="shipment"]'))updateBranchOptions(target.form);
@@ -834,6 +890,11 @@ if (typeof window !== 'undefined') (() => {
   });
   document.addEventListener('submit',event => {
     const form=event.target;
+    if(form.id==='panel-search'){
+      event.preventDefault();const query=$('#panel-search-input').value.trim();if(query.length<2)return;
+      const first=$('[data-search-result]',$('#panel-search-results'));if(first){first.click();return;}
+      const tab=state.tab==='clients'?'clients':'shipments';state.filters[tab]={q:query};state.pages[tab]=1;setTab(tab);return;
+    }
     if(form.dataset.form){event.preventDefault();saveForm(form);return;}
     if(form.id==='report-filter'||form.id==='heatmap-filter'){
       event.preventDefault();const values=Object.fromEntries(new FormData(form).entries());
@@ -861,14 +922,18 @@ if (typeof window !== 'undefined') (() => {
   $('#mobile-menu').addEventListener('click',()=>setMobileMenu(!document.body.classList.contains('sidebar-open')));
   $('#mobile-menu-close').addEventListener('click',()=>setMobileMenu(false));
   $('#sidebar-scrim').addEventListener('click',()=>setMobileMenu(false));
-  document.addEventListener('keydown',event=>{if(event.key==='Escape' && !dialog.open && document.body.classList.contains('sidebar-open')){event.preventDefault();setMobileMenu(false);}});
+  document.addEventListener('keydown',event=>{
+    if(event.key==='Escape')closePanelSearch();
+    if(event.key==='/'&&!event.altKey&&!event.ctrlKey&&!event.metaKey&&!dialog.open&&!document.body.classList.contains('sidebar-open')&&!event.target.closest('input,textarea,select,[contenteditable="true"]')){event.preventDefault();$('#panel-search-input')?.focus();}
+    if(event.key==='Escape' && !dialog.open && document.body.classList.contains('sidebar-open')){event.preventDefault();setMobileMenu(false);}
+  });
   if(mobileViewport.addEventListener)mobileViewport.addEventListener('change',()=>setMobileMenu(false,false));else mobileViewport.addListener(()=>setMobileMenu(false,false));
   $('#collapse-nav').addEventListener('click',()=>{document.body.classList.toggle('nav-collapsed');updateCollapseControl();try{localStorage.setItem('megabox_admin_nav',document.body.classList.contains('nav-collapsed')?'collapsed':'expanded');}catch{}});
   $('#theme-toggle').addEventListener('click',()=>{const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;updateThemeControl();try{localStorage.setItem('megabox_admin_theme',theme);}catch{}});
   try {document.documentElement.dataset.theme=localStorage.getItem('megabox_admin_theme')||'light';if(localStorage.getItem('megabox_admin_nav')==='collapsed')document.body.classList.add('nav-collapsed');}catch{}
   updateCollapseControl();updateThemeControl();
   $('#today').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
-  const query=new URLSearchParams(location.search);const initialTab=location.pathname.replace(/\/$/,'').endsWith('/heatmap')?'heatmap':query.get('tab')||config.initialTab||'shipments';
+  const query=new URLSearchParams(location.search);const initialTab=location.pathname.replace(/\/$/,'').endsWith('/heatmap')?'heatmap':query.get('tab')||config.initialTab||'overview';
   if(initialTab==='heatmap'){for(const key of ['page','device','days','fromDay','toDay'])if(query.has(key))state.heatFilters[key]=query.get(key);if(!heatPages.some(item=>item.value===state.heatFilters.page))state.heatFilters.page='/';}
   setTab(initialTab,false);loadData();
 })();

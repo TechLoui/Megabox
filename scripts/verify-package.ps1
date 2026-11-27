@@ -1,4 +1,4 @@
-param([string]$ArchiveName = 'megabox-php-public_html-login-unificado.zip')
+param([string]$ArchiveName = 'megabox-php-public_html-paineis.zip')
 $ErrorActionPreference='Stop'
 if ($ArchiveName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*\.zip$') { throw 'Nome de arquivo ZIP inválido.' }
 Set-StrictMode -Version Latest

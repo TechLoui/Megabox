@@ -47,7 +47,7 @@ if (preg_match('~^/painel/(administrador|vendedor)(?:/(heatmap))?$~', $path, $ma
     header('X-Robots-Tag: noindex, nofollow');
     $token = session_token();
     if (!$token || ($_SESSION['auth']['role'] ?? '') !== $role) { header('Location: /login/' . $matches[1] . '/'); exit; }
-    render_with_tracking(__DIR__ . '/_app/views/dashboard.php', ['role' => $role, 'user' => $_SESSION['auth']['user'], 'csrf' => $_SESSION['csrf'], 'initialTab' => isset($matches[2]) ? 'heatmap' : 'shipments']);
+    render_with_tracking(__DIR__ . '/_app/views/dashboard.php', ['role' => $role, 'user' => $_SESSION['auth']['user'], 'csrf' => $_SESSION['csrf'], 'initialTab' => isset($matches[2]) ? 'heatmap' : 'overview']);
 }
 if ($path === '/login/recuperar') {
     start_app_session();
@@ -80,6 +80,14 @@ if ($route) {
         if(is_file($support))$clientSupport='<script src="/assets/client-portal-support.js?v='.substr(hash_file('sha256',$support),0,12).'"></script>';
     }
     $html=preg_replace('~<head([^>]*)>~i', '<head$1>'.intro_preload_markup($path).'<script src="/assets/php-compat.js?v='.$version.'"></script>'.$clientSupport, $html, 1);
+    if(preg_match('~^/painel/cliente(?:/|$)~',$path)){
+        $clientStyle=__DIR__.'/assets/client-polish.css';
+        if(is_file($clientStyle)){
+            $clientStyleVersion=substr(hash_file('sha256',$clientStyle),0,12);
+            $html=preg_replace('~<html([^>]*)>~i','<html$1 data-megabox-panel="client">',$html,1);
+            $html=str_replace('</head>','<link rel="stylesheet" href="/assets/client-polish.css?v='.$clientStyleVersion.'"></head>',$html);
+        }
+    }
     if(preg_match('~^/(?:login|painel|cadastro)(?:/|$)~',$path))header('Cache-Control: no-store');
     else {
         require_once __DIR__.'/_app/http-cache.php';

@@ -1,4 +1,4 @@
-param([string]$ArchiveName = 'megabox-php-public_html-login-unificado.zip')
+param([string]$ArchiveName = 'megabox-php-public_html-paineis.zip')
 $ErrorActionPreference = 'Stop'
 if ($ArchiveName -notmatch '^[a-zA-Z0-9][a-zA-Z0-9._-]*\.zip$') { throw 'Nome de arquivo ZIP inválido.' }
 Set-StrictMode -Version Latest
@@ -116,6 +116,7 @@ $requiredFiles = @(
     '_app/views/tracking-body.php', 'assets/php-compat.js', 'assets/client-portal-support.js',
     'assets/intro.js', 'assets/intro.css',
     '_app/storage/.gitkeep', 'assets/admin.js', 'assets/admin.css',
+    'assets/admin-dashboard.js', 'assets/admin-polish.css', 'assets/admin/overview-logistics.webp', 'assets/client-polish.css',
     'assets/access.js', 'assets/access.css', 'assets/access-background.js', 'assets/client-auth.js', 'robots.txt', 'sitemap.xml'
 )
 foreach ($requiredPath in $requiredFiles) {

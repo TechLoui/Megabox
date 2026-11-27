@@ -1,6 +1,6 @@
 # Publicar o site sem a proposta
 
-Enviar **somente o conteúdo de `public_html/`**, incluindo `.htaccess`, para a raiz pública do domínio. Alternativa equivalente: extrair `dist/megabox-php-public_html-login-unificado.zip` diretamente nessa raiz. Esse é o pacote atualizado com o login único. O ZIP anterior foi preservado para retorno. Não enviar `megabox-backend`, `docs`, `tests`, `scripts`, `tools`, `legado`, `.runtime`, `.git` nem o projeto inteiro.
+Enviar **somente o conteúdo de `public_html/`**, incluindo `.htaccess`, para a raiz pública do domínio. Alternativa equivalente: extrair `dist/megabox-php-public_html-paineis.zip` diretamente nessa raiz. Esse é o pacote atualizado com o login único e os painéis revisados. O ZIP anterior foi preservado para retorno. Não enviar `megabox-backend`, `docs`, `tests`, `scripts`, `tools`, `legado`, `.runtime`, `.git` nem o projeto inteiro.
 
 O pacote usa a API Railway existente em `https://megabox-production.up.railway.app`; preserve `api_mode=proxy` nesta primeira publicação. Não exige importar banco nem configurar conta de serviço Firebase na Hostinger nesse modo. Não desligue a Railway.
 
@@ -24,6 +24,8 @@ Entrada única: **`/login/`**. O perfil é confirmado depois da senha, a foto mu
 | Cliente | `/login/cliente/` | `/painel/cliente/` |
 
 Cadastro: `/cadastro/cliente/`. Recuperação: `/login/recuperar/`. Heatmaps: `/painel/administrador/heatmap/` e `/painel/vendedor/heatmap/`.
+
+Administrador e vendedor abrem a nova Visão geral por padrão. Envios permanece em `?tab=shipments`; as demais abas usam `?tab=clients`, `users`, `catalog`, `reports` e `heatmap`, conforme as permissões existentes. O cliente mantém Resumo, Envios, Filiais e Perfil. Consulte `PAINEIS-REDESIGN.md` para a revisão visual e seus limites de validação.
 
 Páginas principais: `/`, `/catalogo/`, `/quem-somos/`, produtos e serviços. O manifesto `public_html/_app/routes.json` contém todas as **251 rotas** do material recebido, incluindo **183 cidades e cinco regiões**: `/paletes-centro-oeste/`, `/paletes-nordeste/`, `/paletes-norte/`, `/paletes-sudeste/` e `/paletes-sul/`. A origem não continha 27 páginas estaduais individuais; elas não foram inventadas. Há 238 páginas públicas com canonical, dez páginas de acesso/painel e três documentos de erro.
 
