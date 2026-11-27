@@ -1,5 +1,5 @@
 {
-  "checked_at_utc": "2026-11-27T15:07:29.0781143Z",
+  "checked_at_utc": "2026-11-27T15:13:44.6103121Z",
   "scope": "Site analytics v2 and Brazil map",
   "local_only": true,
   "synthetic_fixtures": true,
@@ -32,7 +32,8 @@
     "journey_dialog": "passed",
     "dark_theme": "passed",
     "auto_refresh_revision": "passed in DOM test",
-    "live_production_leads_used": false
+    "live_production_leads_used": false,
+    "close_city_markers": "deterministic separation with leader to original location; 20-point edge case passed"
   },
   "package_manifest": "docs/PACOTE.json",
   "limits": [
@@ -48,7 +49,7 @@
   ],
   "tracker_tests": 21,
   "compat_checks": 26,
-  "analytics_ui_groups": 14,
+  "analytics_ui_groups": 16,
   "client_portal_checks": 43,
   "client_auth_checks": 77,
   "client_mobile_navigation_checks": 12,

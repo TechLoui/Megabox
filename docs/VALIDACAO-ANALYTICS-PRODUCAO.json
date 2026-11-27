@@ -1,0 +1,234 @@
+{
+  "checked_at_utc": "2026-11-27T15:10:34.128Z",
+  "timezone": "America/Sao_Paulo",
+  "api_origin": "https://megabox-production.up.railway.app",
+  "railway_deployment_id": "14ae1456-226c-448f-abd1-024324f13f8f",
+  "source_commit": "fa1bd586e176fdb1cf6f9f2a2e6fb1eda7416937",
+  "status": "passed_read_only",
+  "checks_passed": 22,
+  "checks_total": 22,
+  "normal_existing_account_signins_attempted": 3,
+  "application_mutations_sent": 0,
+  "analytics_events_sent": 0,
+  "accounts_created": 0,
+  "password_resets_sent": 0,
+  "permissions_changed": 0,
+  "checks": [
+    {
+      "check": "public_health",
+      "role": "anonymous",
+      "http_status": 200,
+      "expected_status": 200,
+      "passed": true
+    },
+    {
+      "check": "public_catalog",
+      "role": "anonymous",
+      "http_status": 200,
+      "expected_status": 200,
+      "passed": true,
+      "item_count": 9
+    },
+    {
+      "check": "public_coarse_location",
+      "role": "anonymous",
+      "http_status": 200,
+      "expected_status": 200,
+      "passed": true,
+      "known": true
+    },
+    {
+      "check": "anonymous_insights",
+      "role": "anonymous",
+      "http_status": 401,
+      "expected_status": 401,
+      "passed": true
+    },
+    {
+      "check": "anonymous_revision",
+      "role": "anonymous",
+      "http_status": 401,
+      "expected_status": 401,
+      "passed": true
+    },
+    {
+      "check": "existing_review_signin",
+      "role": "admin",
+      "http_status": 200,
+      "expected_status": 200,
+      "passed": true,
+      "identity_match": true,
+      "role_claim_match": true
+    },
+    {
+      "check": "existing_review_signin",
+      "role": "seller",
+      "http_status": 200,
+      "expected_status": 200,
+      "passed": true,
+      "identity_match": true,
+      "role_claim_match": true
+    },
+    {
+      "check": "existing_review_signin",
+      "role": "client",
+      "http_status": 200,
+      "expected_status": 200,
+      "passed": true,
+      "identity_match": true,
+      "role_claim_match": true
+    },
+    {
+      "check": "seller_insights_denied",
+      "role": "seller",
+      "http_status": 403,
+      "expected_status": 403,
+      "passed": true
+    },
+    {
+      "check": "seller_revision_denied",
+      "role": "seller",
+      "http_status": 403,
+      "expected_status": 403,
+      "passed": true
+    },
+    {
+      "check": "client_insights_denied",
+      "role": "client",
+      "http_status": 403,
+      "expected_status": 403,
+      "passed": true
+    },
+    {
+      "check": "client_revision_denied",
+      "role": "client",
+      "http_status": 403,
+      "expected_status": 403,
+      "passed": true
+    },
+    {
+      "check": "admin_revision",
+      "role": "admin",
+      "http_status": 200,
+      "expected_status": 200,
+      "passed": true,
+      "unsafe_field_count": 0,
+      "credential_match_count": 0,
+      "pii_free": true,
+      "lead_revision_count": 0
+    },
+    {
+      "check": "admin_insights_visitor",
+      "role": "admin",
+      "http_status": 200,
+      "expected_status": 200,
+      "passed": true,
+      "schema_match": true,
+      "basis_filter_match": true,
+      "unsafe_field_count": 0,
+      "credential_match_count": 0,
+      "pii_free": true,
+      "page_view_count": 50,
+      "quote_submit_count": 1,
+      "session_count": 49,
+      "measured_view_count": 0,
+      "page_row_count": 2,
+      "geography_row_count": 1,
+      "journey_row_count": 1,
+      "truncated": false
+    },
+    {
+      "check": "admin_insights_page_filter",
+      "role": "admin",
+      "http_status": 200,
+      "expected_status": 200,
+      "passed": true,
+      "schema_match": true,
+      "basis_filter_match": true,
+      "unsafe_field_count": 0,
+      "credential_match_count": 0,
+      "pii_free": true,
+      "page_view_count": 0,
+      "quote_submit_count": 0,
+      "session_count": 0,
+      "measured_view_count": 0,
+      "page_row_count": 0,
+      "geography_row_count": 0,
+      "journey_row_count": 0,
+      "truncated": false
+    },
+    {
+      "check": "admin_insights_lead_filter",
+      "role": "admin",
+      "http_status": 200,
+      "expected_status": 200,
+      "passed": true,
+      "schema_match": true,
+      "basis_filter_match": true,
+      "unsafe_field_count": 0,
+      "credential_match_count": 0,
+      "pii_free": true,
+      "page_view_count": 0,
+      "quote_submit_count": 0,
+      "session_count": 0,
+      "measured_view_count": 0,
+      "page_row_count": 0,
+      "geography_row_count": 0,
+      "journey_row_count": 0,
+      "truncated": false
+    },
+    {
+      "check": "invalid_days",
+      "role": "admin",
+      "http_status": 400,
+      "expected_status": 400,
+      "passed": true
+    },
+    {
+      "check": "invalid_calendar",
+      "role": "admin",
+      "http_status": 400,
+      "expected_status": 400,
+      "passed": true
+    },
+    {
+      "check": "reversed_period",
+      "role": "admin",
+      "http_status": 400,
+      "expected_status": 400,
+      "passed": true
+    },
+    {
+      "check": "invalid_geographic_basis",
+      "role": "admin",
+      "http_status": 400,
+      "expected_status": 400,
+      "passed": true
+    },
+    {
+      "check": "invalid_state_filter",
+      "role": "admin",
+      "http_status": 400,
+      "expected_status": 400,
+      "passed": true
+    },
+    {
+      "check": "invalid_device_filter",
+      "role": "admin",
+      "http_status": 400,
+      "expected_status": 400,
+      "passed": true
+    }
+  ],
+  "cors_location_from_site": {
+    "allowed_origin": "https://grupomegabox.com",
+    "cache_control": "no-store, max-age=0, private",
+    "http_status": 200
+  },
+  "catalog_read_before_after": {
+    "scope": "Public catalog persisted fields only; not a complete database comparison.",
+    "unchanged": true,
+    "persisted_fields_sha256": "6886b5876e8e0f90115953da121bd5239a9467b91113f3d8faaa348861ab82d9",
+    "items": 9
+  }
+}

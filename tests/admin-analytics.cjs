@@ -16,6 +16,11 @@ const html = (payload,ui={}) => panel.render(payload,{mapData:map,dateTime:()=> 
 const markerTags = value => [...value.matchAll(/<a\b[^>]*class="analytics-map-marker"[^>]*>/g)].map(match=>match[0]);
 const attribute = (tag,name) => tag.match(new RegExp('(?:^|\\s)'+name+'="([^"]*)"'))?.[1] || '';
 const markers = value => markerTags(value).map(tag=>({state:attribute(tag,'data-state'),city:attribute(tag,'data-city'),label:attribute(tag,'aria-label')}));
+const mapPoints = value => [...value.matchAll(/(<a\b[^>]*class="analytics-map-marker"[^>]*>)([\s\S]*?)<\/a>/g)].map(([,tag,body])=>{
+  const circle=body.match(/<circle class="analytics-map-point"[^>]*>/)?.[0];
+  const leader=body.match(/<path d="M([-\d.]+),([-\d.]+)L([-\d.]+),([-\d.]+)" class="analytics-map-leader"/);
+  return {city:attribute(tag,'data-city'),state:attribute(tag,'data-state'),x:Number(attribute(circle||'','cx')),y:Number(attribute(circle||'','cy')),radius:Number(attribute(circle||'','r')),leader:leader?leader.slice(1).map(Number):null};
+});
 function csvRows(value) {
   const rows=[];let row=[],cell='',quoted=false;
   for(let i=value.charCodeAt(0)===0xfeff?1:0;i<value.length;i++){
@@ -96,6 +101,32 @@ test('map aggregates duplicate places only inside the chosen basis and transpare
   const many=Array.from({length:25},(_,index)=>place('visitor',{city:'Cidade '+String(index).padStart(2,'0'),pageViews:100-index}));
   const rendered=panel.brazil(data({geography:many}),map,{geoBasis:'visitor',mapGroup:'cities'});assert.equal(markers(rendered).length,20);
   assert.match(rendered,/Até 20 cidades/);assert.equal((rendered.match(/class="analytics-rank"/g)||[]).length,8);
+});
+test('nearby city circles separate deterministically and connect to their original coordinates without changing filters or records',()=>{
+  const records=[place('visitor',{state:'DF',city:'Brasília',lat:-15.8,lon:-47.9,pageViews:6}),place('visitor',{state:'GO',city:'Goiânia',lat:-16.7,lon:-49.3,pageViews:6})];
+  const payload=data({geography:records}),original=structuredClone(payload),ui={geoBasis:'visitor',mapGroup:'cities',mapMetric:'pageViews'};
+  const rendered=panel.brazil(payload,map,ui),points=mapPoints(rendered);assert.equal(points.length,2);
+  assert.ok(Math.hypot(points[0].x-points[1].x,points[0].y-points[1].y)>=points[0].radius+points[1].radius+12,'nearby circles have a readable gap');
+  assert.ok(points.some(point=>point.leader),'a moved point has a leader to its real position');
+  for(const point of points){
+    const record=records.find(item=>item.city===point.city);assert.equal(point.state,record.state);
+    if(point.leader){
+      const expected=[map.projection.offsetX+(record.lon-map.projection.minLon)*map.projection.scale,map.projection.offsetY+(map.projection.maxLat-record.lat)*map.projection.scale];
+      assert.ok(Math.abs(point.leader[0]-expected[0])<=.01&&Math.abs(point.leader[1]-expected[1])<=.01,'leader starts at actual geographical anchor');
+      assert.equal(point.leader[2],point.x);assert.equal(point.leader[3],point.y);
+    }
+  }
+  assert.equal(panel.brazil(data({geography:[...records].reverse()}),map,ui),rendered,'layout does not depend on input ordering');assert.deepEqual(payload,original);
+});
+test('a dense group of twenty city circles stays separated and inside the viewBox including its visible halos',()=>{
+  const records=Array.from({length:20},(_,index)=>place('visitor',{city:'Cidade '+String(index).padStart(2,'0'),lat:5.9-index*.001,lon:-74.4+index*.001,pageViews:20-index}));
+  const points=mapPoints(panel.brazil(data({geography:records}),map,{geoBasis:'visitor',mapGroup:'cities'}));assert.equal(points.length,20);
+  const [minX,minY,width,height]=map.viewBox.split(/\s+/).map(Number);
+  for(let index=0;index<points.length;index++){
+    const point=points[index],halo=point.radius+5;
+    assert.ok(point.x-halo>=minX&&point.x+halo<=minX+width&&point.y-halo>=minY&&point.y+halo<=minY+height,'visible point stays inside viewport');
+    for(let other=0;other<index;other++)assert.ok(Math.hypot(point.x-points[other].x,point.y-points[other].y)>=point.radius+points[other].radius+12,'dense city markers do not overlap');
+  }
 });
 test('page search, sorting, legacy views aliases and invalid entries preserve the source records',()=>{
   const records=[page('/paletes-em-goiania',{pageViews:3,quoteSubmits:7,avgActiveDurationMs:null}),page('/catalogo',{pageViews:20,quoteSubmits:2,avgActiveDurationMs:8000}),

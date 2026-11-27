@@ -18,7 +18,7 @@ O filtro de cidade possui três bases distintas:
 
 Pode-se combinar estado e cidade ou selecionar um ponto/linha do mapa para filtrar. A base municipal contém **5.571 municípios**, e o mapa possui as **27 UFs**. As sugestões de cidade ajudam a busca; a ausência de uma cidade nas sugestões não impede digitá-la no filtro.
 
-No agrupamento por cidades, são desenhados os **20 pontos com maior movimento** no recorte. O agrupamento por estados considera as 27 UFs. Nomes de regiões administrativas e bairros com UF válida podem contribuir para o estado, mas não recebem coordenadas de outro município. Registros sem UF ou coordenadas identificadas e acessos de fora do Brasil são apresentados na cobertura, sem pontos inventados.
+No agrupamento por cidades, são desenhados os **20 pontos com maior movimento** no recorte. O agrupamento por estados considera as 27 UFs. Nomes de regiões administrativas e bairros com UF válida podem contribuir para o estado, mas não recebem coordenadas de outro município. Registros sem UF ou coordenadas identificadas e acessos de fora do Brasil são apresentados na cobertura, sem pontos inventados. Pontos de cidades próximas são separados visualmente com uma linha até a posição de origem, preservando os números e os filtros.
 
 ## O que cada indicador mede
 
@@ -72,3 +72,5 @@ A ordem backend → site evita carregar um painel novo contra uma API antiga. Ap
 Nesta conferência passaram **83 verificações PHP de analytics**, **120 verificações DOM dos painéis** e **292 verificações HTTP locais**, incluindo as 251 rotas, pixels, sessão, perfis, CSRF, proxy e proteção de arquivos privados. O DOM foi conferido novamente após os últimos ajustes de apresentação de datas e acessibilidade do mapa.
 
 Os testes usam provedores e registros fictícios locais. Não enviam cotações ou e-mails reais nem gravam clientes, vendedores ou documentos no banco de produção. As métricas PHP e Node também foram comparadas em seis recortes, incluindo filtros geográficos e campanha com acentos, sem divergências nos valores e na cobertura.
+
+A publicação Railway desta revisão foi conferida em 22 verificações reais de leitura, sem eventos analytics de teste nem mutações de negócio. Consulte [VALIDACAO-ANALYTICS-PRODUCAO.json](VALIDACAO-ANALYTICS-PRODUCAO.json). O pacote público permanece pendente de envio à Hostinger.
