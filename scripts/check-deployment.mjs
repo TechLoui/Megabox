@@ -35,7 +35,8 @@ const report = {
 {
   // Signed URLs vary on each request. This snapshot is not a before/after
   // proof of all persisted business records or a database backup.
-  if (integration.status !== 503 || integration.json?.error !== 'integration_disabled') throw Error('A v2 não respondeu desativada conforme a implantação prevista.');
+  const expectDisabled = process.env.EXPECT_INTEGRATION_DISABLED === '1';
+  if (expectDisabled ? integration.status !== 503 || integration.json?.error !== 'integration_disabled' : integration.status !== 401 || integration.json?.error !== 'invalid_api_key') throw Error('A v2 não respondeu conforme o estado de ativação esperado.');
   const samples = items.flatMap(item => Array.isArray(item.imageUrls) ? item.imageUrls : []).slice(0, 3);
   report.signed_image_samples = [];
   for (const url of samples) {
@@ -46,6 +47,6 @@ const report = {
     if (response.status !== 206 || bytes.byteLength !== 16) throw Error('Amostra assinada de imagem não passou.');
     report.signed_image_samples.push({ status: response.status, bytes: bytes.byteLength });
   }
-  await fs.writeFile(path.join(runtime, 'public-after.json'), JSON.stringify(report, null, 2) + '\n', { flag: 'wx' });
+  await fs.writeFile(path.join(runtime, 'public-latest.json'), JSON.stringify(report, null, 2) + '\n');
 }
 console.log(JSON.stringify(report, null, 2));

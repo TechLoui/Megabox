@@ -3,14 +3,23 @@
 Data: 27/11/2026. Branch: `codex/plataforma-php-integracao`.
 
 - Site PHP: pacote validado sem proposta, com 251 rotas e mesmos dados externos. Publicação/homologação na Hostinger ainda pendente.
-- Backend/API v2: **publicado com sucesso** no serviço atual Railway, em 27/11/2026. Implantação `ca892402-65e9-4a68-b220-1f5338418551`, commit de código `791ce0c03f874d7c16abb57b24cd202873f174e6`, branch `codex/plataforma-php-integracao`, raiz `megabox-backend`. A branch `main` foi preservada.
-- Integração: desativada por padrão. Chaves de teste e produção geradas em arquivos privados fora do Git; nenhuma está habilitada para uso.
-- Homologação externa: Firebase/Auth/Storage de teste e portal de teste separados ainda precisam ser configurados. Os testes da v2 não usaram provedores reais.
+- Backend/API v2: **publicado e com produção ativada** no serviço atual Railway, em 27/11/2026. Implantação de ativação `aed1075c-7dee-4876-aeb7-b6216fd4f194`, commit `bd4eddc57928693bca263cd2d0eb8ee85f8c57d1`, branch `codex/plataforma-php-integracao`, raiz `megabox-backend`. A branch `main` foi preservada.
+- Chave de produção: autenticação e escrita habilitadas. As operações ficam limitadas às contas criadas pela mesma integração; clientes antigos não foram liberados automaticamente. Novos clientes entram sem vendedor atribuído (`seller_id=null`), para atribuição posterior pelo administrador.
+- Chave de teste: autentica a consulta de configuração, mas **as operações e a escrita continuam bloqueadas**. O usuário confirmou que não existe Firebase/Auth/Storage e portal de homologação separados. Ela não utiliza o banco de produção como alternativa.
+- Homologação externa: autenticação das duas chaves e leitura real dos três status do Firestore foram conferidas. Não foi executado o fluxo de escrita ponta a ponta da v2 no banco real; os 111 testes funcionais anteriores usam provedores simulados.
 - Dados/backup: esta reorganização não migra banco nem usuários e preserva os backups anteriores de código. Não representa backup novo do banco ou da hospedagem em operação.
 
-A publicação do código e a liberação das chaves são etapas distintas. Ainda não executar chamadas de inicialização com escrita no Bubble Live.
+A publicação do código e a liberação das chaves são etapas distintas. Produção foi ativada por solicitação expressa do usuário. Não usar a chave Live para executar exemplos ou inicializações de teste que criem dados reais.
 
-## Resultado observado depois da publicação
+## Resultado da ativação
+
+Conferência em 27/11/2026 às 08:41:02 de São Paulo: oito verificações passaram. Chave de produção em `/status` retornou 200 com `configured=true` e `write_enabled=true`; `/statuses` retornou 200 com três status reais, validando a conexão de leitura ao Firestore. Chave de teste em `/status` retornou 200 com `configured=false` e `write_enabled=false`; leitura de dados de teste retornou 503 e tentativa de escrita de teste retornou 423 antes de construir o provedor ou reservar operação. Sem chave/chave inválida retornou 401; uso com Origin de navegador retornou 403.
+
+Saúde e catálogo continuam com 200, nove itens no catálogo e três amostras de imagem assinada com 206. O hash dos campos persistidos do catálogo observado foi igual ao da conferência anterior de publicação; isso se restringe ao catálogo consultado, não ao banco inteiro. Nenhuma chamada de escrita de produção foi executada nessa conferência.
+
+As entradas das duas chaves e os hashes foram instalados pelo canal privado, junto à chave de cifragem das respostas; não foram versionados. Configuração ativa: `BUBBLE_INTEGRATION_ENABLED=1`, `BUBBLE_PRODUCTION_WRITE_ENABLED=1`, `BUBBLE_TEST_WRITE_ENABLED=0`, `BUBBLE_TRUST_PROXY=1`. As variáveis Firebase existentes foram preservadas. Consulte `docs/VALIDACAO-ATIVACAO-API.json`.
+
+## Histórico: publicação inicial, antes da ativação
 
 Conferência somente leitura em 27/11/2026 às 08:26:23 de São Paulo:
 
