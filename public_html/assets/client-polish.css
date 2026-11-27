@@ -169,3 +169,11 @@ html[data-megabox-panel="client"] .mesh-bg > main > section form[class~="rounded
  html[data-megabox-panel="client"] .mesh-bg h1{font-size:25px}
  html[data-megabox-panel="client"] .mesh-bg > main > section > [class~="grid"][class~="xl:grid-cols-4"] > [class~="border-2"]{padding:16px 14px}
 }
+
+/* Keep the operational branch/actions row; remove repeated page-introduction copy. */
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child{display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;min-height:0;padding:0;margin-top:0;border:0;border-radius:0;background:transparent;box-shadow:none}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child > div:first-child{min-width:0;flex:1 1 auto}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child > div:first-child > p:first-child{display:none}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child > div:first-child > h1{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;clip-path:inset(50%)!important;white-space:nowrap!important;border:0!important}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child > div:first-child > p:last-child{margin:0;font-size:12px;line-height:1.55;color:var(--cp-muted)}
+html[data-megabox-panel="client"] .mesh-bg > main > section > div:first-child > div:last-child{display:flex;flex-wrap:wrap;flex:0 1 auto;align-items:center;max-width:100%;gap:8px;margin:0}

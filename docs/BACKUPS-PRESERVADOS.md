@@ -18,6 +18,9 @@ Foram mantidos os arquivos anteriores, sem sobrescrever seus bytes. São backups
 | Pacote dos painéis antes da barra móvel | `../Megabox-Backups/20261127-mobile-dock/pacote-antes-dock.zip` | `b646f1dc294decfbf9563a6c62224a58d1fe5090e040912aba192fb8abb875b3` |
 | Fontes antes da análise completa do site | `../Megabox-Backups/20261127-analytics-completo/fontes-anteriores-analytics.zip` | `a03e9ac0e2cafda15f8636d86cf712b7d4091fcb3f88541a89be7f45542781ac` |
 | Pacote dos painéis antes da análise completa do site | `../Megabox-Backups/20261127-analytics-completo/pacote-anterior-analytics.zip` | `b5dd7ac77a842cf23d00653ee8bf01f7b0b6e065eabc2a3e237204e29994f720` |
+| Fontes do administrador/vendedor antes de retirar a abertura das abas | `../Megabox-Backups/20261127-limpeza-abas/fontes-anteriores.zip` | `92f184e6a184f4c5ef46a8e9f5a12e163d6dfd40708581449e92f04d954ff7b3` |
+| CSS do cliente antes de retirar a abertura das abas | `../Megabox-Backups/20261127-limpeza-abas/fontes-cliente-anteriores.zip` | `82adcdc25399bc78d3da0f4828e7776e699a1fcde8b938afb4f17d83a1384c6d` |
+| Pacote anterior à limpeza de textos das abas | `../Megabox-Backups/20261127-limpeza-abas/pacote-anterior.zip` | `9bba159b8cd0f6f337591aeae5bbbda5e1aa669b40d8f6dd002534592aef4cee` |
 
 O ZIP publicado recebido do usuário e a pasta `Megabox/original` permanecem como referência. A pasta `Megabox` e a proposta `Megabox-Proposta-Diretor` não foram movidas para esta entrega. O frontend antigo do GitHub está preservado em `legado/github-antigo`, além do histórico Git da branch `main`.
 

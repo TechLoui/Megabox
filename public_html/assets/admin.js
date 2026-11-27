@@ -358,8 +358,8 @@ if (typeof window !== 'undefined') (() => {
     }
   }
   function render() {
-    const [title,description] = labels[state.tab];
-    $('#page-title').textContent = title;$('#page-description').textContent = description;$('#breadcrumb-current').textContent = title;$('#heading-actions').innerHTML = headingActions();
+    const [title] = labels[state.tab],actions = headingActions();
+    $('#page-title').textContent = title;$('#breadcrumb-current').textContent = title;$('#heading-actions').innerHTML = actions;$('#page-heading').hidden = !actions;
     document.body.dataset.activeTab = state.tab;
     renderPageBanner();
     document.querySelectorAll('[data-tab]').forEach(item => {item.classList.toggle('is-active',item.dataset.tab === state.tab);item.setAttribute('aria-current',item.dataset.tab === state.tab ? 'page' : 'false');});

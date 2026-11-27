@@ -598,3 +598,8 @@ html[data-theme=dark] .page-banner{background:linear-gradient(110deg,#302239,#28
 @media(min-width:901px){html[data-theme=dark] .sidebar,html[data-theme=dark] .topbar{border-color:#34263d}html[data-theme=dark] .nav-item.is-active{background:#392441}}
 @media(prefers-reduced-motion:reduce){.sidebar,.main-shell,.topbar-profile,.overview-kpi,.dashboard-panel{transition:none!important}}
 @media print{.topbar-profile,.overview-summary{display:none!important}.workspace{background:#fff;border:0;box-shadow:none}.main-shell{margin:0}.app-shell{padding:0}}
+
+/* Page identity stays in the topbar; only useful actions occupy this row. */
+.page-heading.page-heading-compact{justify-content:flex-end;gap:0;margin-bottom:20px}
+.page-heading.page-heading-compact[hidden]{display:none}
+@media(max-width:600px){.page-heading.page-heading-compact{align-items:stretch;margin-bottom:16px}}

@@ -1,0 +1,28 @@
+{
+  "checked_at_utc": "2026-11-27T15:18:29.7326411Z",
+  "change": "Removed repeated opening text from administrator, seller and client tabs",
+  "admin_dom_checks": 120,
+  "client_portal_checks": 43,
+  "client_delivery_checks": 96,
+  "client_mobile_navigation_checks": 12,
+  "php_syntax": "passed",
+  "javascript_syntax": "passed",
+  "browser": {
+    "screenshots_use_fixtures": true,
+    "seller_mobile": "opening text absent, no horizontal overflow",
+    "administrator_desktop": "opening text absent, action buttons preserved",
+    "analytics_tab": "empty heading row has zero height"
+  },
+  "preserved": [
+    "menu and topbar page labels",
+    "accessible page heading and focus navigation",
+    "client active branch",
+    "action buttons",
+    "mobile logo",
+    "business data and API"
+  ],
+  "backend_changed": false,
+  "production_business_writes": 0,
+  "hosting_upload_pending": true,
+  "package_manifest": "docs/PACOTE.json"
+}

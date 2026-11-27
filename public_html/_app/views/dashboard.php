@@ -88,7 +88,8 @@ $analyticsPageOptions = array_map(static fn(array $page): array => ['value'=>$pa
         </header>
         <main id="workspace" class="workspace" tabindex="-1">
             <?php if ($config['read_only'] ?? false): ?><div class="notice notice-info" role="status">Consulta dos dados atuais. Cadastros, alterações, exclusões e envio de e-mails estão desativados nesta prévia.</div><?php endif; ?>
-            <div class="page-heading"><div><p class="eyebrow">OPERAÇÃO MEGABOX</p><h1 id="page-title" tabindex="-1">Visão geral</h1><p id="page-description">Os principais movimentos da sua operação, em um só lugar.</p></div><div class="heading-actions" id="heading-actions"></div></div>
+            <h1 id="page-title" class="sr-only" tabindex="-1">Visão geral</h1>
+            <div class="page-heading page-heading-compact" id="page-heading" hidden><div class="heading-actions" id="heading-actions"></div></div>
             <div id="page-banner" hidden></div>
             <div id="notifications" aria-live="polite" aria-atomic="false"></div>
             <div id="content" aria-busy="true"><div class="loading-state"><span class="spinner"></span><p>Carregando seus dados...</p></div></div>
