@@ -10,6 +10,10 @@ megabox-backend/dist/
 
 # Env
 .env
+.env.*
+!.env.example
+.runtime/
+*.private.json
 
 # Media
 0130.mp4

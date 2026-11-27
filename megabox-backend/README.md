@@ -3,7 +3,7 @@
 Backend inicial para Railway + Firebase Auth/Storage/Firestore.
 
 ## Requisitos
-- Node 18+
+- Node 20 a 24 (validação local com Node 24)
 - Conta Firebase com service account
 
 ## Variaveis de ambiente
@@ -13,6 +13,13 @@ Copie `.env.example` e preencha os valores.
 - `npm run dev`
 - `npm run build`
 - `npm run start`
+- `npm run test:bubble`
+
+## Integração Bubble v2
+
+A extensão foi preparada para o **mesmo serviço Railway**, preservando as rotas atuais. Seu prefixo é `/api/integrations/bubble/v2`; fica desativada até configuração/publicação autorizadas. Não reutiliza o token de login do portal ou a API key pública Firebase como chave B2B.
+
+Documentação, OpenAPI, coleção e exemplos: [INTEGRACAO-BUBBLE-V2.md](docs/INTEGRACAO-BUBBLE-V2.md). O [roteiro de publicação](docs/PUBLICACAO-BUBBLE-V2.md) separa implantação, ativação e homologação. A versão local não é evidência de disponibilidade dessa URL na produção.
 
 ## Rotas principais
 - `GET /api/health`

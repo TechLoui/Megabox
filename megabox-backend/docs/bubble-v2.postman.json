@@ -1,0 +1,606 @@
+{
+  "info": {
+    "name": "Megabox Bubble v2 — NÃO PUBLICADA / fixtures",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Importar não configura o servidor/Bubble nem ativa chaves. A base padrão é fictícia. O pré-script exige allow_test_requests=true, chave TEST fornecida por canal privado e URL conferida; ignora requisições bloqueadas com pm.execution.skipRequest. Não armazena senha/link de respostas. Escolher somente um transporte de PDF."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{bubble_api_key}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "https://megabox.example.test/api/integrations/bubble/v2",
+      "type": "string"
+    },
+    {
+      "key": "planned_base_url",
+      "value": "https://megabox-production.up.railway.app/api/integrations/bubble/v2",
+      "type": "string"
+    },
+    {
+      "key": "bubble_api_key",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "allow_test_requests",
+      "value": "false",
+      "type": "string"
+    },
+    {
+      "key": "account_id",
+      "value": "mbx_client_0000000000000000000000000000000000000000",
+      "type": "string"
+    },
+    {
+      "key": "branch_id",
+      "value": "mbx_branch_1111111111111111111111111111111111111111",
+      "type": "string"
+    },
+    {
+      "key": "shipment_id",
+      "value": "mbx_shipment_2222222222222222222222222222222222222222",
+      "type": "string"
+    },
+    {
+      "key": "operation_id",
+      "value": "4444444444444444444444444444444444444444444444444444444444444444",
+      "type": "string"
+    },
+    {
+      "key": "expected_revision",
+      "value": "5555555555555555555555555555555555555555555555555555555555555555",
+      "type": "string"
+    },
+    {
+      "key": "idempotency_client",
+      "value": "demo-create-client-001",
+      "type": "string"
+    },
+    {
+      "key": "idempotency_branch",
+      "value": "demo-create-branch-001",
+      "type": "string"
+    },
+    {
+      "key": "idempotency_user",
+      "value": "demo-create-user-001",
+      "type": "string"
+    },
+    {
+      "key": "idempotency_shipment",
+      "value": "demo-create-shipment-001",
+      "type": "string"
+    },
+    {
+      "key": "idempotency_patch",
+      "value": "demo-update-shipment-001",
+      "type": "string"
+    },
+    {
+      "key": "idempotency_pdf",
+      "value": "demo-upload-pdf-001",
+      "type": "string"
+    }
+  ],
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "const key = pm.variables.get('bubble_api_key') || '';",
+          "const target = pm.variables.get('base_url') || '';",
+          "const permitted = pm.variables.get('allow_test_requests') === 'true' && /^mbx_bubble_test_[A-Za-z0-9_-]{43}$/.test(key) && target.startsWith('https://') && !target.includes('example.test');",
+          "if (!permitted) { console.warn('Requisição de exemplo não enviada: revise publicação, ambiente TEST e habilitação explícita.'); pm.execution.skipRequest(); }"
+        ]
+      }
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Status — não comprova conexão",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/status",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "status"
+          ]
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "02 Criar cadastro de cliente (não cria login)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_client}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/clients",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "clients"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"external_id\": \"bubble-demo-cliente-001\",\n  \"cnpj\": \"12.ABC.345/01DE-35\",\n  \"legal_name\": \"Empresa Fictícia de Homologação\",\n  \"contact_name\": \"Contato Fictício\",\n  \"email\": \"cliente.ficticio@example.test\",\n  \"phone\": \"00000000000\",\n  \"address\": \"Endereço fictício para teste\",\n  \"city\": \"Cidade Fictícia\",\n  \"state\": \"GO\",\n  \"branch_name\": \"Matriz\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "03 Criar filial",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_branch}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/clients/{{account_id}}/branches",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "clients",
+            "{{account_id}}",
+            "branches"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"external_id\": \"bubble-demo-filial-002\",\n  \"cnpj\": \"12.345.678/0001-95\",\n  \"branch_name\": \"Filial Fictícia\",\n  \"address\": \"Outro endereço fictício\",\n  \"city\": \"Cidade Fictícia\",\n  \"state\": \"GO\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "04 Criar NOVO usuário — resposta sensível",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_user}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/clients/{{account_id}}/users",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "clients",
+            "{{account_id}}",
+            "users"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"cliente.ficticio@example.test\",\n  \"display_name\": \"Contato Fictício\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "05 Localizar CNPJ autorizado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/clients/lookup?cnpj=12ABC34501DE35",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "clients",
+            "lookup"
+          ],
+          "query": [
+            {
+              "key": "cnpj",
+              "value": "12ABC34501DE35"
+            }
+          ]
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "06 Listar status",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/statuses",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "statuses"
+          ]
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "07 Criar envio",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_shipment}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/shipments",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "shipments"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"external_id\": \"bubble-demo-envio-001\",\n  \"account_id\": \"{{account_id}}\",\n  \"branch_id\": \"{{branch_id}}\",\n  \"code\": \"ENV-EXEMPLO-001\",\n  \"order_number\": \"PED-EXEMPLO-001\",\n  \"invoice_number\": \"NF-EXEMPLO-001\",\n  \"invoice_date\": \"2026-11-27\",\n  \"eta\": \"2026-12-02\",\n  \"status\": \"Em transito\",\n  \"description\": \"Envio fictício, sem validade fiscal.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "08 Consultar envio/version/revision",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/shipments/{{shipment_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "shipments",
+            "{{shipment_id}}"
+          ]
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "09 Atualizar envio",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_patch}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/shipments/{{shipment_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "shipments",
+            "{{shipment_id}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expected_version\": 1,\n  \"expected_revision\": \"{{expected_revision}}\",\n  \"eta\": \"2026-12-03\",\n  \"status\": \"Em transito\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "10a PDF em JSON Base64 fictício",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_pdf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/shipments/{{shipment_id}}/documents",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "shipments",
+            "{{shipment_id}}",
+            "documents"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"external_id\": \"bubble-demo-pdf-001\",\n  \"name\": \"nf-exemplo.pdf\",\n  \"kind\": \"nf\",\n  \"pdf_base64\": \"JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyA+PgplbmRvYmoKJSVFT0YK\",\n  \"sha256\": \"eadef7418e14af08d4dab416d408d94121199f49e60eed1caa7a6bec3b16ebe0\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "11 Consultar operação sem senha/link",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/operations/{{operation_id}}",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "operations",
+            "{{operation_id}}"
+          ]
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas."
+      },
+      "response": []
+    },
+    {
+      "name": "10b Alternativa PDF multipart — escolher arquivo fictício",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_pdf}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/shipments/{{shipment_id}}/documents",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "shipments",
+            "{{shipment_id}}",
+            "documents"
+          ]
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "external_id",
+              "value": "bubble-demo-pdf-001",
+              "type": "text"
+            },
+            {
+              "key": "name",
+              "value": "nf-exemplo.pdf",
+              "type": "text"
+            },
+            {
+              "key": "kind",
+              "value": "nf",
+              "type": "text"
+            },
+            {
+              "key": "file",
+              "type": "file",
+              "src": ""
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "10c Alternativa PDF binário — escolher arquivo fictício",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/pdf"
+          },
+          {
+            "key": "Idempotency-Key",
+            "value": "{{idempotency_pdf}}"
+          },
+          {
+            "key": "X-File-Name",
+            "value": "nf-exemplo.pdf"
+          },
+          {
+            "key": "X-External-Id",
+            "value": "bubble-demo-pdf-001"
+          },
+          {
+            "key": "X-Document-Kind",
+            "value": "nf"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/shipments/{{shipment_id}}/documents",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "shipments",
+            "{{shipment_id}}",
+            "documents"
+          ]
+        },
+        "description": "Contrato local ainda não publicado. Dados fictícios. Não executar com chave Live durante homologação; preservar chave/corpo nas retentativas.",
+        "body": {
+          "mode": "file",
+          "file": {
+            "src": ""
+          }
+        }
+      },
+      "response": []
+    }
+  ]
+}

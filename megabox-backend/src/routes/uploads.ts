@@ -1,8 +1,14 @@
 ﻿import { Router } from "express";
-import { storage } from "../config/firebase";
+import { storage, firestore } from "../config/firebase";
 import { requireAuth, requireRole } from "../middleware/auth";
+import { assertLegacyBubbleFileAccess } from "../integrations/bubble/legacy-files";
+import { BubbleError } from "../integrations/bubble/contracts";
 
 const router = Router();
+const allowedFile = async (req: any, res: any, objectPath: unknown, action: "read" | "write") => {
+  try { await assertLegacyBubbleFileAccess({ db: firestore }, req.user, objectPath, action); return true; }
+  catch (error) { if (!(error instanceof BubbleError)) throw error; res.status(error.status).json({ error: error.code, message: error.message }); return false; }
+};
 router.post(
   "/uploads/direct",
   requireAuth,
@@ -16,6 +22,7 @@ router.post(
     const safeName = String(filename);
     const basePath =
       path ?? `${req.user?.role}/${req.user?.uid}/${Date.now()}-${safeName}`;
+    if (!(await allowedFile(req, res, basePath, "write"))) return;
     const base64 = String(data).replace(/^data:[^;]+;base64,/, "");
     const buffer = Buffer.from(base64, "base64");
 
@@ -49,6 +56,8 @@ router.post(
     if (safeAction === "read" && !path) {
       return res.status(400).json({ message: "path is required for read" });
     }
+
+    if (!(await allowedFile(req, res, basePath, safeAction))) return;
 
     const file = storage.file(basePath);
 

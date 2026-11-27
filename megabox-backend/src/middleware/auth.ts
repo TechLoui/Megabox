@@ -8,6 +8,7 @@ declare global {
         uid: string;
         email: string | null;
         role: "admin" | "seller" | "client" | "unknown";
+        bubbleManaged?: boolean;
       };
     }
   }
@@ -41,6 +42,7 @@ export const requireAuth = async (
       uid: decoded.uid,
       email: decoded.email ?? null,
       role,
+      ...(decoded.bubbleManaged === true ? { bubbleManaged: true } : {}),
     };
 
     return next();

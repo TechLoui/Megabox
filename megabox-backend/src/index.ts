@@ -18,6 +18,7 @@ import authRoutes from "./routes/auth";
 import uploadCompleteRoutes from "./routes/uploads-complete";
 import analyticsRoutes from "./routes/analytics";
 import { startInviteCleanupJob } from "./jobs/invite-cleanup";
+import { createBubbleRouter } from "./integrations/bubble/router";
 
 const app = express();
 
@@ -83,6 +84,9 @@ const corsOptions: CorsOptions = {
 
 app.use(cors(corsOptions));
 app.options("*", cors(corsOptions));
+// Isolated integration middleware owns its authentication and body limits.
+// Existing portal routes and Firebase authentication remain mounted below.
+app.use("/api/integrations/bubble/v2", createBubbleRouter());
 app.use(express.json({ limit: "10mb" }));
 
 app.use("/api", healthRoutes);

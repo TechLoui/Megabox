@@ -2,10 +2,13 @@
   "name": "megabox-backend",
   "version": "0.1.0",
   "private": true,
+  "engines": { "node": ">=20 <25" },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc",
-    "start": "node dist/index.js"
+    "start": "node dist/index.js",
+    "test:bubble": "tsx --test tests/bubble-validation.test.ts tests/bubble-clients.test.ts tests/bubble-shipments.test.ts tests/bubble-legacy-files.test.ts tests/bubble-security.test.ts tests/bubble-operations.test.ts tests/bubble-router.test.ts tests/bubble-legacy-router.test.ts",
+    "bubble:credentials": "tsx scripts/prepare-bubble-credentials.ts"
   },
   "dependencies": {
     "cors": "^2.8.5",

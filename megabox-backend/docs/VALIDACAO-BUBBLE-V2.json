@@ -1,0 +1,52 @@
+{
+  "version": "bubble-v2",
+  "checked_date": "2026-11-27",
+  "status": "passed_local_isolated",
+  "build": "pnpm run build: PASS",
+  "test_command": "pnpm run test:bubble",
+  "tests": 111,
+  "failed": 0,
+  "skipped": 0,
+  "suites": [
+    { "file": "tests/bubble-validation.test.ts", "tests": 10 },
+    { "file": "tests/bubble-clients.test.ts", "tests": 26 },
+    { "file": "tests/bubble-shipments.test.ts", "tests": 18 },
+    { "file": "tests/bubble-legacy-files.test.ts", "tests": 14 },
+    { "file": "tests/bubble-security.test.ts", "tests": 25 },
+    { "file": "tests/bubble-operations.test.ts", "tests": 8 },
+    { "file": "tests/bubble-router.test.ts", "tests": 9 },
+    { "file": "tests/bubble-legacy-router.test.ts", "tests": 1 }
+  ],
+  "http_scope": "Actual Express router, Node HTTP in loopback, injected MemoryFirestore/MemoryAuth/MemoryBucket. Legacy uploads router source was also transpiled and exercised with fake SDK and auth middleware.",
+  "coverage": [
+    "CNPJ numeric/alphanumeric and exact client/main/branch relationships",
+    "new Auth identity only, managed client claims, no resets or role elevation of existing users",
+    "opaque key, revocation, expiry, capabilities, independent test/production provider bindings",
+    "durable operation idempotency, concurrent requests, uncertain provider quarantine",
+    "AES-GCM secret result at rest, 15-minute protected replay and revocation of cached account grants",
+    "native shipment fields plus separate order/NF dates and optimistic version/full revision",
+    "PDF raw/multipart/JSON Base64 exact 5 MiB boundary and rejection above limit",
+    "immutable object preconditions, exact hashes, atomic attachment append and pending quotas",
+    "legacy signed URL/upload guard, current ownership and preservation of managed customer issue photos",
+    "read-only/enable flags, trusted private proxy, no browser-side key access, JSON errors and rate limits",
+    "existing health route availability with disabled integration in an isolated HTTP fixture"
+  ],
+  "production_base_commit_verified_in_railway_metadata": "49da3f45338eb60120d647e2652307326e7d7df3",
+  "production_deployment_observed": "5aa8789c-64c1-4630-a8b0-073da9dbc592",
+  "production_source_backup_sha256": "cb71bef5804328f1b2d73e419cf215455b4f6163774b56a422e2898394776d78",
+  "actual_provider_calls": 0,
+  "real_credentials_used_in_tests": false,
+  "production_records_changed": false,
+  "cloud_resources_changed": false,
+  "deployed": false,
+  "keys_activated": false,
+  "limits": [
+    "No real Firestore/Auth/Storage or public Bubble workflow was exercised.",
+    "Deployment, proxy/domain validation and actual test project/bucket/portal setup are pending.",
+    "Test never falls back to production; a test user cannot log in to the production portal.",
+    "Legacy client/partner scans are bounded at 1000 documents per collection and fail closed above that limit.",
+    "The source extension does not migrate Bubble, emit fiscal documents, create bank slips or alter payment records.",
+    "Credential replay TTL is not a Firebase password expiration. Existing user passwords are never retrieved or reset.",
+    "This validation is not evidence of a backup of the live databases or of complete legacy application coverage."
+  ]
+}
