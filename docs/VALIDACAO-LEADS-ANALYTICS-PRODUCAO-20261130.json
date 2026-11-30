@@ -1,0 +1,112 @@
+{
+  "checked_at_utc": "2026-11-30T13:09:53.477Z",
+  "scope": "Current production website without Bubble proposal",
+  "status": "passed_read_only",
+  "original_leads_preserved": 201,
+  "current_lead_records": 201,
+  "new_records_since_baseline": 0,
+  "all_history_quote_submits": 201,
+  "map_quote_sum": 201,
+  "city_state_groups": 108,
+  "without_location": 0,
+  "without_date": 0,
+  "monthly_series": true,
+  "recent_90_days_quotes": 88,
+  "contacts_in_statistics": false,
+  "application_mutations_sent": 0,
+  "analytics_test_events_sent": 0,
+  "original_records_changed": 0,
+  "checks": [
+    {
+      "endpoint": "/api/analytics/leads",
+      "role": "admin",
+      "status": 200
+    },
+    {
+      "endpoint": "/api/analytics/insights",
+      "role": "admin",
+      "status": 200
+    },
+    {
+      "endpoint": "/api/analytics/lead-records/:id",
+      "role": "admin",
+      "status": 200
+    },
+    {
+      "endpoint": "/api/analytics/lead-records/:id",
+      "role": "seller",
+      "status": 403
+    },
+    {
+      "endpoint": "/api/analytics/insights",
+      "role": "seller",
+      "status": 403
+    },
+    {
+      "endpoint": "/api/analytics/lead-records/:id",
+      "role": "client",
+      "status": 403
+    },
+    {
+      "endpoint": "/api/analytics/insights",
+      "role": "client",
+      "status": 403
+    },
+    {
+      "endpoint": "/api/analytics/lead-records/:id",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "endpoint": "/api/analytics/insights",
+      "role": "anonymous",
+      "status": 401
+    },
+    {
+      "endpoint": "/api/analytics/insights",
+      "role": "admin",
+      "status": 200
+    },
+    {
+      "endpoint": "/api/health",
+      "role": "anonymous",
+      "status": 200
+    },
+    {
+      "endpoint": "/api/catalog",
+      "role": "anonymous",
+      "status": 200
+    },
+    {
+      "endpoint": "/api/analytics/revision",
+      "role": "admin",
+      "status": 200
+    }
+  ],
+  "railway_deployment_id": "a9851098-7a9c-430a-8489-abbd8341bae8",
+  "source_commit": "ff3f3afda69fe164f50e5f9979b747afaebdc0f4",
+  "checks_passed": 13,
+  "frontend_hostinger_upload": "pending",
+  "public_asset_checks": [
+    {
+      "asset": "site-analytics.js",
+      "http_status": 200,
+      "matches_release": false
+    },
+    {
+      "asset": "admin-analytics.js",
+      "http_status": 200,
+      "matches_release": false
+    },
+    {
+      "asset": "php-compat.js",
+      "http_status": 200,
+      "matches_release": false
+    },
+    {
+      "asset": "admin.js",
+      "http_status": 200,
+      "matches_release": false
+    }
+  ]
+}

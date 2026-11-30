@@ -1,5 +1,15 @@
 # Estado da entrega
 
+Atualização de **30/11/2026 — leads no mapa do site sem a proposta Bubble**:
+
+- Backend publicado na Railway, implantação `a9851098-7a9c-430a-8489-abbd8341bae8`, commit `ff3f3afda69fe164f50e5f9979b747afaebdc0f4`, na branch `codex/plataforma-php-integracao`. Serviço online; variáveis e integrações preservadas.
+- Conferência real: **201 cotações**, **108 grupos de cidade/UF**, acesso administrativo e bloqueios dos outros perfis aprovados em 13 consultas. Os hashes dos 201 registros originais permaneceram iguais. Nenhuma escrita de teste em produção.
+- Histórico e coleta revistos, com lista pesquisável e contato individual, reconciliação sem duplicar evento/lead, captura confirmada e modo de solicitação sem rastreamento. QA desktop/mobile, 42 testes Node de analytics, 131 verificações PHP e demais regressões aprovados.
+- Pacote atual para a Hostinger: **`dist/megabox-php-public_html-leads-20261130.zip`**, com 1.424 arquivos conferidos por hash. **Upload e conferência desta revisão na Hostinger pendentes.** Preservado o ZIP anterior `megabox-php-public_html-paineis.zip`. Todas as 251 rotas, sitemap e pixels continuam no pacote.
+- Evidências: `docs/VALIDACAO-LEADS-ANALYTICS-20261130.md`, `docs/VALIDACAO-LEADS-ANALYTICS-PRODUCAO-20261130.json` e `docs/PACOTE.json`.
+
+## Registro anterior — 27/11/2026
+
 Data: 27/11/2026. Branch: `codex/plataforma-php-integracao`.
 Atualização de analytics: backend publicado na Railway pela implantação `14ae1456-226c-448f-abd1-024324f13f8f`, commit `fa1bd586e176fdb1cf6f9f2a2e6fb1eda7416937`, com build e saúde aprovados. A nova análise administrativa traz páginas, tempo ativo, rolagem, origens, jornadas e mapa do Brasil por cidade/UF. O site na Hostinger recebe a coleta e a tela novas após subir o ZIP atualizado. As novas cotações são verificadas a cada 30 segundos e os acessos, em ciclos de 5 minutos. Localização do visitante é aproximada; medições históricas ausentes permanecem desconhecidas. As 22 verificações reais de leitura passaram: administrador consulta a análise, vendedor/cliente são recusados e o histórico é retornado sem dados de contato. Não houve mutação de negócio nem envio de evento analytics na conferência. Veja `docs/ANALYTICS-DO-SITE.md`, `docs/VALIDACAO-ANALYTICS.json` e `docs/VALIDACAO-ANALYTICS-PRODUCAO.json`.
 

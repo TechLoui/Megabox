@@ -1,6 +1,6 @@
 # Publicar o site sem a proposta
 
-Enviar **somente o conteúdo de `public_html/`**, incluindo `.htaccess`, para a raiz pública do domínio. Alternativa equivalente: extrair `dist/megabox-php-public_html-paineis.zip` diretamente nessa raiz. Esse é o pacote atualizado com o login único e os painéis revisados. O ZIP anterior foi preservado para retorno. Não enviar `megabox-backend`, `docs`, `tests`, `scripts`, `tools`, `legado`, `.runtime`, `.git` nem o projeto inteiro.
+Enviar **somente o conteúdo de `public_html/`**, incluindo `.htaccess`, para a raiz pública do domínio. Alternativa equivalente: extrair `dist/megabox-php-public_html-leads-20261130.zip` diretamente nessa raiz. Esse é o pacote atualizado com o login único, os painéis revisados e a leitura/coleta de leads no mapa. O ZIP anterior `megabox-php-public_html-paineis.zip` foi preservado para retorno. Não enviar `megabox-backend`, `docs`, `tests`, `scripts`, `tools`, `legado`, `.runtime`, `.git` nem o projeto inteiro.
 
 O pacote usa a API Railway existente em `https://megabox-production.up.railway.app`; preserve `api_mode=proxy` nesta primeira publicação. Não exige importar banco nem configurar conta de serviço Firebase na Hostinger nesse modo. Não desligue a Railway.
 

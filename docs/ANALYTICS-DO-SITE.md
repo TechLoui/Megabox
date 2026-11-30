@@ -101,10 +101,10 @@ Esta revisão não migra ou reescreve clientes, vendedores, filiais, usuários, 
 
 ## Publicação e verificação
 
-**A publicação desta revisão ainda deve ser confirmada no registro de entrega.** Primeiro, atualizar o backend do serviço atual da Railway, com raiz em `megabox-backend`, preservando Firebase e integrações existentes. O build prepara a base DB-IP local e confere sua integridade; fontes e licenças estão em [GEO-DATA-LICENSES.md](GEO-DATA-LICENSES.md).
+**Backend publicado e conferido na Railway em 30/11/2026; upload público desta revisão na Hostinger pendente.** O serviço atual, com raiz em `megabox-backend`, mantém Firebase, variáveis e integrações existentes. O build prepara a base DB-IP local e confere sua integridade; fontes e licenças estão em [GEO-DATA-LICENSES.md](GEO-DATA-LICENSES.md).
 
 Depois, publicar na Hostinger somente o conteúdo atualizado de `public_html`, incluindo `.htaccess` e os assets. Preservar `api_mode=proxy` para a API Railway atual. A hospedagem PHP não precisa instalar Node, MMDB ou chaves da integração Bubble para consultar a análise nesse modo. Sequência geral: [SUBIR-NA-HOSTINGER.md](SUBIR-NA-HOSTINGER.md).
 
-O pacote público planejado para esta revisão é `dist/megabox-php-public_html-leads-20261130.zip`. Conferir sua geração e o resultado da publicação no registro final antes de utilizá-lo como artefato de entrega.
+O pacote público desta revisão é `dist/megabox-php-public_html-leads-20261130.zip`: gerado e com seus 1.424 arquivos conferidos por hash. O ZIP anterior permanece preservado. A conferência real retornou 201 cotações em 108 grupos de cidade/UF, sem alteração dos documentos originais; consulte o registro de validação.
 
 A ordem backend → site evita um painel novo contra uma API antiga. Na conferência de destino, validar acesso administrativo, negação dos outros perfis, histórico completo, mapa por cidade declarada, consulta individual, CSV, troca de bases, atualização automática e carregamento dos scripts. Testes locais e inspeção de dados reais em leitura não substituem essa verificação após a publicação.

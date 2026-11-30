@@ -1,6 +1,6 @@
 # Validação de leads no mapa e nos relatórios
 
-Data: **30/11/2026**. Escopo: site e painéis de produção **sem a proposta Bubble**, com Firebase mantido como banco. Estado deste registro: **implementação e QA locais, com diagnóstico real de leitura; publicação desta revisão ainda não comprovada**. A consolidação de analytics Node/PHP e o registro da publicação devem ser anexados no fechamento.
+Data: **30/11/2026**. Escopo: site e painéis de produção **sem a proposta Bubble**, com Firebase mantido como banco. Estado deste registro: **backend publicado e conferido em produção; pacote público gerado e verificado; upload desta revisão na Hostinger pendente**.
 
 ## Evidência de origem
 
@@ -57,15 +57,18 @@ Há limite de **20 mil registros por coleção**. O arquivo de leads usa ordem e
 
 `leadSummary` e `leads` separam evento medido, registro preservado, ausência de dados e correspondência. `seriesGranularity` informa se o gráfico é diário ou mensal. A chave mensal `YYYY-MM-01` não é a data real do envio. O detalhamento funcional está em [ANALYTICS-DO-SITE.md](ANALYTICS-DO-SITE.md).
 
-## Fechamento antes de considerar entregue
+## Publicação e conferência real
 
-1. Registrar as suítes consolidadas de analytics Node/PHP, paridade e regressões após as últimas correções.
-2. Anexar a evidência final do QA visual desktop/mobile e conferir novamente qualquer parte alterada depois dessa inspeção.
-3. Atualizar o backend do serviço Railway atual, preservando suas variáveis e integrações; registrar a implantação efetivamente conferida.
-4. Conferir em leitura, no destino, acesso administrativo, bloqueio de cliente/vendedor/anônimo, total do histórico, grupos geográficos e contato individual.
-5. Publicar o pacote atualizado de `public_html` na Hostinger, com `api_mode=proxy`, e conferir versões dos assets e funcionamento do painel.
-6. Observar a coleta após solicitações comerciais normais da operação. Qualquer teste que produza uma cotação deve usar ambiente/provedor local ou autorização específica, sem poluir os indicadores de produção.
+Backend publicado no serviço Railway existente em **30/11/2026, às 10:09 de São Paulo**. Implantação `a9851098-7a9c-430a-8489-abbd8341bae8`, commit `ff3f3afda69fe164f50e5f9979b747afaebdc0f4`, branch `codex/plataforma-php-integracao`. Build aprovado; serviço online, sem falhas recentes ou operações pendentes. Não foram alteradas variáveis, integrações ou credenciais do serviço.
 
-Até esse fechamento, este registro não afirma que o backend novo esteja publicado, que o upload público tenha ocorrido ou que o fluxo completo tenha sido homologado na hospedagem de destino. A revisão de 27/11 documentada em [VALIDACAO-ANALYTICS-PRODUCAO.json](VALIDACAO-ANALYTICS-PRODUCAO.json) pertence à entrega anterior.
+As **13 consultas reais de leitura** passaram com os acessos existentes: administrador consulta histórico e contato individual; cliente e vendedor recebem 403; anônimo recebe 401. Saúde, catálogo e revisão também responderam normalmente. Resultado: **201 cotações no histórico, 201 no mapa, 108 grupos de cidade/UF, 88 cotações nos últimos 90 dias e nenhuma sem cidade/UF ou data**. Contatos pessoais não aparecem na resposta estatística.
 
-Pacote público planejado para esta revisão: `dist/megabox-php-public_html-leads-20261130.zip`. O nome planejado não comprova geração, conferência ou envio do arquivo. O backend permanece no serviço Railway atual; o registro final deve confirmar o resultado do deploy após o envio do código.
+Os 201 documentos originais foram conferidos individualmente por SHA256 antes/depois: **nenhum alterado ou removido**. Não foram enviados eventos ou leads de teste ao banco real. Evidência sanitizada: [VALIDACAO-LEADS-ANALYTICS-PRODUCAO-20261130.json](VALIDACAO-LEADS-ANALYTICS-PRODUCAO-20261130.json).
+
+Pacote gerado: `dist/megabox-php-public_html-leads-20261130.zip`, com **1.424 arquivos**, todos conferidos por hash contra `public_html`. SHA256: `bfb618a60d7a1aec35916153a50c6e4277f555ff535f1c42b218171a8105ab04`. O ZIP anterior continua preservado, com seu hash original. Manifesto: [PACOTE.json](PACOTE.json).
+
+## Etapa pendente na hospedagem
+
+Publicar o conteúdo do novo ZIP na raiz pública da Hostinger, com `api_mode=proxy`, e invalidar o cache para carregar o coletor e a tela novos. A atualização automática ocorre depois que esses arquivos forem publicados. Conferir mapa, filtros, contato, CSV e uma solicitação comercial normal da operação. A captura com escrita foi testada em provedores locais; não foram gerados contatos fictícios no Firebase de produção.
+
+Este registro comprova a API atualizada, os dados reais preservados e o pacote pronto. **Não comprova upload nem homologação visual desta revisão na Hostinger.** A revisão de 27/11 documentada em [VALIDACAO-ANALYTICS-PRODUCAO.json](VALIDACAO-ANALYTICS-PRODUCAO.json) pertence à entrega anterior.
