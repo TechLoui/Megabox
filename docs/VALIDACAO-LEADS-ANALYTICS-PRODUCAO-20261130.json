@@ -86,7 +86,7 @@
   "railway_deployment_id": "a9851098-7a9c-430a-8489-abbd8341bae8",
   "source_commit": "ff3f3afda69fe164f50e5f9979b747afaebdc0f4",
   "checks_passed": 13,
-  "frontend_hostinger_upload": "pending",
+  "frontend_hostinger_upload": "native_ui_verified",
   "public_asset_checks": [
     {
       "asset": "site-analytics.js",
@@ -108,5 +108,32 @@
       "http_status": 200,
       "matches_release": false
     }
-  ]
+  ],
+  "frontend_checked_at_utc": "2026-11-30T17:22:41.296Z",
+  "frontend_native_ui": {
+    "leads_visible": 201,
+    "location_basis": "lead",
+    "period": "all",
+    "city_markers_and_ranking_visible": true,
+    "personal_contacts_opened": 0
+  },
+  "versioned_admin_asset_checks": [
+    {
+      "asset": "admin-analytics.js?v=246ff3514334",
+      "http_status": 200,
+      "matches_release": true,
+      "remote_hash": "246ff3514334",
+      "local_hash": "246ff3514334",
+      "has_lead_list": true
+    },
+    {
+      "asset": "admin.js?v=8104b62e620d",
+      "http_status": 200,
+      "matches_release": true,
+      "remote_hash": "8104b62e620d",
+      "local_hash": "8104b62e620d",
+      "has_lead_list": false
+    }
+  ],
+  "frontend_note": "Native production UI verified; unversioned asset responses may remain cached. Current delivery folder is authoritative."
 }

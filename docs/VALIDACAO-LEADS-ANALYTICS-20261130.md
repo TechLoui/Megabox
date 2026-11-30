@@ -1,6 +1,6 @@
 # Validação de leads no mapa e nos relatórios
 
-Data: **30/11/2026**. Escopo: site e painéis de produção **sem a proposta Bubble**, com Firebase mantido como banco. Estado deste registro: **backend publicado e conferido em produção; pacote público gerado e verificado; upload desta revisão na Hostinger pendente**.
+Data: **30/11/2026**. Escopo: site e painéis de produção **sem a proposta Bubble**, com Firebase mantido como banco. Estado deste registro: **backend publicado e conferido; frontend publicado pelo usuário e observado no domínio em Chrome, com 201 cotações e mapa real preenchido**. A entrega local atual é a pasta `dist/megabox-public_html-atualizada/`, sem ZIP.
 
 ## Evidência de origem
 
@@ -17,7 +17,7 @@ O mapa anterior priorizava a localização aproximada do visitante. A localizaç
 
 Os números acima documentam o momento da inspeção; a operação pode receber novos leads depois. Este documento não contém contatos, credenciais, tokens ou uma cópia do banco.
 
-## Comportamento preparado
+## Comportamento entregue
 
 - Abertura em **Todo o histórico → Cotações → Cidade informada na cotação**.
 - Reconciliação de documentos de lead e eventos de envio por identidade ou combinação legada única, sem deduplicar pelo contato pessoal.
@@ -65,10 +65,12 @@ As **13 consultas reais de leitura** passaram com os acessos existentes: adminis
 
 Os 201 documentos originais foram conferidos individualmente por SHA256 antes/depois: **nenhum alterado ou removido**. Não foram enviados eventos ou leads de teste ao banco real. Evidência sanitizada: [VALIDACAO-LEADS-ANALYTICS-PRODUCAO-20261130.json](VALIDACAO-LEADS-ANALYTICS-PRODUCAO-20261130.json).
 
-Pacote gerado: `dist/megabox-php-public_html-leads-20261130.zip`, com **1.424 arquivos**, todos conferidos por hash contra `public_html`. SHA256: `bfb618a60d7a1aec35916153a50c6e4277f555ff535f1c42b218171a8105ab04`. O ZIP anterior continua preservado, com seu hash original. Manifesto: [PACOTE.json](PACOTE.json).
+Após o envio dos arquivos pelo usuário, a conferência em **Chrome no domínio de produção** abriu `https://grupomegabox.com/painel/administrador/?tab=heatmap&period=all&geoBasis=lead` e exibiu **201 cotações**, mapa preenchido e ranking geográfico real. Essa evidência confirma a tela atual no site publicado; não é a prévia local produzida anteriormente para apresentação.
 
-## Etapa pendente na hospedagem
+## Pasta atual e continuidade
 
-Publicar o conteúdo do novo ZIP na raiz pública da Hostinger, com `api_mode=proxy`, e invalidar o cache para carregar o coletor e a tela novos. A atualização automática ocorre depois que esses arquivos forem publicados. Conferir mapa, filtros, contato, CSV e uma solicitação comercial normal da operação. A captura com escrita foi testada em provedores locais; não foram gerados contatos fictícios no Firebase de produção.
+A entrega atual é **`dist/megabox-public_html-atualizada/`**, preparada como pasta para copiar, sem ZIP. Seu conteúdo deve ficar diretamente na raiz pública da Hostinger, incluindo `.htaccess` e os diretórios internos, com `api_mode=proxy`. O inventário, os hashes de conferência e a organização dos artefatos ficam no [PACOTE.json](PACOTE.json). Backups originais e o projeto da proposta não fazem parte da pasta pública de upload.
 
-Este registro comprova a API atualizada, os dados reais preservados e o pacote pronto. **Não comprova upload nem homologação visual desta revisão na Hostinger.** A revisão de 27/11 documentada em [VALIDACAO-ANALYTICS-PRODUCAO.json](VALIDACAO-ANALYTICS-PRODUCAO.json) pertence à entrega anterior.
+Em futuras republicações, invalidar cache/CDN e conferir a presença do seletor direto de localização e da lista **Leads recebidos**. A seleção explícita de **Todo o histórico → Informada na cotação → Cotações** usa a localização efetivamente preservada nos leads antigos. A localização aproximada do visitante permanece uma base independente e pode não ter registros.
+
+Este registro comprova a API atualizada, os dados reais preservados e a visualização do mapa publicado. A captura com escrita e suas repetições foram testadas em provedores locais; não foram gerados contatos fictícios no Firebase de produção. O acompanhamento de uma solicitação comercial normal da operação permite conferir a entrada seguinte sem poluir os indicadores. A revisão de 27/11 documentada em [VALIDACAO-ANALYTICS-PRODUCAO.json](VALIDACAO-ANALYTICS-PRODUCAO.json) pertence à entrega anterior.

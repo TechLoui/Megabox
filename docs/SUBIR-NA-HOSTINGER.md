@@ -1,8 +1,12 @@
 # Publicar o site sem a proposta
 
-Enviar **somente o conteúdo de `public_html/`**, incluindo `.htaccess`, para a raiz pública do domínio. Alternativa equivalente: extrair `dist/megabox-php-public_html-leads-20261130.zip` diretamente nessa raiz. Esse é o pacote atualizado com o login único, os painéis revisados e a leitura/coleta de leads no mapa. O ZIP anterior `megabox-php-public_html-paineis.zip` foi preservado para retorno. Não enviar `megabox-backend`, `docs`, `tests`, `scripts`, `tools`, `legado`, `.runtime`, `.git` nem o projeto inteiro.
+Pasta atual para upload: **`dist/megabox-public_html-atualizada/`**. Abra essa pasta e envie **seu conteúdo diretamente para a raiz pública do domínio**, incluindo o arquivo oculto `.htaccess`, `_app/`, `assets/` e os demais arquivos e diretórios presentes. Não envie a pasta externa `megabox-public_html-atualizada` como uma subpasta do site. A entrega é uma pasta pronta para copiar, sem ZIP.
 
-O pacote usa a API Railway existente em `https://megabox-production.up.railway.app`; preserve `api_mode=proxy` nesta primeira publicação. Não exige importar banco nem configurar conta de serviço Firebase na Hostinger nesse modo. Não desligue a Railway.
+Essa pasta corresponde ao conteúdo atualizado de `public_html/`, com login único, painéis revisados, sitemap, pixels e leitura/coleta de leads no mapa. Ela é a referência atual de entrega; os nomes das entregas antigas não devem ser usados para uma nova publicação. Não enviar `megabox-backend`, `docs`, `tests`, `scripts`, `tools`, `legado`, `.runtime`, `.git` nem o projeto inteiro. O inventário e a conferência do conteúdo ficam em `docs/PACOTE.json`.
+
+**Estado em 30/11/2026:** o usuário publicou os arquivos no domínio, e a conferência em Chrome de `https://grupomegabox.com/painel/administrador/?tab=heatmap&period=all&geoBasis=lead` exibiu **201 cotações**, mapa preenchido e ranking geográfico real. A sequência abaixo orienta novas publicações e conferências; o frontend desta revisão já foi observado em produção.
+
+O pacote usa a API Railway existente em `https://megabox-production.up.railway.app`; preserve `api_mode=proxy`. Não exige importar banco nem configurar conta de serviço Firebase na Hostinger nesse modo. Não desligue a Railway.
 
 ## Requisitos e sequência
 
@@ -31,4 +35,6 @@ Páginas principais: `/`, `/catalogo/`, `/quem-somos/`, produtos e serviços. O 
 
 Não há painel Diretor ou proposta nessa pasta. A nova API Bubble v2 pertence somente ao backend Railway, no prefixo `/api/integrations/bubble/v2` desse serviço; as chaves não são utilizadas nos logins do site nem devem ser expostas no navegador.
 
-Analytics: publique o backend atualizado antes deste pacote. A localização do visitante consulta a API Railway diretamente, por HTTPS; se houver uma CSP personalizada na hospedagem, permita esse domínio em connect-src. O mapa, as malhas e as coordenadas municipais são locais; não há chave de mapas a configurar. Consulte ANALYTICS-DO-SITE.md.
+Analytics: o backend desta revisão já foi publicado no serviço Railway atual. Em futuras atualizações que alterem o contrato da API, publicar o backend antes da pasta pública. A localização do visitante consulta a API Railway diretamente, por HTTPS; se houver uma CSP personalizada na hospedagem, permita esse domínio em connect-src. O mapa, as malhas e as coordenadas municipais são locais; não há chave de mapas a configurar. Consulte [ANALYTICS-DO-SITE.md](ANALYTICS-DO-SITE.md).
+
+Se uma página antiga ainda mostrar **Acessos / Localização aproximada do visitante** sem o seletor direto de localização e sem a lista **Leads recebidos**, confira se os arquivos da pasta atual chegaram ao destino e invalide cache/CDN. Abra a URL do histórico informada acima ou selecione explicitamente **Todo o histórico → Informada na cotação → Cotações**. A base do visitante pode continuar vazia quando não há localização medida; ela não deve ser trocada silenciosamente nem preenchida com a cidade declarada.

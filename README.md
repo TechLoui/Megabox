@@ -10,9 +10,9 @@ Branch de entrega: `codex/plataforma-php-integracao`. O site foi recuperado do p
 | `megabox-backend/docs/` | Contrato da integração, OpenAPI, Postman e exemplos | Equipe integradora |
 | `scripts/`, `tests/` | Ferramentas e verificações do site | Desenvolvimento local |
 | `legado/github-antigo/` | Frontend e materiais antigos do GitHub preservados | Referência histórica; não publicar |
-| `dist/` | ZIP local de hospedagem, ignorado pelo Git | Extrair somente seu conteúdo na raiz web |
+| `dist/megabox-public_html-atualizada/` | Pasta pronta para hospedagem, sem ZIP, ignorada pelo Git | Copiar seu conteúdo diretamente para a raiz web |
 
-O `public_html` parte do pacote validado de 1.389 arquivos e agora inclui o login unificado, seu bundle Firebase local, o fundo animado, a revisão visual dos painéis e a navegação móvel com ícones próprios (1.424 arquivos). Os pacotes anteriores foram preservados. O ZIP atual é `dist/megabox-php-public_html-paineis.zip`, com integridade registrada em `docs/PACOTE.json`. As contas e os dados continuam no Firebase existente. O modo padrão do site é `proxy`, usando a mesma API Railway; a API PHP nativa é uma opção separada.
+O `public_html` parte do pacote validado de 1.389 arquivos e agora inclui o login unificado, seu bundle Firebase local, o fundo animado, a revisão visual dos painéis e a navegação móvel com ícones próprios (1.424 arquivos). A entrega atual é a pasta `dist/megabox-public_html-atualizada/`, com todos os arquivos conferidos por hash em `docs/PACOTE.json`. As duas pastas e os dois ZIPs anteriores de entrega em `dist/` foram removidos a pedido do usuário; backups originais e projeto da proposta permanecem separados. As contas e os dados continuam no Firebase existente. O modo padrão do site é `proxy`, usando a mesma API Railway; a API PHP nativa é uma opção separada.
 
 Leia [SUBIR-NA-HOSTINGER.md](docs/SUBIR-NA-HOSTINGER.md) para os caminhos e os cuidados de publicação; [STATUS-DA-ENTREGA.md](STATUS-DA-ENTREGA.md) descreve o estado efetivamente observado da implantação. O resultado local não substitui a conferência no servidor Hostinger.
 
