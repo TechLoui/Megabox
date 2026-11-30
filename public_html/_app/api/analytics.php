@@ -138,10 +138,27 @@ function analytics_report(ApiContext $ctx): never {
 }
 function api_analytics(ApiContext $ctx): bool {
     if(!str_starts_with($ctx->path,'/api/analytics/'))return false;
+    if($ctx->method==='GET'&&preg_match('~^/api/analytics/lead-records/([^/]+)$~D',$ctx->path,$match)){
+        $ctx->requireRole(['admin']);
+        if(!preg_match('/^[A-Za-z0-9_-]{1,200}$/D',$match[1]))throw new ApiError('invalid_lead_id',400);
+        $row=$ctx->db->get('analytics_leads/'.$match[1]);if(!$row)throw new ApiError('lead_not_found',404);
+        $normalized=av2_normalize_lead($row,(int)floor(microtime(true)*1000));if(!$normalized)throw new ApiError('lead_not_found',404);
+        $lead=['id'=>$match[1],'ts'=>$normalized['ts'],'datePrecision'=>$normalized['datePrecision'],'page'=>$normalized['page']?:null,'device'=>in_array($normalized['device'],['desktop','mobile'],true)?$normalized['device']:null]+analytics_lead_payload($row);
+        if(empty($lead['leadCity'])&&$normalized['leadCity']!=='')$lead['leadCity']=$normalized['leadCity'];
+        if(empty($lead['leadState'])&&$normalized['leadState']!=='')$lead['leadState']=$normalized['leadState'];
+        if(($itemId=analytics_string($row['itemId']??null,100))!=='')$lead['itemId']=$itemId;
+        if(($itemName=analytics_string($row['itemName']??null,140))!=='')$lead['itemName']=$itemName;
+        if(($normalized['trackingVersion']??null)===2)$lead['trackingVersion']=2;
+        if(($normalized['collectionMode']??null)==='lead_only')$lead['collectionMode']='lead_only';
+        $lead['historical']=($normalized['trackingVersion']??null)!==2&&($row['collectionMode']??null)!=='lead_only';
+        $lead['attributionKnown']=($normalized['trackingVersion']??null)===2&&(bool)array_filter([$normalized['previousPage']??'',$normalized['landingPage']??'',$normalized['quoteSourcePage']??'']);
+        header('Cache-Control: no-store, private');$ctx->json(['lead'=>$lead]);
+    }
     // Native PHP has no local MMDB reader. It must never locate the reverse
     // proxy/hosting server or manufacture a city from a request header.
     if($ctx->path==='/api/analytics/location'&&$ctx->method==='GET')$ctx->json(['geo'=>null,'geoToken'=>null,'expiresAt'=>null]);
     if($ctx->path==='/api/analytics/events'&&$ctx->method==='POST'){
+        if(array_key_exists('privacyMode',$ctx->body))$ctx->json(av2_collect_lead_only($ctx,$ctx->body),202);
         if(array_key_exists('trackingVersion',$ctx->body))$ctx->json(av2_collect($ctx,$ctx->body),202);
         $body=$ctx->body;$now=(int)floor(microtime(true)*1000);$day=analytics_day($now);
         $type=analytics_string($body['type']??null,64);$page=analytics_string($body['page']??null,200);

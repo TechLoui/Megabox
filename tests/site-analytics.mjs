@@ -35,7 +35,7 @@ function setup(options={}){
   const context=vm.createContext({window,document,navigator:window.navigator,location:window.location,URL,URLSearchParams,Request,Response,Blob,TextDecoder,ArrayBuffer,Promise,Date:FakeDate,module:{exports:{}},console});
   vm.runInContext(source,context);const api=context.module.exports(window);window.MegaboxAnalytics=api;
   const tick=ms=>{const end=time+ms;let safety=0;while(true){const due=[...timers].filter(([,t])=>t.at<=end).sort((a,b)=>a[1].at-b[1].at)[0];if(!due)break;if(++safety>10000)throw Error('Timer loop');const [id,timer]=due;time=timer.at;if(timer.interval)timer.at+=timer.delay;else timers.delete(id);timer.fn();}time=end;};
-  const events=async()=>{await flush();return await Promise.all(beacons.filter(x=>x[0]==='/api/analytics/events').map(async x=>JSON.parse(typeof x[1]==='string'?x[1]:await x[1].text())));};
+  const events=async()=>{await flush();const payloads=[...beacons.filter(x=>x[0]==='/api/analytics/events').map(x=>x[1]),...fetches.filter(x=>x[0]==='/api/analytics/events').map(x=>x[1]?.body)];const seen=new Set(),result=[];for(const body of payloads){let value;try{value=JSON.parse(typeof body==='string'?body:await body.text());}catch{continue;}if(seen.has(value.eventId))continue;seen.add(value.eventId);result.push(value);}return result;};
   return {window,document,api,fetches,beacons,local,store,tick,events,now:()=>time,timers,installCompat(){vm.runInContext(compatSource,context);},context};
 }
 const genericTarget={closest:()=>null};
@@ -182,4 +182,46 @@ test('a stalled coarse-location lookup is aborted after five seconds and never b
   await flush();assert.equal(signal.aborted,false);s.tick(5000);await flush();assert.equal(signal.aborted,true);
   assert.equal(s.api.handleLegacy({type:'quote_form_submit',page:'/catalogo',lead:{name:'Synthetic'}}),true);
   assert.equal((await s.events()).filter(e=>e.type==='quote_form_submit').length,1);s.api.dispose();
+});
+
+test('quotation requests prefer acknowledged keepalive fetch and do not beacon again after acceptance',async()=>{
+  const s=setup();s.api.handleLegacy({type:'quote_form_submit',lead:{name:'Example',email:'example@example.test'}});await flush();
+  const requests=s.fetches.filter(x=>x[0]==='/api/analytics/events');assert.equal(requests.length,1);assert.equal(requests[0][1].keepalive,true);assert.equal(requests[0][1].credentials,'omit');
+  const payload=JSON.parse(requests[0][1].body);assert.equal(payload.type,'quote_form_submit');assert.equal(payload.trackingVersion,2);
+  s.window.fire('pagehide');const beacons=await Promise.all(s.beacons.map(async x=>JSON.parse(await x[1].text())));assert.equal(beacons.filter(e=>e.type==='quote_form_submit').length,0);s.api.dispose();
+});
+test('an unacknowledged quotation keeps its event identity on retry and page exit backup',async()=>{
+  const s=setup({fetchResult:()=>new Promise(()=>{})});s.api.handleLegacy({type:'quote_form_submit',lead:{name:'Example'}});
+  const payload=JSON.parse(s.fetches[0][1].body);s.window.fire('pagehide');const backups=await Promise.all(s.beacons.map(async x=>JSON.parse(await x[1].text())));const backup=backups.find(e=>e.type==='quote_form_submit');assert.ok(backup);assert.equal(backup.eventId,payload.eventId);assert.deepEqual(backup,payload);s.api.dispose();
+});
+test('explicit requests under DNT or GPC retain submitted contact without creating behavioural IDs or sessions',async()=>{
+  for(const navigator of [{doNotTrack:'1'},{globalPrivacyControl:true}]){
+    const s=setup({navigator});s.installCompat();const original={type:'quote_form_submit',page:'/',anonId:'must-not-forward',sessionId:'must-not-forward',lead:{name:'Example',email:'example@example.test',city:'Goiânia',state:'GO'}};
+    const response=await s.window.fetch('/api/analytics/events',{method:'POST',body:JSON.stringify(original)});assert.equal(response.status,202);await flush();
+    const events=await s.events();assert.equal(events.length,1);const e=events[0];assert.equal(e.privacyMode,'lead_only');assert.equal(e.type,'quote_form_submit');assert.equal(e.page,'/catalogo');assert.equal(e.lead.email,'example@example.test');
+    for(const field of ['anonId','sessionId','pageViewId','trackingVersion','geoToken','visitorGeo','device','previousPage','landingPage'])assert.equal(e[field],undefined);
+    assert.equal(s.store.size+s.local.size,0);assert.deepEqual(original.lead,{name:'Example',email:'example@example.test',city:'Goiânia',state:'GO'});s.api.dispose();
+  }
+});
+test('privacy-mode legacy Blob requests are decoded once and unrelated analytics remain suppressed',async()=>{
+  const s=setup({navigator:{globalPrivacyControl:true}});s.installCompat();
+  s.window.navigator.sendBeacon('/api/analytics/events',new Blob([JSON.stringify({type:'quote_form_submit',lead:{company:'Example'}})]));await new Promise(r=>setTimeout(r,0));
+  assert.equal((await s.events()).filter(x=>x.privacyMode==='lead_only').length,1);
+  s.window.navigator.sendBeacon('/api/analytics/events',new Blob([JSON.stringify({type:'page_view',page:'/catalogo',anonId:'private'})]));await new Promise(r=>setTimeout(r,0));assert.equal((await s.events()).length,1);assert.equal(s.local.size+s.store.size,0);s.api.dispose();
+});
+
+test('privacy mode suppresses malformed string beacons instead of forwarding their raw contents',async()=>{
+  const s=setup({navigator:{globalPrivacyControl:true}});s.installCompat();
+  for(const data of ['not-json-private','null','[]'])assert.equal(s.window.navigator.sendBeacon('/api/analytics/events',data),true);
+  await flush();assert.equal(s.beacons.length,0);assert.equal(s.fetches.length,0);s.api.dispose();
+});
+test('private routes, disabled collectors, previews and frames cannot use the request-only exception',async()=>{
+  for(const options of [{navigator:{doNotTrack:'1'},url:ORIGIN+'/painel/administrador/'},{navigator:{doNotTrack:'1'},config:{enabled:false}},{navigator:{doNotTrack:'1'},frame:true},{navigator:{doNotTrack:'1'},url:ORIGIN+'/catalogo?heatmap=1'}]){
+    const s=setup(options);s.api.handleLegacy({type:'quote_form_submit',lead:{name:'Example'}});assert.equal((await s.events()).length,0);assert.equal(s.local.size+s.store.size,0);s.api.dispose();
+  }
+});
+test('turning privacy protection on cannot replay a pending behavioural quotation on exit',async()=>{
+  const s=setup({fetchResult:()=>new Promise(()=>{})});s.api.handleLegacy({type:'quote_form_submit',lead:{name:'Example'}});assert.equal(s.fetches.length,1);
+  s.window.navigator.globalPrivacyControl=true;s.window.fire('pagehide');s.api.dispose();
+  const sent=await Promise.all(s.beacons.map(async x=>JSON.parse(await x[1].text())));assert.equal(sent.filter(e=>e.type==='quote_form_submit').length,0);
 });

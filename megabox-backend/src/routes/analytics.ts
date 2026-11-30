@@ -2,8 +2,9 @@ import { Router } from "express";
 import { FieldValue } from "firebase-admin/firestore";
 import { firestore } from "../config/firebase";
 import { requireAuth, requireRole } from "../middleware/auth";
-import { AnalyticsInputError, analyticsRevision, loadAnalyticsInsights, recordAnalyticsV2 } from "../analytics/v2";
+import { AnalyticsInputError, analyticsRevision, loadAnalyticsInsights, normalizeLeadRecord, recordAnalyticsV2 } from "../analytics/v2";
 import { createLocationHandler, verifyLocationToken } from "../analytics/location";
+import { recordLeadOnly } from "../analytics/lead-only";
 
 const router = Router();
 router.get("/analytics/location", createLocationHandler());
@@ -103,6 +104,11 @@ router.post("/analytics/events", async (req, res) => {
   const now = Date.now();
   const day = toDayStamp(now);
   const body = req.body ?? {};
+
+  if(body.privacyMode!==undefined){
+    try{return res.status(202).json(await recordLeadOnly(firestore,body,safeLeadPayload(body),now));}
+    catch(error){if(error instanceof AnalyticsInputError)return res.status(error.status).json({error:error.code});throw error;}
+  }
 
   if (body.trackingVersion !== undefined) {
     try {
@@ -258,6 +264,26 @@ router.get("/analytics/insights", requireAuth, requireRole(["admin"]), async (re
 router.get("/analytics/revision", requireAuth, requireRole(["admin"]), async (_req,res) => {
   res.setHeader("Cache-Control","no-store");
   return res.json(await analyticsRevision(firestore));
+});
+
+// Contact details are resolved only on an explicit, authenticated admin request.
+// The statistical /insights response never contains these submitted fields.
+router.get("/analytics/lead-records/:id",requireAuth,requireRole(["admin"]),async(req,res)=>{
+  const id=req.params.id;
+  if(typeof id!=="string"||!/^[A-Za-z0-9_-]{1,200}$/.test(id))return res.status(400).json({error:"invalid_lead_id"});
+  const record=await leadsCollection.doc(id).get();
+  if(!record.exists)return res.status(404).json({error:"lead_not_found"});
+  const data=record.data()||{},normalized=normalizeLeadRecord({...data,id});
+  if(!normalized)return res.status(404).json({error:"lead_not_found"});
+  const contact=safeLeadPayload(data),lead:Record<string,unknown>={id,ts:normalized.ts,page:normalized.page||null,device:normalized.device==="unknown"?null:normalized.device,...contact,historical:normalized.trackingVersion!==2&&normalized.collectionMode!=="lead_only",attributionKnown:normalized.trackingVersion===2&&!!(normalized.quoteSourcePage||normalized.previousPage||normalized.landingPage)};
+  if(!lead.leadCity&&normalized.leadCity)lead.leadCity=normalized.leadCity;
+  if(!lead.leadState&&normalized.leadState)lead.leadState=normalized.leadState;
+  if(normalized.trackingVersion===2)lead.trackingVersion=2;
+  if(normalized.collectionMode==="lead_only")lead.collectionMode="lead_only";
+  lead.datePrecision=normalized.datePrecision;
+  const itemName=safeString(data.itemName,140);if(itemName)lead.itemName=itemName;
+  const itemId=safeString(data.itemId,100);if(itemId)lead.itemId=itemId;
+  res.setHeader("Cache-Control","no-store, private");return res.json({lead});
 });
 
 router.get(

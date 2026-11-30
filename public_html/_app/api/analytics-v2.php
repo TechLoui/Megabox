@@ -84,6 +84,26 @@ function av2_validate(array $body, int $now): array {
     if($type!=='page_engagement' && array_key_exists('durationMs',$body))$event['durationMs']=(int)round(av2_number($body['durationMs'],0,14400000,'durationMs'));
     return $event;
 }
+/** A deliberate quotation request without behavioural identifiers or analytics events. */
+function av2_collect_lead_only(ApiContext $ctx,array $body,?int $clock=null):array {
+    $allowed=['privacyMode','type','eventId','page','lead','itemId','itemType','itemName'];
+    if(($body['privacyMode']??null)!=='lead_only'||($body['type']??null)!=='quote_form_submit'||array_diff(array_keys($body),$allowed))throw new ApiError('invalid_lead_only_request',400);
+    if(strlen(json_encode($body,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_LINE_TERMINATORS))>16384)throw new ApiError('analytics_payload_too_large',413);
+    if(!is_string($body['eventId']??null)||!preg_match('/^[A-Za-z0-9_-]{8,100}$/D',$body['eventId']))throw new ApiError('invalid_eventId',400);
+    $page=av2_path($body['page']??null);$payload=analytics_lead_payload($body);
+    if(!is_array($body['lead']??null)||array_is_list($body['lead'])||!array_filter(array_intersect_key($payload,array_flip(['leadName','leadCompany','leadPhone','leadEmail'])),static fn($value)=>is_string($value)&&trim($value)!==''))throw new ApiError('empty_quotation_request',400);
+    $content=['page'=>$page]+$payload;
+    foreach(['itemId'=>200,'itemType'=>32,'itemName'=>140] as $key=>$max)if(($value=analytics_string($body[$key]??null,$max))!=='')$content[$key]=$value;
+    $canonical=$content;ksort($canonical,SORT_STRING);$fingerprint=hash('sha256',json_encode($canonical,JSON_UNESCAPED_UNICODE|JSON_UNESCAPED_SLASHES|JSON_UNESCAPED_LINE_TERMINATORS));
+    $now=$clock??(int)floor(microtime(true)*1000);$id='form_'.$body['eventId'];
+    return $ctx->db->transaction(function($db)use($id,$content,$fingerprint,$now):array{
+        $current=$db->get('analytics_leads/'.$id);
+        if($current){if(($current['collectionFingerprint']??null)!==$fingerprint)throw new ApiError('lead_identity_conflict',409);return ['ok'=>true,'duplicate'=>true,'collectionMode'=>'lead_only'];}
+        $db->create('analytics_leads',['leadType'=>'quote_form_submit','collectionMode'=>'lead_only','collectionFingerprint'=>$fingerprint,'ts'=>$now,'day'=>analytics_day($now)]+$content,$id);
+        $db->increment('analytics_meta/site',['leadRevision'=>1],['lastLeadAt'=>$now,'updatedAt'=>gmdate('Y-m-d\TH:i:s',intdiv($now,1000)).'.'.str_pad((string)($now%1000),3,'0',STR_PAD_LEFT).'Z']);
+        return ['ok'=>true,'duplicate'=>false,'collectionMode'=>'lead_only'];
+    });
+}
 function av2_collect(ApiContext $ctx, array $body, ?int $clock=null): array {
     $now=$clock??(int)floor(microtime(true)*1000);
     $event=av2_validate($body,$now);

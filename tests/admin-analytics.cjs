@@ -59,7 +59,7 @@ test('visitor, page and declared-lead geography never mix and lead mode never in
   const pages=panel.brazil(input,map,{geoBasis:'page',mapGroup:'states',mapMetric:'pageViews'});
   assert.deepEqual(markers(pages).map(item=>item.state),['SP']);assert.match(markers(pages)[0].label,/: 22 visualizações$/);
   const leads=panel.brazil(input,map,{geoBasis:'lead',mapGroup:'states',mapMetric:'pageViews'});
-  assert.deepEqual(markers(leads).map(item=>item.state),['DF']);assert.match(markers(leads)[0].label,/: 3 cotações$/);assert.match(leads,/<option value="pageViews"[^>]*disabled>Acessos<\/option>/);
+  assert.deepEqual(markers(leads).map(item=>item.state),['DF']);assert.match(markers(leads)[0].label,/: 3 cotações$/);assert.match(leads,/<option value="quoteSubmits" selected>Cotações<\/option>/);assert.match(leads,/data-analytics-map="basis"/);
   assert.match(leads,/Cidade fornecida no formulário; não comprova presença física/);assert.match(pages,/não indica origem física do visitante/);
 });
 test('city points require finite coordinates inside the map rather than guessed municipal or state centroids',()=>{
@@ -183,4 +183,49 @@ test('daily chart keeps quote-only historical days within its scale rather than 
   const rendered=html(data({series:[{day:'2026-11-25',pageViews:0,quoteSubmits:4},{day:'2026-11-26',pageViews:2,quoteSubmits:1}]}));
   const bars=[...rendered.matchAll(/<rect class="analytics-quote-bar"[^>]* y="([^"]+)"[^>]* height="([^"]+)"/g)];assert.equal(bars.length,2);
   for(const [,y,height] of bars){assert.ok(Number(y)>=0&&Number(y)<=183,'bar y is inside plot');assert.ok(Number(height)>=0&&Number(height)<=148,'bar height is bounded by chart scale');}
+});
+test('historical lead list keeps missing facts explicit, source filters correct and contact data out of aggregate presentation',()=>{
+  const input=[{id:'historical-a',leadId:'legacy-source-a',ts:1795791600000,page:'',device:null,city:'Goiânia',state:'GO',provenance:'lead_record',historical:true,trackingKnown:false,leadName:'SECRET NAME',leadEmail:'SECRET EMAIL'},
+    {id:'tracked-b',leadId:'tracked-source-b',ts:1795878000000,page:'/catalogo',device:'desktop',city:'Anápolis',state:'GO',provenance:'tracked_event',historical:false,trackingKnown:true},
+    {id:'undated',leadId:null,ts:null,page:null,device:null,city:'',state:'',provenance:'lead_record',historical:true,outsidePeriod:true,trackingKnown:false}];
+  const payload=data({leads:input,leadSummary:{total:2,observedEventSubmits:1,historicalWithoutEvent:1,recordOnlySubmits:1,withoutDate:1,withoutLocation:1}}),original=structuredClone(payload);
+  const rendered=html(payload);
+  assert.match(rendered,/Leads recebidos/);assert.match(rendered,/Histórico preservado/);assert.match(rendered,/Página não registrada/);assert.match(rendered,/Data não registrada/);assert.match(rendered,/Fora da contagem do período/);assert.match(rendered,/Sem navegação medida/);assert.match(rendered,/data-action="analytics-lead-detail" data-id="legacy-source-a"/);
+  assert.doesNotMatch(rendered,/SECRET NAME|SECRET EMAIL/);assert.match(rendered,/sem data na base consultada/);
+  assert.deepEqual(panel.filteredLeads(input,'GOIANIA').map(x=>x.id),['historical-a']);
+  assert.deepEqual(panel.filteredLeads(input,'','historical').map(x=>x.id),['historical-a','undated']);
+  assert.deepEqual(panel.filteredLeads(input,'','current').map(x=>x.id),['tracked-b']);
+  assert.deepEqual(panel.filteredLeads(input,'','all','oldest').map(x=>x.id),['historical-a','tracked-b','undated']);
+  assert.deepEqual(payload,original,'Rendering and filtering never rewrite the source lead facts.');
+});
+test('lead table paginates safely and the metadata CSV exports all selected records without contact columns',()=>{
+  const leads=Array.from({length:45},(_,index)=>({id:'lead-'+index,leadId:'source-'+index,ts:1795791600000+index,city:'Cidade '+index,state:'GO',page:null,device:null,provenance:'lead_record',historical:true,trackingKnown:false}));
+  const payload=data({leads,leadSummary:{total:45,withoutDate:0,historicalWithoutEvent:45,recordOnlySubmits:45,withoutLocation:0}});
+  const first=html(payload),last=html(payload,{leadPageIndex:100});
+  assert.equal((first.match(/data-action="analytics-lead-detail"/g)||[]).length,20);assert.match(first,/1–20 de 45 registros carregados/);
+  assert.equal((last.match(/data-action="analytics-lead-detail"/g)||[]).length,5);assert.match(last,/41–45 de 45 registros carregados/);
+  const csv=panel.leadsCSV([...leads,{id:'=danger',ts:null,city:'@city',state:'+UF',page:'',device:'',provenance:'lead_record',historical:true,trackingKnown:false,leadPhone:'SECRET PHONE',leadMessage:'SECRET MESSAGE'}]);
+  const parsed=csvRows(csv);assert.equal(parsed.length,47);assert.match(csv,/Data\/hora UTC/);assert.match(csv,/"Histórico"/);assert.doesNotMatch(csv,/SECRET PHONE|SECRET MESSAGE|Telefone|E-mail/);
+  const dangerous=parsed.find(row=>row[0]==="'=danger");assert.ok(dangerous);assert.equal(dangerous[1],'');assert.equal(dangerous[2],"'@city");assert.equal(dangerous[3],"'+UF");
+});
+test('historical lead totals never manufacture funnel events, sessions or daily timestamps',()=>{
+  const rendered=html(data({period:'all',seriesGranularity:'month',totals:totals({quoteSubmits:11,sessions:1,convertedSessions:1}),leadSummary:{total:11,observedEventSubmits:1,historicalWithoutEvent:10,recordOnlySubmits:10,withoutDate:1,withoutLocation:2},leads:[],series:[{day:'2026-02-01',pageViews:0,quoteSubmits:5},{day:'2026-11-01',pageViews:1,quoteSubmits:6}]}));
+  assert.match(rendered,/Leads e cotações<\/span>[\s\S]*?overview-kpi-value">11<\/strong>/);
+  assert.match(rendered,/Cotações com evento<\/strong>[\s\S]*?<b>1<\/b>/);
+  assert.match(rendered,/Agrupamento mensal/);assert.match(rendered,/Visualizações e cotações por mês/);assert.match(rendered,/>02\/2026<\/text>/);
+  assert.match(rendered,/registros preservados sem evento/);assert.match(rendered,/Conversão por sessão considera somente as visitas identificadas/);
+});
+test('lead list escapes untrusted geography, ids and chronology labels without creating unsafe page targets',()=>{
+  const attack='\"><img src=x onerror=alert(1)><script>alert(2)</script>';
+  const rendered=panel.render(data({leads:[{id:'x',leadId:attack,ts:1,page:'javascript:alert(1)',city:attack,state:attack,device:attack,provenance:'lead_record',historical:true,trackingKnown:false}]}),{dateTime:()=>attack,mapData:map},{});
+  assert.doesNotMatch(rendered,/<(?:script|img|iframe)\b/i);assert.doesNotMatch(rendered,/"\s+on(?:error|load)=/i);assert.match(rendered,/&lt;img/);assert.match(rendered,/Página não registrada/);
+});
+test('date-only legacy leads retain their recorded day without inventing a São Paulo hour',()=>{
+  const lead={id:'date-only',ts:Date.UTC(2026,10,27),datePrecision:'day',city:'Goiânia',state:'GO',provenance:'lead_record',historical:true};
+  const rendered=panel.render(data({leads:[lead]}),{dateTime:()=> '26/11/2026 21:00',mapData:map},{});
+  assert.match(rendered,/27\/11\/2026<span class="subtext">Data registrada sem horário/);
+  assert.doesNotMatch(rendered,/26\/11\/2026 21:00/);
+  assert.equal(panel.leadDate(lead,()=> '26/11/2026 21:00'),'27/11/2026');
+  assert.equal(csvRows(panel.leadsCSV([lead]))[1][1],'2026-11-27');
+  assert.equal(csvRows(panel.leadsCSV([{...lead,datePrecision:'millisecond'}]))[1][1],'2026-11-27T00:00:00.000Z');
 });

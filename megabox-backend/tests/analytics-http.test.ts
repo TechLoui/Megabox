@@ -46,6 +46,19 @@ test("actual analytics router keeps reads admin-only, public ingestion idempoten
     revision=await request("GET","/api/analytics/revision","admin");assert.equal(revision.data.leadRevision,2);
     const report=await request("GET","/api/analytics/report?days=1","admin");assert.equal(report.status,200);assert.equal(report.data.totals.quoteFormSubmits,2);
     const heatmap=await request("GET","/api/analytics/heatmap?page=%2F&days=1","admin");assert.equal(heatmap.status,200);assert.equal(heatmap.data.gridW,60);
+    const historical={leadType:"quote_form_submit",ts:Date.parse("2026-02-27T22:00:00Z"),page:"/",leadName:"PRIVATE HISTORY",leadEmail:"history@example.test",cidade:"Goiânia",estado:"GO",itemId:"fixture-product",sessionId:"legacy_fixture_01",hiddenSecret:"must-not-leak"};
+    db.rows.set("analytics_leads/history_fixture_001",structuredClone(historical));
+    for(const role of [undefined,"seller","client"])assert.equal((await request("GET","/api/analytics/lead-records/history_fixture_001",role)).status,role?403:401);
+    const detail=await request("GET","/api/analytics/lead-records/history_fixture_001","admin");assert.equal(detail.status,200);assert.equal(detail.data.lead.leadEmail,"history@example.test");assert.equal(detail.data.lead.historical,true);assert.equal(detail.data.lead.sessionId,undefined);assert.equal(detail.data.lead.hiddenSecret,undefined);assert.equal(detail.cache,"no-store, private");
+    assert.equal(detail.data.lead.leadCity,"Goiânia");assert.equal(detail.data.lead.leadState,"GO");assert.equal(detail.data.lead.itemId,"fixture-product");
+    assert.equal((await request("GET","/api/analytics/lead-records/missing_fixture_001","admin")).status,404);assert.equal((await request("GET","/api/analytics/lead-records/bad%2Fpath","admin")).status,400);
+    const alltime=await request("GET","/api/analytics/insights?period=all&geoBasis=lead","admin");assert.equal(alltime.status,200);assert.equal(alltime.data.leadSummary.total,3);assert.equal(alltime.data.leads.find((r:any)=>r.leadId==="history_fixture_001").historical,true);assert.ok(!JSON.stringify(alltime.data).includes("history@example.test"));assert.deepEqual(db.rows.get("analytics_leads/history_fixture_001"),historical);
+    const privateRequest={privacyMode:"lead_only",type:"quote_form_submit",eventId:"private_http_00001",page:"/",lead:{name:"EXAMPLE REQUEST",email:"request@example.test",city:"Goiânia",state:"GO"}};
+    const beforeEvents=[...db.rows.keys()].filter(x=>x.startsWith("analytics_events/")).length;
+    assert.equal((await request("POST","/api/analytics/events",undefined,privateRequest)).data.collectionMode,"lead_only");assert.equal((await request("POST","/api/analytics/events",undefined,privateRequest)).data.duplicate,true);
+    assert.equal([...db.rows.keys()].filter(x=>x.startsWith("analytics_events/")).length,beforeEvents);assert.equal((await request("GET","/api/analytics/revision","admin")).data.leadRevision,3);
+    assert.equal((await request("POST","/api/analytics/events",undefined,{...privateRequest,sessionId:"forged"})).status,400);
+    const privateDetail=await request("GET","/api/analytics/lead-records/form_private_http_00001","admin");assert.equal(privateDetail.data.lead.historical,false);assert.equal(privateDetail.data.lead.attributionKnown,false);
   } finally {
     if(server)await new Promise<void>((resolve,reject)=>server!.close(error=>error?reject(error):resolve()));
     if(previous)require.cache[providerPath]=previous;else delete require.cache[providerPath];

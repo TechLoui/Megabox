@@ -1,5 +1,6 @@
 import { FieldValue } from "firebase-admin/firestore";
 import { GeoBasis, AnalyticsPlace, matchesPlace, normalizeGeoFilter, pageMetadata, placeFromLead, placeFromPage, placeFromVisitor } from "./geography";
+import { normalizeLead, publicAnalyticsId } from "./lead-normalizer";
 
 // No Firebase app is created here: both ingestion and reporting take an injected
 // store so the complete flow can be exercised without production credentials.
@@ -162,15 +163,20 @@ export async function recordAnalyticsV2(db: any, body: any, leadPayload: Record<
   });
 }
 
-export interface InsightsRange { days: number; fromDay: string; toDay: string; stamps: string[]; start: number; end: number; page: string; device: string; geoBasis:GeoBasis;city:string;state:string; }
+export interface InsightsRange { days: number; fromDay: string; toDay: string; stamps: string[]; start: number; end: number; page: string; device: string; geoBasis:GeoBasis;city:string;state:string;period:"all"|"range"; }
 export function insightsRange(query: Record<string, any>, now = Date.now()): InsightsRange {
   const calendar = (value: unknown): number | null => {
     if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
     const date = Date.parse(value + "T00:00:00Z");
     return Number.isFinite(date) && day(date) === value ? date : null;
   };
+  const period=query.period===undefined||query.period===""||query.period==="range"?"range":query.period;
+  if(period!=="range"&&period!=="all")throw new AnalyticsInputError("invalid_period");
   let start: number, end: number;
-  if (query.fromDay !== undefined || query.toDay !== undefined) {
+  if(period==="all") {
+    if(query.fromDay!==undefined||query.toDay!==undefined)throw new AnalyticsInputError("ambiguous_day_range");
+    start=0;end=Date.parse(day(now)+"T00:00:00Z")+ANALYTICS_DAY-1;
+  }else if (query.fromDay !== undefined || query.toDay !== undefined) {
     const a = calendar(query.fromDay), b = calendar(query.toDay);
     if (a === null || b === null || a > b) throw new AnalyticsInputError("invalid_day_range");
     start = a; end = b + ANALYTICS_DAY - 1;
@@ -180,15 +186,17 @@ export function insightsRange(query: Record<string, any>, now = Date.now()): Ins
     start = Date.parse(day(now) + "T00:00:00Z") - (days - 1) * ANALYTICS_DAY; end = Date.parse(day(now) + "T00:00:00Z") + ANALYTICS_DAY - 1;
   }
   const days = Math.round((end + 1 - start) / ANALYTICS_DAY);
-  if (days > 90) throw new AnalyticsInputError("range_too_long");
+  if (period!=="all"&&days > 90) throw new AnalyticsInputError("range_too_long");
   const page = query.page === undefined || query.page === "" || query.page === "all" ? "" : analyticsPage(query.page);
   if (!page && query.page !== undefined && query.page !== "" && query.page !== "all") throw new AnalyticsInputError("invalid_analytics_page");
   const device = query.device === undefined || query.device === "" ? "all" : query.device;
   if (!["all","desktop","mobile"].includes(device)) throw new AnalyticsInputError("invalid_device");
   const geo=normalizeGeoFilter(query);
   if(!geo)throw new AnalyticsInputError("invalid_geography_filter");
-  return {days,fromDay:day(start),toDay:day(end),stamps:Array.from({length:days},(_,i)=>day(start+i*ANALYTICS_DAY)),start,end,page,device,...geo};
+  return {days,fromDay:day(start),toDay:day(end),stamps:period==="all"?[]:Array.from({length:days},(_,i)=>day(start+i*ANALYTICS_DAY)),start,end,page,device,period,...geo};
 }
+
+export function normalizeLeadRecord(row:Record<string,any>,now=Date.now()) {return normalizeLead(row,analyticsPage,now);}
 
 type RecordRow = Record<string, any>;
 type Bucket = Record<string, any> & { visitorsSet:Set<string>; sessionsSet:Set<string>; conversionsSet:Set<string>; durations:number[]; scrolls:number[]; };
@@ -210,7 +218,19 @@ export function buildAnalyticsInsights(input: {views:RecordRow[];events:RecordRo
   const allViews = input.views.filter(v=>v.trackingVersion===2 && analyticsPage(v.page) && rowTime(v)!==null).map<RecordRow>(v=>({...v,page:analyticsPage(v.page),device:rowDevice(v)}));
   const viewById = new Map(allViews.map(v=>[v.pageViewId,v]));
   const sanitizedEvents = input.events.filter(e=>analyticsPage(e.page)&&rowTime(e)!==null).map<RecordRow>(e=>({...e,page:analyticsPage(e.page),device:rowDevice(e)}));
-  const allLeads = (input.leads||[]).filter(l=>l.leadType==="quote_form_submit"&&analyticsPage(l.page)&&rowTime(l)!==null).map<RecordRow>(l=>({...l,page:analyticsPage(l.page),device:rowDevice(l)}));
+  const allLeads = (input.leads||[]).map(l=>normalizeLeadRecord(l,now)).filter((l):l is RecordRow=>l!==null);
+  // All history remains a bounded read. Its visible start and chart cadence are
+  // derived from actual records, never from an invented installation date.
+  if(range.period==="all"){
+    const times=[...allViews,...sanitizedEvents,...allLeads].map(rowTime).filter((t):t is number=>t!==null&&t<=range.end);
+    for(const bin of input.bins){const stamp=valueString(bin.day,10);if(/^\d{4}-\d{2}-\d{2}$/.test(stamp)){const ts=Date.parse(stamp+"T00:00:00Z");if(Number.isFinite(ts)&&ts>=0&&ts<=range.end&&day(ts)===stamp)times.push(ts);}}
+    const start=Math.floor((times.length?Math.min(...times):now)/ANALYTICS_DAY)*ANALYTICS_DAY,days=Math.round((range.end+1-start)/ANALYTICS_DAY),stamps:string[]=[];
+    if(days>90){const cursor=new Date(start);cursor.setUTCDate(1);while(cursor.getTime()<=range.end){stamps.push(day(cursor.getTime()));cursor.setUTCMonth(cursor.getUTCMonth()+1);}}
+    else for(let ts=start;ts<=range.end;ts+=ANALYTICS_DAY)stamps.push(day(ts));
+    range={...range,start,days,fromDay:day(start),stamps};
+  }
+  const seriesGranularity=range.period==="all"&&range.days>90?"month":"day";
+  const seriesKey=(ts:number)=>seriesGranularity==="month"?day(ts).slice(0,7)+"-01":day(ts);
   const leadById = new Map(allLeads.map(l=>[l.id,l]));
   const leadTuple = (row:RecordRow)=>[row.ts,valueString(row.sessionId,100),row.page].join("|");
   const legacyLeadIndex = new Map<string,RecordRow[]>();
@@ -219,11 +239,22 @@ export function buildAnalyticsInsights(input: {views:RecordRow[];events:RecordRo
     if(!legacyLeadIndex.has(tuple))legacyLeadIndex.set(tuple,[]);
     legacyLeadIndex.get(tuple)!.push(lead);
   }
+  const quoteEventInput=sanitizedEvents.filter(e=>e.type==="quote_form_submit"),eventTuples=new Map<string,RecordRow[]>(),explicitEventLeads=new Map<string,RecordRow[]>();
+  for(const event of quoteEventInput){const tuple=leadTuple(event);if(!eventTuples.has(tuple))eventTuples.set(tuple,[]);eventTuples.get(tuple)!.push(event);}
+  for(const lead of allLeads)if(valueString(lead.eventId,100)){if(!explicitEventLeads.has(lead.eventId))explicitEventLeads.set(lead.eventId,[]);explicitEventLeads.get(lead.eventId)!.push(lead);}
+  const matchedLeads=new Set<RecordRow>(),eventLead=new Map<RecordRow,RecordRow>();let ambiguousMatches=0;
+  for(const event of quoteEventInput){
+    const candidates=new Set<RecordRow>();
+    for(const key of [event.leadId,event.id,event.eventId?"v2_"+event.eventId:null])if(typeof key==="string"&&leadById.has(key))candidates.add(leadById.get(key)!);
+    const explicit=explicitEventLeads.get(event.eventId);if(explicit?.length===1)candidates.add(explicit[0]);else if(explicit&&explicit.length>1)ambiguousMatches++;
+    let lead=candidates.size===1?[...candidates][0]:undefined;
+    if(candidates.size>1)ambiguousMatches++;
+    if(!lead&&candidates.size===0&&event.trackingVersion!==2){const tuple=leadTuple(event),legacy=legacyLeadIndex.get(tuple);if(legacy?.length===1&&eventTuples.get(tuple)?.length===1)lead=legacy[0];else if(legacy?.length)ambiguousMatches++;}
+    if(lead&&!matchedLeads.has(lead)){eventLead.set(event,lead);matchedLeads.add(lead);}else if(lead)ambiguousMatches++;
+  }
   const leadFor = (row:RecordRow):RecordRow|undefined => {
-    if(row.leadType==="quote_form_submit")return row;
-    if(row.trackingVersion===2)return leadById.get(row.id)||leadById.get("v2_"+row.eventId);
-    const candidates=legacyLeadIndex.get(leadTuple(row));
-    return candidates?.length===1?candidates[0]:undefined;
+    if(row.recordOrigin==="lead_record")return typeof row.leadId==="string"?leadById.get(row.leadId)||row:row;
+    return eventLead.get(row);
   };
   const quoteOrigin = (row:RecordRow) => {
     const view=viewById.get(row.pageViewId);
@@ -241,6 +272,10 @@ export function buildAnalyticsInsights(input: {views:RecordRow[];events:RecordRo
   const views = allViews.filter(v=>v.viewSeen===true&&inRange(v)&&matches(v));
   const legacyViews = sanitizedEvents.filter(e=>e.type==="page_view"&&e.trackingVersion!==2&&inRange(e)&&matches(e));
   const actions = sanitizedEvents.filter(e=>COMMERCIAL.has(e.type)&&inRange(e)&&matches(e));
+  // Standalone lead documents are evidence of a stored quotation, not invented
+  // page views or navigation. Matched event/lead pairs count exactly once.
+  const orphanLeads=allLeads.filter(lead=>!matchedLeads.has(lead));
+  for(const lead of orphanLeads)if((inRange(lead)||range.period==="all"&&lead.ts===null)&&matches(lead))actions.push({...lead,id:"lead_"+publicAnalyticsId(lead.id),leadId:lead.id,recordOrigin:"lead_record"});
   const quoteEvents = actions.filter(e=>e.type==="quote_form_submit");
   const totals = newBucket(), pages = new Map<string,Bucket>();
   const sourceBuckets = new Map<string,Bucket & {source:string;medium:string;campaign:string}>();
@@ -254,25 +289,27 @@ export function buildAnalyticsInsights(input: {views:RecordRow[];events:RecordRo
   for(const view of [...views,...legacyViews]) {
     const pb=pageBucket(view.page),sb=sourceBucket(view);
     for(const bucket of [totals,pb,sb]){bucket.pageViews++;identify(bucket,view);}
-    series.get(day(view.ts))!.pageViews++;
+    series.get(seriesKey(view.ts))!.pageViews++;
     if(view.trackingVersion!==2)continue;
     if(view.durationMeasured===true&&finite(view.durationMs)&&view.durationMs>=0&&view.durationMs<=MAX_ACTIVE){totals.durations.push(view.durationMs);pb.durations.push(view.durationMs);}
     if(view.scrollMeasured===true&&finite(view.scrollPercent)&&view.scrollPercent>=0&&view.scrollPercent<=100){totals.scrolls.push(view.scrollPercent);pb.scrolls.push(view.scrollPercent);}
     if(!analyticsPage(view.previousPage)){totals.entries++;pb.entries++;}
   }
   for(const event of actions) {
-    const pb=pageBucket(event.page),sb=sourceBucket(event);
-    for(const bucket of [totals,pb,sb]) {
-      identify(bucket,event);
+    const pb=event.page?pageBucket(event.page):null,sb=sourceBucket(event);
+    for(const bucket of [totals,...(pb?[pb]:[]),sb]) {
+      // A stored lead proves a quotation, not an independently observed visit.
+      // It may convert an already observed session, but never creates one.
+      if(event.recordOrigin!=="lead_record")identify(bucket,event);
       if(event.type==="quote_cta_click")bucket.quoteCtaClicks++;
       if(event.type==="quote_form_start")bucket.quoteStarts++;
       if(WHATSAPP.has(event.type))bucket.whatsappClicks++;
       if(event.type==="quote_form_submit"){
         bucket.quoteSubmits++;
-        if(valueString(event.sessionId,100))bucket.conversionsSet.add(event.sessionId);
+        if(valueString(event.sessionId,100)&&(event.recordOrigin!=="lead_record"||bucket.sessionsSet.has(event.sessionId)))bucket.conversionsSet.add(event.sessionId);
       }
     }
-    if(event.type==="quote_form_submit")series.get(day(event.ts))!.quoteSubmits++;
+    if(event.type==="quote_form_submit"&&rowTime(event)!==null)series.get(seriesKey(event.ts))!.quoteSubmits++;
   }
   // Attribution is a separate metric: a city page may send a visitor to the
   // quote form on Home, without the submission having happened on that city URL.
@@ -294,9 +331,9 @@ export function buildAnalyticsInsights(input: {views:RecordRow[];events:RecordRo
   }
   for(const sessionViews of sessions.values())sessionViews.sort((a,b)=>a.ts-b.ts||String(a.pageViewId).localeCompare(String(b.pageViewId)));
   const truncatedCollections=input.truncatedCollections||[];
-  const completeSessions=!truncatedCollections.includes("analytics_pageviews")&&!truncatedCollections.includes("analytics_events");
+  const completeSessions=!truncatedCollections.includes("analytics_pageviews")&&!truncatedCollections.includes("analytics_events")&&!truncatedCollections.includes("analytics_leads");
   const lastQuoteTs = new Map<string,number>();
-  for(const event of sanitizedEvents)if(event.type==="quote_form_submit"&&valueString(event.sessionId,100))lastQuoteTs.set(event.sessionId,Math.max(lastQuoteTs.get(event.sessionId)||0,event.ts));
+  for(const event of [...sanitizedEvents,...orphanLeads])if(event.type==="quote_form_submit"&&rowTime(event)!==null&&valueString(event.sessionId,100))lastQuoteTs.set(event.sessionId,Math.max(lastQuoteTs.get(event.sessionId)||0,event.ts));
   let endedSessions=0,bouncedSessions=0;
   for(const [sessionId,sessionViews] of sessions) {
     const last=sessionViews[sessionViews.length-1],first=sessionViews[0];
@@ -314,18 +351,19 @@ export function buildAnalyticsInsights(input: {views:RecordRow[];events:RecordRo
     return transitionMap.get(transitionKey)!;
   };
   for(const view of views){const prior=analyticsPage(view.previousPage);if(prior&&prior!==view.page)transition(prior,view.page).count++;}
-  for(const event of quoteEvents){const view=viewById.get(event.pageViewId),prior=analyticsPage(event.previousPage)||analyticsPage(view?.previousPage);if(prior&&prior!==event.page)transition(prior,event.page).quoteSubmits++;}
-  const journeys = [...quoteEvents].sort((a,b)=>b.ts-a.ts).slice(0,100).map(event=> {
+  for(const event of quoteEvents){const view=viewById.get(event.pageViewId),prior=analyticsPage(event.previousPage)||analyticsPage(view?.previousPage);if(event.page&&prior&&prior!==event.page)transition(prior,event.page).quoteSubmits++;}
+  const journeys = quoteEvents.filter(event=>event.page&&rowTime(event)!==null).sort((a,b)=>b.ts-a.ts).slice(0,100).map(event=> {
     const view=viewById.get(event.pageViewId);
     const previousPage=analyticsPage(event.previousPage)||analyticsPage(view?.previousPage);
     const landingPage=analyticsPage(event.landingPage)||analyticsPage(view?.landingPage);
     const quoteSourcePage=analyticsPage(event.quoteSourcePage)||analyticsPage(view?.quoteSourcePage);
     const steps=(sessions.get(event.sessionId)||[]).filter(v=>v.ts<=event.ts).map(v=>({page:v.page,ts:v.ts}));
-    return {id:valueString(event.id,200)||valueString(event.eventId,100),ts:event.ts,page:event.page,previousPage:previousPage||null,landingPage:landingPage||null,quoteSourcePage:quoteSourcePage||null,device:rowDevice(event),source:rowSource(event,view).source,attributionKnown:event.trackingVersion===2&&!!view,steps:steps.slice(-20),truncatedSteps:steps.length>20};
+    return {id:publicAnalyticsId(event.id)||publicAnalyticsId(event.eventId),ts:event.ts,page:event.page,previousPage:previousPage||null,landingPage:landingPage||null,quoteSourcePage:quoteSourcePage||null,device:rowDevice(event),source:rowSource(event,view).source,attributionKnown:event.trackingVersion===2&&!!view,steps:steps.slice(-20),truncatedSteps:steps.length>20};
   });
   const scrollDepth = [25,50,75,100].map(percent=>({percent,views:totals.scrolls.filter(value=>value>=percent).length,sampleViews:totals.scrolls.length,rate:totals.scrolls.length?round(totals.scrolls.filter(value=>value>=percent).length/totals.scrolls.length*100):null}));
 
   const geographyBuckets = new Map<string,{place:AnalyticsPlace;basis:GeoBasis;pageViews:number;quoteSubmits:number;sessions:Set<string>}>();
+  const measuredSessions=new Set([...views,...legacyViews,...actions.filter(row=>row.recordOrigin!=="lead_record")].map(row=>valueString(row.sessionId,100)).filter(Boolean));
   const geoQuality = Object.fromEntries((["visitor","page","lead"] as GeoBasis[]).map(basis=>[basis,{locatedViews:0,unlocatedViews:0,foreignViews:0,locatedQuotes:0,unlocatedQuotes:0,foreignQuotes:0}])) as Record<GeoBasis,{locatedViews:number;unlocatedViews:number;foreignViews:number;locatedQuotes:number;unlocatedQuotes:number;foreignQuotes:number}>;
   const geoRecord = (row:RecordRow,basis:GeoBasis,metric:"pageViews"|"quoteSubmits") => {
     const place=placeFor(row,basis),quality=geoQuality[basis],suffix=metric==="pageViews"?"Views":"Quotes";
@@ -336,33 +374,44 @@ export function buildAnalyticsInsights(input: {views:RecordRow[];events:RecordRo
     if(!geographyBuckets.has(geoKey))geographyBuckets.set(geoKey,{place,basis,pageViews:0,quoteSubmits:0,sessions:new Set()});
     const bucket=geographyBuckets.get(geoKey)!;
     bucket[metric]++;
-    if(valueString(row.sessionId,100))bucket.sessions.add(row.sessionId);
+    if(valueString(row.sessionId,100)&&(row.recordOrigin!=="lead_record"||measuredSessions.has(row.sessionId)))bucket.sessions.add(row.sessionId);
   };
   for(const view of [...views,...legacyViews])for(const basis of ["visitor","page"] as GeoBasis[])geoRecord(view,basis,"pageViews");
   for(const quote of quoteEvents)for(const basis of ["visitor","page"] as GeoBasis[])geoRecord(quote,basis,"quoteSubmits");
-  for(const lead of allLeads.filter(l=>inRange(l)&&baseMatches(l)&&geoMatches(l)))geoRecord(lead,"lead","quoteSubmits");
+  for(const quote of quoteEvents)geoRecord(quote,"lead","quoteSubmits");
+  const undated=orphanLeads.filter(lead=>lead.ts===null&&matches(lead));
+  const selectedLeads:RecordRow[]=[...quoteEvents,...(range.period==="all"?[]:undated.map<RecordRow>(lead=>({...lead,id:"lead_"+publicAnalyticsId(lead.id),leadId:lead.id,recordOrigin:"lead_record",outsidePeriod:true})))];
+  const leadRows=selectedLeads.map(row=>{
+    const lead=leadFor(row),place=placeFromLead(lead),view=viewById.get(row.pageViewId),originalId=lead?.id||row.leadId;
+    const historical=row.trackingVersion!==2&&row.collectionMode!=="lead_only";
+    return {id:publicAnalyticsId(row.id)||publicAnalyticsId(row.eventId),leadId:typeof originalId==="string"&&/^[A-Za-z0-9_-]{1,200}$/.test(originalId)?originalId:null,ts:rowTime(row),page:row.page||null,device:rowDevice(row),city:place?.city||null,state:place?.state||null,provenance:row.recordOrigin==="lead_record"?"lead_record":"tracked_event",eventMatched:eventLead.has(row),trackingKnown:row.trackingVersion===2&&!!view,historical,datePrecision:row.datePrecision||lead?.datePrecision||"millisecond",outsidePeriod:row.outsidePeriod===true};
+  }).sort((a,b)=>(b.ts??-1)-(a.ts??-1)||a.id.localeCompare(b.id));
+  const selectedTimes=quoteEvents.map(rowTime).filter((time):time is number=>time!==null);
+  const observedEventSubmits=quoteEvents.filter(row=>row.recordOrigin!=="lead_record").length;
+  const leadSummary={total:quoteEvents.length,matchedEvents:quoteEvents.filter(row=>eventLead.has(row)).length,historicalWithoutEvent:quoteEvents.filter(row=>row.recordOrigin==="lead_record"&&row.trackingVersion!==2&&row.collectionMode!=="lead_only").length,recordOnlySubmits:quoteEvents.length-observedEventSubmits,observedEventSubmits,withoutDate:undated.length,withoutPage:quoteEvents.filter(row=>!row.page).length,withoutDevice:quoteEvents.filter(row=>rowDevice(row)==="unknown").length,withoutLocation:quoteEvents.filter(row=>!placeFromLead(leadFor(row))).length,earliestAt:selectedTimes.length?Math.min(...selectedTimes):null,latestAt:selectedTimes.length?Math.max(...selectedTimes):null,ambiguousMatches};
   const viewPages=new Set(views.map(view=>view.page));
   const totalMetrics={...metrics(totals,completeSessions&&endedSessions>0),bounceRate:endedSessions?round(bouncedSessions/endedSessions*100):null,endedSessions};
   if(geoFiltered&&range.geoBasis!=="page")totalMetrics.heatClicks=null;
   return {
-    schemaVersion:2,timezone:"UTC",days:range.days,fromDay:range.fromDay,toDay:range.toDay,
+    schemaVersion:2,timezone:"UTC",period:range.period,seriesGranularity,days:range.days,fromDay:range.fromDay,toDay:range.toDay,
     filter:{page:range.page||"all",device:range.device,geoBasis:range.geoBasis,city:range.city,state:range.state},
     totals:totalMetrics,
     pages:[...pages].map(([page,bucket])=>({page,...pageMetadata(page),...metrics(bucket,completeSessions&&endedSessions>0&&viewPages.has(page)),attributedQuotes:bucket.attributedQuotes||0,heatClicks:geoFiltered&&range.geoBasis!=="page"?null:bucket.heatClicks})).sort((a,b)=>b.pageViews-a.pageViews||b.quoteSubmits-a.quoteSubmits||a.page.localeCompare(b.page)),
     series:[...series.values()],
     sources:[...sourceBuckets.values()].map(bucket=>({source:bucket.source,medium:bucket.medium,campaign:bucket.campaign,...metrics(bucket,false)})).sort((a,b)=>b.sessions-a.sessions||b.quoteSubmits-a.quoteSubmits),
     transitions:[...transitionMap.values()].sort((a,b)=>b.count-a.count||b.quoteSubmits-a.quoteSubmits),
-    quoteJourneys:journeys,scrollDepth,
+    quoteJourneys:journeys,scrollDepth,leads:leadRows,leadSummary,
     geography:[...geographyBuckets.values()].map(bucket=>({...bucket.place,basis:bucket.basis,pageViews:bucket.basis==="lead"?null:bucket.pageViews,quoteSubmits:bucket.quoteSubmits,sessions:bucket.sessions.size})).sort((a,b)=>b.quoteSubmits-a.quoteSubmits||(b.pageViews||0)-(a.pageViews||0)||a.city.localeCompare(b.city)),
     geo:{...geoQuality,lead:{...geoQuality.lead,locatedViews:null,unlocatedViews:null,foreignViews:null}},
-    quality:{legacyViews:legacyViews.length,v2Views:views.length,durationSamples:totals.durations.length,scrollSamples:totals.scrolls.length,legacyQuotes:quoteEvents.filter(e=>e.trackingVersion!==2).length,attributedQuotes:quoteEvents.filter(e=>e.trackingVersion===2&&viewById.has(e.pageViewId)).length,unidentifiedSessions:[...views,...legacyViews,...actions].filter(r=>!valueString(r.sessionId,100)).length,bounceSamples:endedSessions,quoteJourneysTruncated:quoteEvents.length>100,sessionWindowComplete:completeSessions,truncated:truncatedCollections.length>0,truncatedCollections,limit:ANALYTICS_LIMIT},
+    quality:{legacyViews:legacyViews.length,v2Views:views.length,durationSamples:totals.durations.length,scrollSamples:totals.scrolls.length,legacyQuotes:quoteEvents.filter(e=>e.trackingVersion!==2&&e.collectionMode!=="lead_only").length,attributedQuotes:quoteEvents.filter(e=>e.trackingVersion===2&&viewById.has(e.pageViewId)).length,unidentifiedSessions:[...views,...legacyViews,...actions].filter(r=>!valueString(r.sessionId,100)).length,bounceSamples:endedSessions,quoteJourneysTruncated:quoteEvents.length>100,sessionWindowComplete:completeSessions,truncated:truncatedCollections.length>0,truncatedCollections,limit:ANALYTICS_LIMIT},
     definitions:{
       pageViews:"Visualizações registradas, incluindo o histórico compatível. Recarregar a página conta uma nova visualização.",
       sessions:"IDs de sessão observados em visualizações ou ações comerciais no período; a sessão do coletor expira após 30 minutos sem atividade.",
       avgActiveDurationMs:"Média do tempo ativo cumulativo medido por visualização v2. Abas ocultas e tempo sem atividade não são somados. Histórico sem medição fica fora da média.",
       avgScrollPercent:"Média da maior profundidade alcançada por visualização com medição de rolagem.",
       conversionRate:"Sessões com formulário de cotação enviado / sessões observadas, em percentual de 0 a 100. Não representa venda nem confirmação de recebimento no WhatsApp.",
-      quoteSubmits:"Evento do formulário validado e encaminhado pelo fluxo existente; cliques em botão e início de preenchimento são etapas distintas.",
+      quoteSubmits:"Cotações registradas: união dos eventos de envio observados e dos documentos de lead sem evento correspondente, com reconciliação por identificadores ou tupla legada única. Não cria visitas, tempo ativo ou vendas.",
+      leadSummary:"Total de cotações no recorte e cobertura dos registros de origem. Sem data é identificado separadamente; no histórico completo entra no total, mas nunca ganha uma data artificial na série.",
       attributedQuotes:"Cotações associadas à página de origem: quoteSourcePage, página anterior, página de entrada ou página do formulário, nessa ordem. Separadas de envios que aconteceram literalmente naquela URL.",
       sources:"Origem registrada na sessão; dados antigos sem origem permanecem como not_recorded.",
       exits:"Última página observada de sessões v2 com início conhecido e sem nova atividade há pelo menos 30 minutos. Sem amostra completa ou com dados truncados, o resultado fica indisponível.",
@@ -385,15 +434,25 @@ export async function analyticsRevision(db:any) {
 }
 
 const insightsCaches=new WeakMap<object,Map<string,{expiresAt:number;value:any}>>();
+const leadArchiveCaches=new WeakMap<object,{expiresAt:number;revision:number;records:RecordRow[];truncated:boolean}>();
+async function loadLeadArchive(db:any,revision:number,now:number){
+  const cached=leadArchiveCaches.get(db);if(cached&&cached.expiresAt>now&&cached.revision===revision)return cached;
+  // A numeric ts range omits old documents with string/Timestamp dates or no
+  // date. Read a bounded, stable document-id window and interpret it in memory.
+  let selection=db.collection("analytics_leads").orderBy("__name__","asc").limit(ANALYTICS_LIMIT+1);
+  if(typeof selection.select==="function")selection=selection.select("leadType","page","pagePath","pathname","page_url","ts","createdAt","created_at","timestamp","date","day","device","viewportW","sessionId","anonId","pageViewId","eventId","trackingVersion","collectionMode","visitorGeo","quoteSourcePage","previousPage","landingPage","leadCity","leadState","city","state","lead.city","lead.state","cidade","estado","utmSource","utmMedium","utmCampaign","referrerHost");
+  const snapshot=await selection.get(),value={expiresAt:now+300000,revision,records:snapshot.docs.slice(0,ANALYTICS_LIMIT).map((doc:any)=>({...doc.data(),id:doc.id})),truncated:snapshot.docs.length>ANALYTICS_LIMIT};
+  leadArchiveCaches.set(db,value);return value;
+}
 export async function loadAnalyticsInsights(db:any, query:Record<string,any>, now=Date.now()) {
   const range=insightsRange(query,now);
   const revision=await analyticsRevision(db);
   if(!insightsCaches.has(db))insightsCaches.set(db,new Map());
   const cache=insightsCaches.get(db)!;
-  const cacheKey=JSON.stringify([range.fromDay,range.toDay,range.page,range.device,range.geoBasis,range.city,range.state,revision.leadRevision]);
+  const cacheKey=JSON.stringify([range.period,range.fromDay,range.toDay,range.page,range.device,range.geoBasis,range.city,range.state,revision.leadRevision]);
   const cached=cache.get(cacheKey);
   if(cached&&cached.expiresAt>now)return cached.value;
-  const names=["analytics_pageviews","analytics_events","analytics_heatmap_bins","analytics_leads"];
+  const names=["analytics_pageviews","analytics_events","analytics_heatmap_bins"];
   const snapshots=await Promise.all(names.map(name=>{
     const context=name==="analytics_pageviews"||name==="analytics_events";
     // Numeric timestamps have a single-field index already used by the legacy
@@ -401,11 +460,12 @@ export async function loadAnalyticsInsights(db:any, query:Record<string,any>, no
     let selection=name==="analytics_heatmap_bins"
       ?db.collection(name).where("day",">=",range.fromDay).where("day","<=",range.toDay).orderBy("day","desc").limit(ANALYTICS_LIMIT+1)
       :db.collection(name).where("ts",">=",context?range.start-ANALYTICS_DAY:range.start).where("ts","<=",context?range.end+ANALYTICS_DAY:range.end).orderBy("ts","desc").limit(ANALYTICS_LIMIT+1);
-    if(name==="analytics_leads"&&typeof selection.select==="function")selection=selection.select("leadType","page","ts","day","device","sessionId","pageViewId","trackingVersion","visitorGeo","quoteSourcePage","previousPage","landingPage","leadCity","leadState");
     return selection.get();
   }));
-  const records=snapshots.map(snap=>snap.docs.slice(0,ANALYTICS_LIMIT).map((doc:any)=>({id:doc.id,...doc.data()})));
-  const value={...buildAnalyticsInsights({views:records[0],events:records[1],bins:records[2],leads:records[3],truncatedCollections:names.filter((_,i)=>snapshots[i].docs.length>ANALYTICS_LIMIT)},range,now),revision,generatedAt:new Date(now).toISOString(),cacheTtlSeconds:300};
+  const archive=await loadLeadArchive(db,revision.leadRevision,now);
+  const records=snapshots.map(snap=>snap.docs.slice(0,ANALYTICS_LIMIT).map((doc:any)=>({...doc.data(),id:doc.id})));
+  const truncated=names.filter((_,i)=>snapshots[i].docs.length>ANALYTICS_LIMIT);if(archive.truncated)truncated.push("analytics_leads");
+  const value={...buildAnalyticsInsights({views:records[0],events:records[1],bins:records[2],leads:archive.records,truncatedCollections:truncated},range,now),revision,generatedAt:new Date(now).toISOString(),cacheTtlSeconds:300};
   if(cache.size>=50)cache.delete(cache.keys().next().value!);
   cache.set(cacheKey,{expiresAt:now+300000,value});
   return value;

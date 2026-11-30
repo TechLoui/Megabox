@@ -14,7 +14,7 @@
   const now = () => Date.now();
   const idPattern = /^[A-Za-z0-9_-]{8,100}$/;
   const publicPaths = Array.isArray(config.publicPaths) ? new Set(config.publicPaths.map(canonical).filter(Boolean)) : null;
-  const listeners = [], retries = new Set(), historyHooks = [], recentQuotes = new Map();
+  const listeners = [], retries = new Set(), historyHooks = [], recentQuotes = new Map(), pendingLeads = new Map();
   let disposed = false, view = null, session = null, timer = null, lastClick = -Infinity, lastStorage = -Infinity;
   let geoToken = '', geoExpiresAt = 0, geoPromise = null, geoAbort = null, geoAttemptAt = -Infinity;
   let visible = document.visibilityState !== 'hidden', focused = typeof document.hasFocus !== 'function' || document.hasFocus();
@@ -45,6 +45,11 @@
       || new window.URLSearchParams(window.location.search).get('heatmap') === '1';
   }
   function allowed(path) { return !blocked() && !privatePath(path) && (!publicPaths || publicPaths.has(path)); }
+  function leadAllowed() {
+    let frame=true;try { frame=window.self!==window.top; } catch (_) {}
+    const path=canonical(window.location.href);
+    return !disposed&&config.enabled!==false&&!frame&&!privatePath(path)&&(!publicPaths||publicPaths.has(path))&&new window.URLSearchParams(window.location.search).get('heatmap')!=='1';
+  }
   function contextPath(value) { const path = canonical(value); return !privatePath(path) && (!publicPaths || publicPaths.has(path)) ? path : ''; }
   function uuid() {
     try { if (window.crypto?.randomUUID) return window.crypto.randomUUID(); } catch (_) {}
@@ -119,21 +124,37 @@
       viewStartedAt:view.started,activeDurationMs:Math.round(view.active),scrollPercent:view.maxScroll,
       device:view.device,...(geoToken && geoExpiresAt > now() ? {geoToken} : {})};
   }
-  function send(payload) {
-    if (blocked() || !allowed(payload.page)) return;
+  function backupPendingLeads() {
+    if(!leadAllowed()||!ownBeacon)return;
+    for(const item of pendingLeads.values()){
+      if(optedOut()&&!item.leadOnly)continue;
+      try { ownBeacon(ENDPOINT,new window.Blob([item.json],{type:'application/json'})); } catch (_) {}
+    }
+  }
+  function send(payload, leadOnly=false) {
+    const permitted=()=>leadOnly?leadAllowed():!blocked()&&allowed(payload.page);
+    if (!permitted()) return;
     let json;
     try { json = JSON.stringify(payload); if (json.length > 60000) return; } catch (_) { return; }
-    try { if (ownBeacon && ownBeacon(ENDPOINT, new window.Blob([json], {type:'application/json'}))) return; } catch (_) {}
+    const critical=payload.type==='quote_form_submit';
+    if(!critical||!ownFetch)try { if (ownBeacon && ownBeacon(ENDPOINT, new window.Blob([json], {type:'application/json'}))) return; } catch (_) {}
     if (!ownFetch) return;
+    if(critical&&pendingLeads.size>=20&&!pendingLeads.has(payload.eventId)){try {if(ownBeacon)ownBeacon(ENDPOINT,new window.Blob([json],{type:'application/json'}));}catch(_){}return;}
+    if(critical)pendingLeads.set(payload.eventId,{json,leadOnly});
+    const done=()=>{if(critical)pendingLeads.delete(payload.eventId);};
     const attempt = count => {
-      if (disposed || blocked()) return;
+      if (!permitted()) return done();
       let promise;
       try { promise = ownFetch(ENDPOINT, {method:'POST',headers:{'Content-Type':'application/json'},body:json,keepalive:true,credentials:'omit'}); }
       catch (_) { return retry(count); }
-      Promise.resolve(promise).then(response => { if (response && (response.status === 429 || response.status >= 500)) retry(count); }, () => retry(count));
+      Promise.resolve(promise).then(response => { if (response && (response.status === 429 || response.status >= 500)) retry(count); else done(); }, () => retry(count));
     };
     const retry = count => {
-      if (count >= 2 || retries.size >= 30 || blocked() || document.visibilityState === 'hidden') return;
+      if(!permitted())return done();
+      if (count >= 2 || retries.size >= 30 || document.visibilityState === 'hidden') {
+        if(critical&&ownBeacon)try { ownBeacon(ENDPOINT,new window.Blob([json],{type:'application/json'})); } catch (_) {}
+        return done();
+      }
       const token = window.setTimeout(() => { retries.delete(token); attempt(count + 1); }, count ? 3000 : 1000);
       retries.add(token);
     };
@@ -264,6 +285,14 @@
   function handleLegacy(payload) {
     if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return false;
     const type = payload.type;
+    // DNT/GPC stop behavioural tracking, while a submitted commercial request
+    // keeps only the explicitly submitted contact fields, without visitor IDs.
+    if(type==='quote_form_submit'&&optedOut()&&leadAllowed()) {
+      const copy=legacyCopy(payload);delete copy.durationMs;delete copy.photoIndex;let key;try {key=hash(JSON.stringify(copy));}catch(_){return true;}
+      const previous=recentQuotes.get(key);if(previous&&now()-previous.ts<2000)return true;
+      recentQuotes.set(key,{ts:now()});if(recentQuotes.size>20)recentQuotes.delete(recentQuotes.keys().next().value);
+      send({privacyMode:'lead_only',type,eventId:uuid(),page:canonical(window.location.href),...copy},true);return true;
+    }
     if (blocked() || privatePath(canonical(window.location.href))) return true;
     if (payload.trackingVersion === 2) return false;
     if (!allowed(canonical(window.location.href))) return false;
@@ -298,11 +327,12 @@
     }, 15000);
   }
   const api = {handleLegacy,dispose() {
-    finish('exit'); disposed = true; geoAbort?.abort(); if (timer !== null) window.clearInterval(timer);
+    finish('exit'); backupPendingLeads(); disposed = true; geoAbort?.abort(); if (timer !== null) window.clearInterval(timer);
     for (const token of retries) window.clearTimeout(token); retries.clear();
     listeners.splice(0).forEach(remove => remove());
     for (const [key, original, hook] of historyHooks) if (window.history[key] === hook) window.history[key] = original;
   }};
+  if(leadAllowed())listen(window,'pagehide',backupPendingLeads);
   if (!blocked()) {
     listen(document, 'visibilitychange', () => { accrue(); visible = document.visibilityState !== 'hidden'; flush(visible ? 'visible' : 'hidden', true); if (visible) activity(); });
     listen(window, 'blur', () => { accrue(); focused = false; flush('blur', true); });

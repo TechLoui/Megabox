@@ -10,7 +10,7 @@
     "build": "node scripts/prepare-geoip.cjs && tsc",
     "start": "node dist/index.js",
     "test:bubble": "tsx --test tests/bubble-validation.test.ts tests/bubble-clients.test.ts tests/bubble-shipments.test.ts tests/bubble-legacy-files.test.ts tests/bubble-security.test.ts tests/bubble-operations.test.ts tests/bubble-router.test.ts tests/bubble-legacy-router.test.ts",
-    "test:analytics": "tsx --test tests/analytics-v2.test.ts tests/analytics-http.test.ts tests/analytics-parity.test.ts tests/analytics-location.test.ts",
+    "test:analytics": "tsx --test tests/analytics-v2.test.ts tests/analytics-historical.test.ts tests/analytics-http.test.ts tests/analytics-parity.test.ts tests/analytics-location.test.ts tests/analytics-lead-only.test.ts",
     "bubble:credentials": "tsx scripts/prepare-bubble-credentials.ts"
   },
   "dependencies": {

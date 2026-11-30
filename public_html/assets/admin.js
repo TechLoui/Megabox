@@ -234,7 +234,7 @@ if (typeof window !== 'undefined') (() => {
   const button = (text, action, id = '', style = '', glyph = '') => `<button type="button" class="btn ${style}" data-action="${esc(action)}"${id ? ` data-id="${esc(id)}"` : ''}${actionAttributes(action)}>${glyph ? icon(glyph) : ''}${esc(text)}</button>`;
   const actionIcon = (text, action, id, glyph, extra = '') => `<button type="button" class="icon-button ${extra}" data-action="${esc(action)}" data-id="${esc(id)}" title="${esc(text)}" aria-label="${esc(text)}"${actionAttributes(action)}>${icon(glyph)}</button>`;
   const labels = {overview:['Visão geral','Os principais movimentos da sua operação, em um só lugar.'],shipments:['Envios','Acompanhe cada entrega, do registro à confirmação.'],clients:['Clientes','Relacionamentos, filiais e acessos em um só lugar.'],users:['Usuários','Gerencie os perfis e as permissões da sua equipe.'],catalog:['Produtos e serviços','Organize os itens e as categorias do seu catálogo.'],reports:['Relatórios','Transforme os contatos do site em decisões para o negócio.'],heatmap:['Mapa de calor','Acessos, cidades, permanência e caminhos até a cotação.']};
-  const state = {tab:'overview',dashboardDays:30,updatedAt:null,loading:true,refreshing:false,loaded:{},clients:[],shipments:[],statuses:[],invites:[],catalog:[],users:[],sellers:[],documents:[],errors:{},filters:{},pages:{},report:null,heatmap:null,analyticsAuto:true,analyticsBackground:false,analyticsPageIndex:0,analyticsMapGroup:'states',analyticsMapMetric:'pageViews',reportFilters:{days:'7',fromDay:'',toDay:''},heatFilters:{page:'all',device:'all',geoBasis:'visitor',city:'',state:'',days:'7',fromDay:'',toDay:''},signed:MegaboxAdminData.createSignedCache(),modal:null,busy:false,reportLoading:false,heatLoading:false};
+  const state = {tab:'overview',dashboardDays:30,updatedAt:null,loading:true,refreshing:false,loaded:{},clients:[],shipments:[],statuses:[],invites:[],catalog:[],users:[],sellers:[],documents:[],errors:{},filters:{},pages:{},report:null,heatmap:null,analyticsAuto:true,analyticsBackground:false,analyticsPageIndex:0,analyticsLeadPageIndex:0,analyticsMapGroup:'states',analyticsMapMetric:'quoteSubmits',reportFilters:{days:'7',fromDay:'',toDay:''},heatFilters:{page:'all',device:'all',geoBasis:'lead',city:'',state:'',days:'all',fromDay:'',toDay:''},signed:MegaboxAdminData.createSignedCache(),modal:null,busy:false,reportLoading:false,heatLoading:false};
   const dialog = $('#app-dialog');
   let dialogCleanup = null;
   const asItems = value => Array.isArray(value) ? value : Array.isArray(value?.items) ? value.items : [];
@@ -467,7 +467,8 @@ if (typeof window !== 'undefined') (() => {
   }
   function periodFields(type) {
     const values = type === 'report' ? state.reportFilters : state.heatFilters;
-    return `<div class="field"><span>Período</span><select name="days">${options([{value:'7',label:'Últimos 7 dias'},{value:'14',label:'Últimos 14 dias'},{value:'30',label:'Últimos 30 dias'},{value:'90',label:'Últimos 90 dias'}],values.days)}</select></div><label class="field"><span>Data inicial</span><input name="fromDay" type="date" value="${esc(values.fromDay)}"></label><label class="field"><span>Data final</span><input name="toDay" type="date" value="${esc(values.toDay)}"></label>`;
+    const periods=[{value:'7',label:'Últimos 7 dias'},{value:'14',label:'Últimos 14 dias'},{value:'30',label:'Últimos 30 dias'},{value:'90',label:'Últimos 90 dias'},...(type==='heat'?[{value:'all',label:'Todo o histórico'}]:[])];
+    return `<div class="field"><span>Período</span><select name="days">${options(periods,values.days)}</select></div><label class="field"><span>Data inicial</span><input name="fromDay" type="date" value="${esc(values.fromDay)}"></label><label class="field"><span>Data final</span><input name="toDay" type="date" value="${esc(values.toDay)}"></label>`;
   }
   function filteredLeads() {
     const leads = Array.isArray(state.report?.leads) ? state.report.leads : [];
@@ -495,10 +496,10 @@ if (typeof window !== 'undefined') (() => {
   }
   function periodQuery(values) {
     const query = new URLSearchParams();
-    if (values.fromDay && values.toDay) {query.set('fromDay',values.fromDay);query.set('toDay',values.toDay);} else query.set('days',values.days || '7');return query;
+    if (values.fromDay && values.toDay) {query.set('fromDay',values.fromDay);query.set('toDay',values.toDay);} else if(values.days==='all')query.set('period','all');else query.set('days',values.days || '7');return query;
   }
   const heatPages = Array.isArray(config.analyticsPages) ? config.analyticsPages.filter(item=>window.MegaboxAnalyticsPanel?.path(item.value)) : [{value:'/',label:'Página inicial'},{value:'/catalogo',label:'Catálogo'}];
-  let analyticsRequestId=0,analyticsTimer=null,analyticsLastRefresh=0,analyticsRevision=null,analyticsLastPoll=0;
+  let analyticsRequestId=0,analyticsLeadRequestId=0,analyticsTimer=null,analyticsLastRefresh=0,analyticsRevision=null,analyticsLastPoll=0;
   function formatAnalyticsDateTime(value){const date=new Date(value);return Number.isNaN(date.getTime())?'—':date.toLocaleString('pt-BR',{timeZone:'America/Sao_Paulo'});}
   const analyticsRevisionKey=value=>JSON.stringify([value?.leadRevision??null,value?.lastLeadAt??null]);
   function analyticsQuery(values=state.heatFilters) {
@@ -507,7 +508,7 @@ if (typeof window !== 'undefined') (() => {
     return query;
   }
   function analyticsMarkup() {
-    return window.MegaboxAnalyticsPanel?.render(state.heatmap,{icon,dateTime:formatAnalyticsDateTime,mapData:window.MegaboxBrazilMapData},{query:filter('analyticsPage'),sort:filter('analyticsSort'),pageIndex:state.analyticsPageIndex||0,mapMetric:state.analyticsMapMetric||'pageViews',mapGroup:state.analyticsMapGroup||'states',...state.heatFilters}) || '';
+    return window.MegaboxAnalyticsPanel?.render(state.heatmap,{icon,dateTime:formatAnalyticsDateTime,mapData:window.MegaboxBrazilMapData},{query:filter('analyticsPage'),sort:filter('analyticsSort'),pageIndex:state.analyticsPageIndex||0,mapMetric:state.analyticsMapMetric||'pageViews',mapGroup:state.analyticsMapGroup||'states',leadQuery:filter('analyticsLead'),leadOrigin:filter('analyticsLeadOrigin')||'all',leadSort:filter('analyticsLeadSort')||'recent',leadPageIndex:state.analyticsLeadPageIndex||0,...state.heatFilters}) || '';
   }
   function analyticsLiveStatus() {
     if(!state.analyticsAuto)return 'Atualização automática pausada';
@@ -523,7 +524,7 @@ if (typeof window !== 'undefined') (() => {
     if(!isAdmin)return '<section class="panel">'+empty('Análise do site restrita','O acesso às métricas e às cotações do site está disponível para administradores.')+'</section>';
     const values=state.heatFilters,states=Array.isArray(config.analyticsStates)?config.analyticsStates:[];
     const cities=unique(heatPages.filter(page=>!values.state||page.state===values.state).map(page=>page.city).concat((state.heatmap?.geography||[]).filter(item=>(!values.state||item.state===values.state)&&item.basis===values.geoBasis).map(item=>item.city)).filter(Boolean));
-    const filterSummary=[values.page==='all'?'Todas as páginas':heatPages.find(item=>item.value===values.page)?.label||values.page,values.city||values.state,values.device==='all'?'Todos os dispositivos':values.device,values.fromDay&&values.toDay?values.fromDay+' a '+values.toDay:'Últimos '+values.days+' dias'].filter(Boolean).join(' · ');
+    const filterSummary=[values.page==='all'?'Todas as páginas':heatPages.find(item=>item.value===values.page)?.label||values.page,values.city||values.state,values.device==='all'?'Todos os dispositivos':values.device,values.fromDay&&values.toDay?values.fromDay+' a '+values.toDay:values.days==='all'?'Todo o histórico':'Últimos '+values.days+' dias'].filter(Boolean).join(' · ');
     const content=state.heatLoading&&!state.analyticsBackground?'<div class="loading-state"><span class="spinner"></span><p>Consultando acessos, cidades e conversões...</p></div>':state.heatmap?.schemaVersion===2?analyticsMarkup():empty(state.errors.heatmap?'A análise do site não pôde ser carregada':'Consulte o movimento do site',state.errors.heatmap?'Confira o aviso acima e tente novamente.':'Selecione os filtros para consultar os registros disponíveis.',state.errors.heatmap?button('Tentar novamente','retry-heatmap','','btn-primary','refresh'):'');
     return '<section class="panel analytics-filter-panel"><details id="analytics-filters"'+(state.analyticsFiltersOpen?' open':'')+'><summary><strong>Filtros da análise</strong><span>'+esc(filterSummary)+'</span><b>Ajustar filtros</b></summary><div class="panel-body"><form id="heatmap-filter" class="analytics-filter"><label class="field analytics-filter-page"><span>Página acessada</span><select name="page">'+options([{value:'all',label:'Todas as páginas'},...heatPages],values.page)+'</select></label><label class="field"><span>Dispositivo</span><select name="device">'+options([{value:'all',label:'Todos os dispositivos'},{value:'desktop',label:'Desktop'},{value:'mobile',label:'Mobile'}],values.device)+'</select></label><label class="field"><span>Cidade considerada</span><select name="geoBasis">'+options([{value:'visitor',label:'Origem aproximada do visitante'},{value:'page',label:'Cidade da página acessada'},{value:'lead',label:'Cidade informada na cotação'}],values.geoBasis)+'</select></label><label class="field"><span>Estado</span><select name="state">'+options(states.map(item=>({value:item.code,label:item.name+' · '+item.code})),values.state,'Todos os estados')+'</select></label><label class="field"><span>Cidade</span><input type="search" name="city" list="analytics-city-options" placeholder="Digite a cidade..." value="'+esc(values.city||'')+'" maxlength="100"><datalist id="analytics-city-options">'+cities.map(city=>'<option value="'+esc(city)+'"></option>').join('')+'</datalist></label>'+periodFields('heat')+'<button class="btn btn-primary" type="submit"'+(state.heatLoading?' disabled':'')+'>'+icon('refresh')+(state.heatLoading?'Consultando...':'Aplicar filtros')+'</button><button type="button" class="btn" data-action="analytics-clear">Limpar filtros</button></form><p class="help" style="margin-top:12px">A cidade do visitante, a cidade da página e a cidade declarada na cotação são bases diferentes. O período é agregado em UTC.</p></div></details><div class="analytics-live-row"><span id="analytics-live-status" class="analytics-live-status'+(!state.analyticsAuto?' is-paused':'')+'" role="status">'+esc(analyticsLiveStatus())+'</span><label class="check-field"><input type="checkbox" id="analytics-auto-refresh"'+(state.analyticsAuto?' checked':'')+'> Atualizar automaticamente</label></div></section><div id="analytics-content" aria-busy="'+(state.heatLoading?'true':'false')+'">'+content+'</div>';
   }
@@ -564,9 +565,28 @@ if (typeof window !== 'undefined') (() => {
     const content=window.MegaboxAnalyticsPanel.csv(state.heatmap.pages,filter('analyticsPage'),filter('analyticsSort'));
     const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='megabox-paginas-'+state.heatmap.fromDay+'-a-'+state.heatmap.toDay+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
   }
+  function exportAnalyticsLeadsCSV(){
+    if(!isAdmin||!state.heatmap||!window.MegaboxAnalyticsPanel)return;
+    const content=window.MegaboxAnalyticsPanel.leadsCSV(state.heatmap.leads,filter('analyticsLead'),filter('analyticsLeadOrigin')||'all',filter('analyticsLeadSort')||'recent');
+    const url=URL.createObjectURL(new Blob([content],{type:'text/csv;charset=utf-8'})),link=document.createElement('a');link.href=url;link.download='megabox-leads-resumo-'+state.heatmap.fromDay+'-a-'+state.heatmap.toDay+'.csv';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+  }
+  async function openAnalyticsLead(id){
+    if(!isAdmin||state.tab!=='heatmap'||typeof id!=='string'||!id)return;
+    const requestId=++analyticsLeadRequestId;
+    showDialog('Contato da cotação','Dados do formulário preservados', '<div class="loading-state"><span class="spinner"></span><p>Consultando contato...</p></div>',{kind:'analytics-lead',requestId});
+    try{
+      const response=await api('/api/analytics/lead-records/'+enc(id));
+      if(state.modal?.kind!=='analytics-lead'||state.modal.requestId!==requestId||!dialog.open)return;
+      const item=response?.lead;if(!item||typeof item!=='object')throw new Error('Os dados deste contato não foram encontrados.');
+      const content=`<dl class="detail-grid">${detail('Recebido em',(window.MegaboxAnalyticsPanel?.leadDate(item,formatAnalyticsDateTime)||'Data não registrada')+(item.datePrecision==='day'&&typeof item.ts==='number'?' (sem horário)':''))}${detail('Nome',item.leadName)}${detail('Empresa',item.leadCompany)}${detail('E-mail',item.leadEmail)}${detail('Telefone',item.leadPhone)}${detail('CNPJ',item.leadCnpj)}${detail('Cidade / UF',[item.leadCity,item.leadState].filter(Boolean).join(' / '))}${detail('Interesse',item.itemName||item.itemId)}${detail('Página',item.page||'Página não registrada')}${detail('Dispositivo',item.device==='desktop'?'Desktop':item.device==='mobile'?'Mobile':'Não registrado')}${detail('Quantidade de anexos',String(item.leadAttachmentsCount??0))}${detail('Mensagem',item.leadMessage,true)}</dl><p class="help">Consulta de leitura. O registro original e os dados de contato não foram alterados.</p><div class="dialog-actions">${button('Fechar','dialog-close')}</div>`;
+      showDialog('Contato da cotação','Dados do formulário preservados',content,{kind:'analytics-lead',requestId});
+    }catch(error){
+      if(state.modal?.kind==='analytics-lead'&&state.modal.requestId===requestId&&dialog.open)showDialog('Contato da cotação','Não foi possível concluir a consulta',`<p class="help">${esc(errorText(error))}</p><div class="dialog-actions">${button('Fechar','dialog-close')}</div>`,{kind:'analytics-lead',requestId});
+    }
+  }
   document.addEventListener('click',event=>{
     const place=event.target.closest?.('[data-analytics-place]');if(!place||state.tab!=='heatmap'||!isAdmin)return;
-    event.preventDefault();state.heatFilters={...state.heatFilters,state:place.dataset.state||'',city:place.dataset.city||''};state.analyticsPageIndex=0;loadHeatmap();
+    event.preventDefault();state.heatFilters={...state.heatFilters,state:place.dataset.state||'',city:place.dataset.city||''};state.analyticsPageIndex=0;state.analyticsLeadPageIndex=0;loadHeatmap();
   });
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState!=='hidden')pollAnalytics();});
   document.addEventListener('toggle',event=>{if(event.target.id==='analytics-filters'&&event.target.isConnected)state.analyticsFiltersOpen=event.target.open;},true);
@@ -907,10 +927,14 @@ if (typeof window !== 'undefined') (() => {
       case 'file-open':{target.disabled=true;const tab=window.open('about:blank','_blank');if(tab)tab.opener=null;try{const url=await signedURL(id);if(tab)tab.location.replace(url);else toast('Permita pop-ups para abrir o arquivo.','error');}catch(error){if(tab)tab.close();toast(errorText(error),'error');}finally{target.disabled=false;}break;}
       case 'issue-resolve':{target.disabled=true;try{await api(`/api/shipments/${enc(id)}/issues/${enc(target.dataset.issue)}`,{method:'PATCH',body:{resolved:target.dataset.resolved==='true'}});toast('Ocorrência atualizada.');await loadData({force:true});openShipmentDetail(id);}catch(error){toast(errorText(error),'error');target.disabled=false;}break;}
       case 'analytics-csv':exportAnalyticsCSV();break;
+      case 'analytics-leads-csv':exportAnalyticsLeadsCSV();break;
+      case 'analytics-lead-detail':await openAnalyticsLead(id);break;
+      case 'analytics-leads-prev':state.analyticsLeadPageIndex=Math.max(0,(state.analyticsLeadPageIndex||0)-1);render();break;
+      case 'analytics-leads-next':state.analyticsLeadPageIndex=(state.analyticsLeadPageIndex||0)+1;render();break;
       case 'analytics-pages-prev':state.analyticsPageIndex=Math.max(0,(state.analyticsPageIndex||0)-1);render();break;
       case 'analytics-pages-next':state.analyticsPageIndex=(state.analyticsPageIndex||0)+1;render();break;
-      case 'analytics-clear':state.heatFilters={page:'all',device:'all',geoBasis:'visitor',city:'',state:'',days:'7',fromDay:'',toDay:''};state.analyticsPageIndex=0;loadHeatmap();break;
-      case 'analytics-page':if(heatPages.some(page=>page.value===id)){state.heatFilters={...state.heatFilters,page:id};state.analyticsPageIndex=0;loadHeatmap();}break;
+      case 'analytics-clear':state.heatFilters={page:'all',device:'all',geoBasis:'lead',city:'',state:'',days:'all',fromDay:'',toDay:''};state.analyticsMapMetric='quoteSubmits';state.analyticsPageIndex=0;state.analyticsLeadPageIndex=0;delete state.filters.heatmap;loadHeatmap();break;
+      case 'analytics-page':if(heatPages.some(page=>page.value===id)){state.heatFilters={...state.heatFilters,page:id};state.analyticsPageIndex=0;state.analyticsLeadPageIndex=0;loadHeatmap();}break;
       case 'analytics-journey':{const journey=state.heatmap?.quoteJourneys?.[Number(id)];if(journey&&window.MegaboxAnalyticsPanel)showDialog('Caminho até a cotação','Páginas observadas no período consultado',window.MegaboxAnalyticsPanel.journey(journey,{dateTime:formatAnalyticsDateTime}));break;}
       case 'report-csv':exportCSV();break;case 'report-print':await printReport(target);break;case 'lead-detail':openLead(id);break;
       case 'page-prev':state.pages[state.tab]=Math.max(1,(state.pages[state.tab]||1)-1);render();break;
@@ -938,7 +962,7 @@ if (typeof window !== 'undefined') (() => {
     if(target.id==='panel-search-input'){renderPanelSearch();return;}
     if(target.name==='eta' && target.closest('[data-form="shipment"]')) {target.value=MegaboxAdminData.maskEta(target.value);return;}
     if(!target.matches('[data-filter]'))return;
-    const key=target.dataset.filter;if(key==='analyticsPage'||key==='analyticsSort')state.analyticsPageIndex=0;if(!state.filters[state.tab])state.filters[state.tab]={};state.filters[state.tab][key]=target.value;state.pages[state.tab]=1;
+    const key=target.dataset.filter;if(key==='analyticsPage'||key==='analyticsSort')state.analyticsPageIndex=0;if(['analyticsLead','analyticsLeadOrigin','analyticsLeadSort'].includes(key))state.analyticsLeadPageIndex=0;if(!state.filters[state.tab])state.filters[state.tab]={};state.filters[state.tab][key]=target.value;state.pages[state.tab]=1;
     const start=target.selectionStart,end=target.selectionEnd;render();const next=$(`[data-filter="${key}"]`);next?.focus();if(next?.type==='search')next.setSelectionRange(start,end);
   });
   document.addEventListener('change',async event => {
@@ -952,7 +976,16 @@ if (typeof window !== 'undefined') (() => {
       else {const preview=$(`[data-preview="${target.name}"]`,target.form);if(preview)preview.textContent=Array.from(target.files||[]).map(file=>file.name).join(', ');}
     }
     if(target.id==='analytics-auto-refresh'){state.analyticsAuto=target.checked;syncAnalyticsStatus();if(target.checked)pollAnalytics();}
-    if(target.matches('[data-analytics-map]')){if(target.dataset.analyticsMap==='group')state.analyticsMapGroup=target.value==='cities'?'cities':'states';else state.analyticsMapMetric=target.value==='quoteSubmits'?'quoteSubmits':'pageViews';render();}
+    if(target.name==='days'&&target.form?.id==='heatmap-filter'&&target.value==='all'){target.form.elements.fromDay.value='';target.form.elements.toDay.value='';}
+    if(target.matches('[data-analytics-map]')){
+      if(target.dataset.analyticsMap==='group'){state.analyticsMapGroup=target.value==='cities'?'cities':'states';render();}
+      else if(target.dataset.analyticsMap==='basis'){
+        state.heatFilters.geoBasis=['visitor','page','lead'].includes(target.value)?target.value:'lead';if(state.heatFilters.geoBasis==='lead')state.analyticsMapMetric='quoteSubmits';state.analyticsLeadPageIndex=0;loadHeatmap();
+      }else{
+        state.analyticsMapMetric=target.value==='quoteSubmits'?'quoteSubmits':'pageViews';
+        if(state.analyticsMapMetric==='pageViews'&&state.heatFilters.geoBasis==='lead'){state.heatFilters.geoBasis='visitor';state.analyticsLeadPageIndex=0;loadHeatmap();}else render();
+      }
+    }
   });
   document.addEventListener('submit',event => {
     const form=event.target;
@@ -966,7 +999,7 @@ if (typeof window !== 'undefined') (() => {
       event.preventDefault();const values=Object.fromEntries(new FormData(form).entries());
       if(Boolean(values.fromDay)!==Boolean(values.toDay)){toast('Preencha a data inicial e a data final.','error');return;}
       if(values.fromDay&&values.fromDay>values.toDay){toast('A data inicial deve ser anterior à data final.','error');return;}
-      if(form.id==='report-filter'){state.reportFilters=values;loadReport();}else{state.heatFilters=values;state.analyticsFiltersOpen=false;state.analyticsPageIndex=0;loadHeatmap();}
+      if(form.id==='report-filter'){state.reportFilters=values;loadReport();}else{state.heatFilters=values;if(values.geoBasis==='lead')state.analyticsMapMetric='quoteSubmits';state.analyticsFiltersOpen=false;state.analyticsPageIndex=0;state.analyticsLeadPageIndex=0;loadHeatmap();}
     }
   });
   dialog.addEventListener('cancel',event=>{event.preventDefault();if(!state.busy)closeDialog();});
@@ -1050,6 +1083,6 @@ if (typeof window !== 'undefined') (() => {
   updateCollapseControl();updateThemeControl();
   $('#today').textContent=new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
   const query=new URLSearchParams(location.search);const initialTab=location.pathname.replace(/\/$/,'').endsWith('/heatmap')?'heatmap':query.get('tab')||config.initialTab||'overview';
-  if(initialTab==='heatmap'){for(const key of ['page','device','days','fromDay','toDay','geoBasis','city','state'])if(query.has(key))state.heatFilters[key]=query.get(key);if(state.heatFilters.page!=='all'&&!heatPages.some(item=>item.value===state.heatFilters.page))state.heatFilters.page='all';if(!['all','desktop','mobile'].includes(state.heatFilters.device))state.heatFilters.device='all';if(!['visitor','page','lead'].includes(state.heatFilters.geoBasis))state.heatFilters.geoBasis='visitor';}
+  if(initialTab==='heatmap'){for(const key of ['page','device','days','fromDay','toDay','geoBasis','city','state'])if(query.has(key))state.heatFilters[key]=query.get(key);if(state.heatFilters.page!=='all'&&!heatPages.some(item=>item.value===state.heatFilters.page))state.heatFilters.page='all';if(!['all','desktop','mobile'].includes(state.heatFilters.device))state.heatFilters.device='all';if(!['visitor','page','lead'].includes(state.heatFilters.geoBasis))state.heatFilters.geoBasis='lead';if(query.get('period')==='all')state.heatFilters.days='all';}
   setTab(initialTab,false);loadData();
 })();
